@@ -7,6 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import vm from 'node:vm';
 
 export const VOICE = 'fr-FR-DeniseNeural';
 
@@ -47,6 +48,19 @@ export function extractBalanced(src, openIdx){
     else if (c===']'||c==='}'||c===')'){ depth--; if (depth===0){ i++; break; } }
   }
   return src.slice(openIdx, i);
+}
+
+// Tutos animés (scripts/tuto.js) : objet de données pures `const TUTOS={…}` dans la page.
+// Retourne la liste des textes lus (say, sinon t) — niveaux et missions confondus.
+export function extractTutoTexts(html){
+  const m = html.match(/const\s+TUTOS\s*=\s*\{/);
+  if (!m) return [];
+  const ob = m.index + m[0].length - 1;
+  const ctx = {}; vm.createContext(ctx);
+  vm.runInContext('var __T = ' + extractBalanced(html, ob) + ';', ctx);
+  const out = [];
+  for (const slides of Object.values(ctx.__T||{})) for (const sl of (slides||[])) out.push(sl.say || sl.t);
+  return out;
 }
 
 function resolvePython(){

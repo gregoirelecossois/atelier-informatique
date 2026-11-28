@@ -1074,6 +1074,94 @@
   @media (max-width:560px){ .topbar h1{font-size:1rem;} .cc-side{width:160px;} .cc-list{width:230px;} }
   @media (prefers-reduced-motion: reduce){ .confetti i,.modal,.spot{animation:none!important;} }
 </style>
+<link rel="stylesheet" href="scripts/tuto.css">
+<style>
+  /* ---------- Tutos animés : la mini-messagerie Cui-Cui ---------- */
+  .tt-sc-mail{background:#e9eff5;}
+  .mt-app{position:absolute;inset:8px;display:flex;background:#fff;border-radius:10px;overflow:hidden;border:1px solid var(--cc-line);font-size:.64rem;color:var(--ink);box-shadow:0 8px 22px -10px rgba(10,30,50,.5);}
+  .mt-side{width:27%;flex:none;background:var(--cc-side);border-right:1px solid var(--cc-line);padding:5px 4px;display:flex;flex-direction:column;gap:1px;}
+  .mt-new{background:var(--cc-brand);color:#fff;font-weight:800;border-radius:7px;padding:4px 6px;text-align:center;margin-bottom:3px;transition:background .15s, transform .15s;}
+  .mt-new.hot{background:var(--cc-brand-d);transform:scale(1.04);}
+  .mt-row{display:flex;align-items:center;gap:4px;padding:2px 5px;border-radius:6px;font-weight:700;white-space:nowrap;overflow:hidden;transition:background .15s;}
+  .mt-row.on{background:#fff;box-shadow:0 1px 4px -2px rgba(34,48,63,.4);font-weight:800;}
+  .mt-row.hot{background:#dbeef6;}
+  .mt-row.add{color:var(--cc-brand);}
+  .mt-row.pop{animation:ttPop .5s ease;}
+  .mt-sep{flex:1;}
+  .mt-main{flex:1;min-width:0;display:flex;flex-direction:column;}
+  .mt-head{flex:none;display:flex;align-items:center;gap:4px;padding:4px 6px;border-bottom:1px solid var(--cc-line);}
+  .mt-search{flex:1;min-width:0;background:var(--cc-side);border:1px solid var(--cc-line);border-radius:99px;padding:2px 8px;color:#7b8b9b;font-weight:700;white-space:nowrap;overflow:hidden;}
+  .mt-search.focus,.mt-search.hot{background:#fff;border-color:#67b6d4;color:var(--ink);box-shadow:0 0 0 2px rgba(14,116,144,.18);}
+  .mt-hb{border:1px solid var(--cc-line);border-radius:6px;padding:1px 5px;font-weight:800;white-space:nowrap;background:#fff;transition:background .15s;}
+  .mt-hb.hot{border-color:var(--cc-brand);background:var(--cc-soft);color:var(--cc-brand-d);}
+  .mt-cols{flex:1;min-height:0;display:flex;}
+  .mt-list{width:40%;flex:none;border-right:1px solid var(--cc-line);display:flex;flex-direction:column;position:relative;}
+  .mt-mail{display:flex;align-items:flex-start;gap:4px;padding:4px 5px;border-bottom:1px solid #eef2f6;transition:background .15s, transform .3s, opacity .3s;}
+  .mt-mail .dot{width:6px;height:6px;border-radius:50%;flex:none;margin-top:3px;background:transparent;}
+  .mt-mail.u .dot{background:#2563eb;}
+  .mt-mail.u b{font-weight:900;}
+  .mt-mail .mm{display:flex;flex-direction:column;min-width:0;white-space:nowrap;overflow:hidden;}
+  .mt-mail .mm span{color:var(--muted);font-weight:700;overflow:hidden;text-overflow:ellipsis;}
+  .mt-mail.hot{background:#f0f7fb;}
+  .mt-mail.sel{background:var(--cc-soft);box-shadow:inset 3px 0 0 var(--cc-brand);}
+  .mt-mail.pop{animation:ttPop .5s ease;}
+  .mt-right{flex:1;min-width:0;position:relative;}
+  .mt-pane{position:absolute;inset:0;display:flex;flex-direction:column;gap:3px;padding:5px 7px;background:#fff;animation:ttWinIn .25s ease;}
+  .mt-rh{display:flex;flex-direction:column;border-bottom:1px solid #eef2f6;padding-bottom:3px;}
+  .mt-rh b{font-size:.74rem;}
+  .mt-rh span{color:var(--muted);font-weight:700;}
+  .mt-rb{flex:1;font-weight:600;line-height:1.35;}
+  .mt-acts,.mt-send{display:flex;gap:4px;justify-content:flex-end;}
+  .mt-btn{display:inline-flex;align-items:center;gap:3px;border-radius:6px;padding:2px 7px;font-weight:800;background:var(--cc-brand);color:#fff;white-space:nowrap;transition:background .15s, transform .15s;}
+  .mt-btn.g{background:#fff;color:var(--ink);border:1px solid var(--cc-line);}
+  .mt-btn.s{background:#16a34a;}
+  .mt-btn.hot{transform:scale(1.07);box-shadow:0 0 0 2px #bfe3f0;}
+  .mt-wt{display:flex;align-items:center;gap:5px;font-weight:900;font-size:.7rem;color:var(--cc-brand-d);}
+  .mt-wt .mt-btn{margin-left:auto;}
+  .mt-fr{display:flex;align-items:center;gap:4px;}
+  .mt-fr .lab{width:34px;flex:none;color:var(--muted);font-weight:800;text-align:right;}
+  .mt-f{flex:1;min-width:0;min-height:15px;border:1px solid var(--cc-line);border-radius:5px;padding:1px 5px;font-weight:700;white-space:nowrap;overflow:hidden;transition:border-color .15s, box-shadow .15s;}
+  .mt-f.focus,.mt-f.hot{border-color:#67b6d4;box-shadow:0 0 0 2px rgba(14,116,144,.18);}
+  .mt-f.focus .v::after{content:'';display:inline-block;width:1.5px;height:.95em;background:var(--ink);vertical-align:-2px;margin-left:1px;animation:ttBlink 1s steps(1) infinite;}
+  .mt-cclink{align-self:flex-end;color:var(--cc-brand);font-weight:800;padding:0 4px;border-radius:4px;}
+  .mt-cclink.hot{background:var(--cc-soft);}
+  .mt-tools{display:flex;gap:2px;}
+  .mt-tool{min-width:18px;height:16px;padding:0 3px;border-radius:4px;background:#f3f6fa;border:1px solid #e3eaf3;display:inline-flex;align-items:center;justify-content:center;font-weight:800;flex:none;transition:background .15s;}
+  .mt-tool.wide{padding:0 5px;}
+  .mt-tool.hot{background:var(--cc-soft);border-color:var(--cc-brand);}
+  .mt-body{flex:1;white-space:normal;line-height:1.35;padding-top:3px;}
+  .mt-body .tt-b{font-weight:900;color:var(--ink);}
+  .mt-sig{color:var(--muted);font-style:italic;margin-top:3px;}
+  .mt-sig.pop{animation:ttPop .5s ease;}
+  .mt-atts{display:flex;flex-wrap:wrap;gap:3px;min-height:0;}
+  .mt-chip{display:inline-flex;align-items:center;gap:3px;background:#f1f5f9;border:1px solid #dbe3ec;border-radius:99px;padding:1px 6px;font-weight:800;transition:transform .3s, opacity .3s;}
+  .mt-chip.pop{animation:ttPop .5s ease;}
+  .mt-chip.poof{transform:scale(.2);opacity:0;}
+  .mt-x{border-radius:50%;padding:0 2px;}
+  .mt-x.hot{background:#fee2e2;color:var(--red);}
+  .mt-card{display:flex;align-items:center;gap:5px;border:1px solid #eef2f6;border-radius:7px;padding:3px 5px;}
+  .mt-card.pop{animation:ttPop .5s ease;}
+  .mt-card .av{width:18px;height:18px;border-radius:50%;background:var(--cc-soft);color:var(--cc-brand-d);display:flex;align-items:center;justify-content:center;font-weight:900;flex:none;}
+  .mt-card .cd{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}
+  .mt-card .mt-f{border-color:transparent;padding:0;}
+  .mt-card .mt-f.focus{border-color:#67b6d4;padding:0 3px;}
+  .mt-grid{flex:1;display:grid;grid-template-columns:repeat(7,1fr);gap:2px;}
+  .mt-day{border:1px solid #eef2f6;border-radius:4px;padding:1px 2px;font-weight:800;color:var(--muted);display:flex;flex-direction:column;gap:1px;overflow:hidden;transition:background .15s;}
+  .mt-day i{font-style:normal;font-size:.56rem;}
+  .mt-day.pad{border-color:transparent;}
+  .mt-day.hot{background:var(--cc-soft);border-color:var(--cc-brand);}
+  .mt-ev{background:#fde68a;color:#713f12;border-radius:3px;font-size:.52rem;padding:0 2px;white-space:nowrap;overflow:hidden;}
+  .mt-ev.pop{animation:ttPop .5s ease;}
+  .mt-panel{position:absolute;z-index:25;left:50%;top:46%;transform:translate(-50%,-50%);width:200px;background:#fff;border-radius:9px;
+    box-shadow:0 14px 34px rgba(10,20,40,.45);padding:5px 6px 6px;display:flex;flex-direction:column;gap:2px;font-size:.66rem;color:var(--ink);animation:ttPanel .22s ease;}
+  .mt-ph{font-weight:900;color:var(--cc-brand-d);padding:1px 3px 3px;border-bottom:1px solid #eef2f6;margin-bottom:2px;}
+  .mt-panel .mt-row.on{background:var(--cc-soft);}
+  .mt-chips{display:flex;gap:3px;}
+  .mt-chips .mt-chip.on{background:var(--cc-soft);border-color:var(--cc-brand);}
+  .mt-chips .mt-chip.hot{border-color:var(--cc-brand);}
+  .mt-pb{display:flex;justify-content:flex-end;margin-top:2px;}
+  .mt-toast{position:absolute;z-index:30;left:50%;bottom:10px;transform:translateX(-50%);background:#16a34a;color:#fff;font-weight:800;border-radius:99px;padding:3px 12px;animation:ttKeysIn .25s ease;}
+</style>
 <script src="scripts/ateliers.js"></script>
 <script src="scripts/config.js"></script>
 <script src="scripts/store.js"></script>
@@ -1101,6 +1189,7 @@
       <div class="b-title" id="bTitle">Mission</div>
       <div class="b-sub" id="bSub"></div>
     </div>
+    <button class="b-btn" id="seeTuto" title="Revoir le tuto animé du niveau">🎬 Tuto</button>
     <button class="b-btn" id="seeMission">📋 Revoir la consigne</button>
   </div>
 
@@ -1142,6 +1231,7 @@
 <script src="tts/la-messagerie.clips.js"></script>
 <script src="scripts/badges.js"></script>
 <script src="scripts/compte.js"></script>
+<script src="scripts/tuto.js"></script>
 
 <script>
 /* =========================================================
@@ -3081,7 +3171,7 @@ function renderJalonObjective(enter){
   s._pendingArm=null; s._objStale=-1;
   sub.innerHTML='<div class="jalon-head"><span class="b-goal-label">Objectif '+(Math.min(i+1,n))+' / '+n+'</span></div>'
     +'<div class="jalon-wrap"><div class="jalon-obj blue'+(enter?' entering':'')+'"><span class="jo-check">'+(i+1)+'</span><span class="jo-text">'+(objs[i]&&objs[i].t||'')+'</span></div></div>';
-  if(enter) requestAnimationFrame(()=>{ const el=sub.querySelector('.jalon-obj'); if(el) el.classList.remove('entering'); });
+  if(enter) requestAnimationFrame(()=>{ const el=sub.querySelector('.jalon-obj'); if(el) el.classList.remove('entering'); }); if(enter && window.objAttn) setTimeout(()=>objAttn(), 480);
   renderQuizDock();
 }
 function jalonAdvance(){
@@ -3452,7 +3542,7 @@ const LEVELS=[
         {t:'Réponds à la question du <b>carnet de mission</b> 📝 (sous l\'écran)', goal:G.flag('quiz_code','La réponse est écrite en gras dans le mail de M. Leco : le mot secret du jour.','quiz'),
           quiz:{key:'code', q:'Quel est le mot secret du jour, caché dans le mail de M. Leco ?', accepted:['hibou']}},
         {t:'Lis <b>tous</b> les mails : plus aucun point bleu 🔵 !', goal:G.allRead()},
-        {t:'Ouvre le mail de <b>Papi</b> et clique <b>↩️ Répondre</b>, écris-lui un petit mot, puis <b>📨 Envoyer</b>',
+        {t:'Réponds à <b>Papi</b> : <b>↩️ Répondre</b>, un petit mot, puis <b>📨 Envoyer</b>',
           goal:G.sent({to:['papi.marcel@cuicui.fr'], reply:true}, 'Ouvre le mail de Papi, clique <b>↩️ Répondre</b> : l\'adresse et l\'objet se remplissent tout seuls ! Écris ton message puis <b>📨 Envoyer</b>.')},
         {t:'Va voir ton mail parti dans le dossier <b>📤 Envoyés</b>',
           goal:G.inSet('folderOpened','sent','Clique sur le dossier <b>📤 Envoyés</b> dans la colonne de gauche.','folders')},
@@ -3466,10 +3556,10 @@ const LEVELS=[
       seed:{ mails:[] },
       objectives:[
         {t:'Clique sur <b>✏️ Nouveau message</b>', goal:G.flag('openedCompose','Le grand bouton <b>✏️ Nouveau message</b> est en haut de la colonne de gauche.','compose')},
-        {t:'Envoie ton mail à <b>valentin@cuicui.fr</b> · objet « <b>Piscine</b> » · demande-lui s\'il vient demain !',
+        {t:'Écris à <b>valentin@cuicui.fr</b> · objet « <b>Piscine</b> » : il vient demain ?',
           goal:G.sent({to:['valentin@cuicui.fr'], subjIncl:'piscine'},
             'Dans <b>À :</b> tape <b>valentin@cuicui.fr</b> puis '+kbd('Entrée')+'. Dans <b>Objet :</b> écris <b>Piscine</b>. Demande-lui s\'il vient demain, puis <b>📨 Envoyer</b>.')},
-        {t:'Valentin t\'a répondu avec l\'horaire ! Ouvre sa réponse et <b>lis-la bien</b> 💬',
+        {t:'Valentin a répondu : <b>ouvre</b> et <b>lis</b> sa réponse 💬',
           goal:{spot:'list', hint:'Un nouveau mail de Valentin vient d\'arriver dans ta <b>Boîte de réception</b> : clique-le et prends le temps de le lire.',
             sel:function(){ const m=M.mails.find(x=>x.from==='valentin@cuicui.fr'); return m?document.querySelector('#mailList [data-id="'+m.id+'"]'):null; },
             test:c=>!!c.evt._valentinReplyRead}}
@@ -3534,7 +3624,7 @@ const LEVELS=[
       objectives:[
         {t:'Lis le mail de <b>M. Leco</b>', goal:G.openedMail('m1')},
         {t:'Clique sur <b>✏️ Nouveau message</b>', goal:G.flag('openedCompose','Le grand bouton <b>✏️ Nouveau message</b> est en haut de la colonne de gauche.','compose')},
-        {t:'Dans <b>À :</b> mets <b>leonce@cuicui.fr</b> ET <b>zoe@cuicui.fr</b> · objet « <b>Sport déplacé</b> » · puis envoie',
+        {t:'<b>À :</b> <b>leonce@cuicui.fr</b> ET <b>zoe@cuicui.fr</b> · objet « <b>Sport déplacé</b> » · envoie',
           goal:G.sent({to:['leonce@cuicui.fr','zoe@cuicui.fr'], subjIncl:'sport'},
             'Dans <b>À :</b> tape <b>leonce@cuicui.fr</b> puis '+kbd('Entrée')+', puis <b>zoe@cuicui.fr</b> puis '+kbd('Entrée')+' (ou sépare-les par un point-virgule <b>;</b>). Objet : <b>Sport déplacé</b>, écris le message, puis <b>📨 Envoyer</b>.')},
         {t:'Réponds à la question du <b>carnet de mission</b> 📝',
@@ -3619,7 +3709,7 @@ const LEVELS=[
         {t:'Lis le mail de <b>Léonce</b>… tu remarques le problème ? 👀', goal:G.openedMail('m1')},
         {t:'Clique <b>↩️↩️ Répondre à tous</b>',
           goal:G.inSet('repliedAll','m1','Dans le mail de Léonce, clique le bouton <b>↩️↩️ Répondre à tous</b> en haut.','reader')},
-        {t:'Retire <b>Zoé</b> du champ <b>À</b> : c\'est SA fête-surprise, elle ne doit pas voir ce mail !',
+        {t:'Retire <b>Zoé</b> du champ <b>À</b> : c\'est SA fête-surprise !',
           goal:{spot:'compose', hint:'Dans le champ <b>À :</b>, clique la petite croix <b>✕</b> sur le chip de <b>Zoé</b> pour la retirer.',
             sel:function(){ const zone=document.getElementById('zone_to'); if(!zone) return null; const chip=[...zone.querySelectorAll('.chip')].find(ch=>ch.textContent.indexOf('Zoé')===0); return chip?chip.querySelector('.ch-x'):null; },
             test:c=>c.evt.recipientRemoved && c.evt.recipientRemoved.has('to') && c.compose && !c.compose.to.includes('zoe@cuicui.fr')}},
@@ -3685,7 +3775,7 @@ const LEVELS=[
         {t:'Enregistre <b>Pauline</b> · adresse <b>pauline.tricot@cuicui.fr</b>',
           goal:G.contactAdded('pauline.tricot@cuicui.fr','Pauline')},
         {t:'Clique sur <b>✏️ Nouveau message</b>', goal:G.flag('openedCompose','Le grand bouton <b>✏️ Nouveau message</b> est en haut de la colonne de gauche.','compose')},
-        {t:'Clique le bouton <b>📇</b> à côté du champ « À » et choisis <b>Pauline</b>',
+        {t:'Clique <b>📇</b> (à côté de « À ») et choisis <b>Pauline</b>',
           goal:{spot:'compose', hint:'Le petit bouton <b>📇</b> est au bout du champ « À ». Clique-le, puis choisis <b>Pauline</b> dans la liste.',
             sel:function(){
               const mi=[...document.querySelectorAll('.cc-mi[data-a]')].find(function(b){ return b.getAttribute('data-a')==='pauline.tricot@cuicui.fr'; });
@@ -3709,14 +3799,14 @@ const LEVELS=[
       ]},
       objectives:[
         {t:'Lis le mail du <b>Club Nature</b> (l\'adresse d\'Arsène y est écrite !)', goal:G.openedMail('m1')},
-        {t:'Ajoute <b>Arsène</b> au carnet · adresse <b>arsene@cuicui.fr</b> (Léonce et Zoé y sont déjà)',
+        {t:'Ajoute <b>Arsène</b> au carnet : <b>arsene@cuicui.fr</b>',
           goal:G.contactAdded('arsene@cuicui.fr','Arsène')},
-        {t:'Dans <b>📇 Contacts</b>, crée la liste « <b>Club Nature</b> » avec <b>3 copains</b> (Léonce, Zoé, Arsène)',
+        {t:'Crée la liste « <b>Club Nature</b> » : Léonce, Zoé et Arsène',
           goal:G.listCreated('Club Nature',3)},
         {t:'Écris <b>un seul mail</b> à la liste · objet « <b>Sortie forêt</b> »',
           goal:G.sent({list:'club nature', subjIncl:'sortie'},
             'Nouveau message → bouton <b>📇</b> du champ « À » → choisis <b>📣 Club Nature</b>. Objet : <b>Sortie forêt</b>, puis 📨 !')},
-        {t:'Va voir dans <b>📤 Envoyés</b> : clique sur ton mail pour l\'ouvrir !',
+        {t:'Ouvre ton mail dans <b>📤 Envoyés</b>',
           goal:G.reopenedSent('Clique le dossier <b>📤 Envoyés</b> puis ouvre ton mail : regarde la ligne « À ».')}
       ],
       winDelay:5000},
@@ -3732,7 +3822,7 @@ const LEVELS=[
         {t:'Lis le premier mail de <b>Yanis</b>', goal:G.openedMail('m1')},
         {t:'Ajoute <b>Yanis</b> au carnet · adresse <b>yanis@cuicui.fr</b>', goal:G.contactAdded('yanis@cuicui.fr','Yanis')},
         {t:'Lis le second mail : Yanis s\'est trompé d\'adresse !', goal:G.openedMail('m2')},
-        {t:'Dans <b>📇 Contacts</b>, clique <b>✏️</b> sur la fiche de <b>Yanis</b> et corrige son adresse en <b>yanis.dubois@cuicui.fr</b>',
+        {t:'Corrige l\'adresse de <b>Yanis</b> (✏️) : <b>yanis.dubois@cuicui.fr</b>',
           goal:G.contactEdited('yanis.dubois@cuicui.fr','Yanis')},
         {t:'Vérifie : écris à <b>Yanis</b> grâce à sa fiche <b>corrigée</b>',
           goal:G.sent({to:['yanis.dubois@cuicui.fr']},
@@ -3813,9 +3903,9 @@ const LEVELS=[
       ]},
       objectives:[
         {t:'Lis la consigne de <b>M. Leco</b>', goal:G.openedMail('m1')},
-        {t:'Nouveau message : clique <b>📎 Joindre un fichier</b>, va chercher <b>poesie-automne.pdf</b> dans <b>Documents › Collège</b>',
+        {t:'Nouveau message : joins <b>poesie-automne.pdf</b> (<b>Documents › Collège</b>)',
           goal:G.inSet('attAdded','poesie-automne.pdf','Clique <b>📎 Joindre un fichier</b> : l\'explorateur s\'ouvre. Ouvre <b>Documents</b> puis <b>Collège</b> (double-clic), puis <b>double-clique</b> <b>poesie-automne.pdf</b>.','compose')},
-        {t:'Expérience 🧪 : essaie d\'ajouter AUSSI <b>video-vacances.mp4</b> (dans le dossier <b>Vidéos</b>, 48 Mo)… que se passe-t-il ?',
+        {t:'🧪 Essaie de joindre aussi <b>video-vacances.mp4</b> (<b>Vidéos</b>, 48 Mo)…',
           goal:G.flag('tooBigTried','Re-clique <b>📎 Joindre un fichier</b>, ouvre le dossier <b>Vidéos</b> et double-clique la grosse vidéo : Cui-Cui va refuser, c\'est normal — c\'est la leçon !','compose')},
         {t:'Envoie ta poésie à <b>m.leco@erea.fr</b> · objet « <b>Ma poésie</b> »',
           goal:G.sent({to:['m.leco@erea.fr'], subjIncl:'poesie', att:'poesie-automne'},
@@ -3830,15 +3920,15 @@ const LEVELS=[
       ]},
       objectives:[
         {t:'Lis le mail de <b>Zoé</b>', goal:G.openedMail('m1')},
-        {t:'Nouveau message : joins <b>au moins 3 fichiers</b> (📎 Joindre un fichier, plusieurs fois)',
+        {t:'Nouveau message : joins <b>au moins 3 fichiers</b> 📎',
           goal:{spot:'compose', hint:'Clique <b>✏️ Nouveau message</b>, puis <b>📎 Joindre un fichier</b> : dans l\'explorateur, ouvre les dossiers (double-clic) et double-clique un fichier. Recommence pour en avoir <b>3 en tout</b> (par ex. <b>photo-classe.jpg</b> dans Images, <b>poesie-automne.pdf</b> dans Documents › Collège, <b>recette-crepes.pdf</b> dans Documents › Recettes).',
             sel:function(){ return document.getElementById('cmpWin') ? document.getElementById('cmpAtt') : document.getElementById('btnNew'); },
             test:c=>(c.evt.maxAtts||0)>=3}},
-        {t:'Oups, trop de fichiers ! <b>Retire</b> les pièces jointes pour ne garder que <b>photo-classe.jpg</b>',
+        {t:'Trop de fichiers ! Ne garde que <b>photo-classe.jpg</b> (✕)',
           goal:{spot:'compose', hint:'Sur chaque pièce jointe, la petite croix <b>✕</b> la retire. Retire-les jusqu\'à ne garder <b>que</b> photo-classe.jpg.',
             sel:function(){ const c=M.compose; if(!c) return null; const i=c.atts.findIndex(a=>a.n!=='photo-classe.jpg'); return i>=0?document.querySelector('#cmpAtts .ch-x[data-i="'+i+'"]'):null; },
             test:c=>!!c.evt.attRemoved && c.compose && c.compose.atts.length===1 && c.compose.atts[0].n==='photo-classe.jpg'}},
-        {t:'Envoie à <b>Zoé</b> (zoe@cuicui.fr) · objet « <b>La photo</b> » · avec cette <b>seule</b> pièce jointe',
+        {t:'Envoie à <b>zoe@cuicui.fr</b> · objet « <b>La photo</b> »',
           goal:G.sent({to:['zoe@cuicui.fr'], subjIncl:'photo', att:'photo-classe', attExact:1},
             'À : <b>zoe@cuicui.fr</b>, objet <b>La photo</b>. Vérifie qu\'il ne reste QU\'UNE pièce jointe (photo-classe.jpg), puis <b>📨 Envoyer</b>.')}
       ]},
@@ -3851,7 +3941,7 @@ const LEVELS=[
       ]},
       objectives:[
         {t:'Lis la demande de <b>Papi</b>', goal:G.openedMail('m1')},
-        {t:'Nouveau message : insère ton dessin avec le bouton <b>🖼️</b> (barre de mise en forme)',
+        {t:'Nouveau message : insère ton dessin avec <b>🖼️</b>',
           goal:G.inSet('imgInserted','dessin-fusee.png','Dans la fenêtre du message, clique le bouton <b>🖼️</b> (en haut à droite de la barre d\'outils) et choisis <b>dessin-fusee.png</b>.','toolbar')},
         {t:'Envoie le tout à <b>papi.marcel@cuicui.fr</b> · objet « <b>Ma fusée</b> »',
           goal:G.sent({to:['papi.marcel@cuicui.fr'], subjIncl:'fusee', img:true},
@@ -3867,10 +3957,10 @@ const LEVELS=[
       ]},
       objectives:[
         {t:'Lis le mail de <b>M. Leco</b> (repère les deux 📎 !)', goal:G.openedMail('m1')},
-        {t:'À côté de <b>planning-sortie.pdf</b>, clique <b>⬇️ Enregistrer</b> et range-le dans <b>Ce PC › Documents</b>',
+        {t:'Enregistre <b>planning-sortie.pdf</b> (⬇️) dans <b>Ce PC › Documents</b>',
           goal:G.savedIn('planning-sortie.pdf', ['Ce PC','Documents'], null,
             'Sous le mail, à côté de <b>planning-sortie.pdf</b>, clique <b>⬇️ Enregistrer</b>. Dans l\'explorateur, ouvre <b>Documents</b> (volet de gauche), puis clique <b>💾 Enregistrer</b>.')},
-        {t:'Fais pareil avec la <b>photo</b> : enregistre <b>photo-musee.jpg</b> dans <b>Ce PC › Images</b>',
+        {t:'Enregistre <b>photo-musee.jpg</b> dans <b>Ce PC › Images</b>',
           goal:G.savedIn('photo-musee.jpg', ['Ce PC','Images'], null,
             'À côté de <b>photo-musee.jpg</b>, clique <b>⬇️ Enregistrer</b>, ouvre le dossier <b>Images</b>, puis <b>💾 Enregistrer</b>. Une photo se range dans Images !')}
       ]},
@@ -3884,10 +3974,10 @@ const LEVELS=[
       ]},
       objectives:[
         {t:'Lis le mail de <b>Tata Monica</b>', goal:G.openedMail('m1')},
-        {t:'Enregistre la photo dans <b>Ce PC › Images › Vacances</b> sous le nom <b>ete-a-la-mer</b>',
+        {t:'Enregistre la photo dans <b>Images › Vacances</b>, nom <b>ete-a-la-mer</b>',
           goal:G.savedIn('IMG_2087.jpg', ['Ce PC','Images','Vacances'], 'ete-a-la-mer',
             'À côté de <b>IMG_2087.jpg</b>, clique <b>⬇️ Enregistrer</b>. Ouvre <b>Images</b> puis le sous-dossier <b>Vacances</b>. Efface le nom, écris <b>ete-a-la-mer</b>, puis <b>💾 Enregistrer</b>.')},
-        {t:'Enregistre le document dans <b>Ce PC › Documents › Collège</b> sous le nom <b>mot-du-college</b>',
+        {t:'Enregistre le document dans <b>Documents › Collège</b>, nom <b>mot-du-college</b>',
           goal:G.savedIn('scan0012.pdf', ['Ce PC','Documents','Collège'], 'mot-du-college',
             'À côté de <b>scan0012.pdf</b>, clique <b>⬇️ Enregistrer</b>. Ouvre <b>Documents</b> puis le sous-dossier <b>Collège</b>. Écris le nom <b>mot-du-college</b>, puis <b>💾 Enregistrer</b>.')}
       ]},
@@ -3965,7 +4055,7 @@ const LEVELS=[
       objectives:[
         {t:'Lis le défi de <b>Zoé</b> et clique <b>↩️ Répondre</b>',
           goal:G.inSet('replied','m1','Ouvre le mail de Zoé puis clique le bouton <b>↩️ Répondre</b> en haut.','reader')},
-        {t:'Écris ta réponse et mets un mot en <b>gras</b> (sélectionne-le, puis bouton <b>G</b>)',
+        {t:'Écris ta réponse et mets un mot en <b>gras</b> (<b>G</b>)',
           goal:G.inSet('fmtUsed','bold','Écris ton texte, <b>sélectionne un mot</b> avec la souris, puis clique le bouton <b>G</b> de la barre d\'outils.','toolbar')},
         {t:'Un mot en <i>italique</i> (bouton <b>I</b>)',
           goal:G.inSet('fmtUsed','italic','Sélectionne un autre mot, puis clique le bouton <b>I</b> (penché comme l\'italique).','toolbar')},
@@ -3988,7 +4078,7 @@ const LEVELS=[
         {t:'Lis la demande de <b>M. Leco</b>', goal:G.openedMail('m1')},
         {t:'Nouveau message : écris l\'invitation puis <b>centre</b> le texte (bouton <b>↔️</b>)',
           goal:G.inSet('fmtUsed','center','Écris ton invitation, clique dedans, puis le bouton <b>↔️</b> centre la ligne comme sur une affiche.','toolbar')},
-        {t:'Choisis la police <b>Fredoka</b> pour TOUT ton texte (menu « Police » de la barre d\'outils)',
+        {t:'Mets TOUT ton texte en police <b>Fredoka</b> (menu « Police »)',
           goal:G.fontAllUsed('Fredoka','Sélectionne <b>tout ton texte</b> (Ctrl+A), puis ouvre le menu <b>Police normale</b> et choisis <b>Fredoka (ronde)</b>. Si une partie du texte n\'est pas sélectionnée, elle gardera l\'ancienne police !')},
         {t:'Envoie l\'invitation à <b>tata.monica@cuicui.fr</b> · objet « <b>Spectacle</b> »',
           goal:G.sent({to:['tata.monica@cuicui.fr'], subjIncl:'spectacle', fmt:['center','font']},
@@ -4005,7 +4095,7 @@ const LEVELS=[
         {t:'Lis le mail de <b>Papi</b>', goal:G.openedMail('m1')},
         {t:'Ouvre <b>⚙️</b> → <b>✍️ Ma signature</b> et écris ta signature',
           goal:G.signatureSet()},
-        {t:'Écris un mail à <b>Papi</b> (papi.marcel@cuicui.fr) : ta signature apparaît toute seule à la fin ! Envoie-le.',
+        {t:'Écris à <b>papi.marcel@cuicui.fr</b> et envoie : ta signature s\'ajoute toute seule !',
           goal:G.sent({to:['papi.marcel@cuicui.fr'], sig:true},
             'Clique <b>✏️ Nouveau message</b> : regarde en bas du texte, ta signature est déjà là ! À : <b>papi.marcel@cuicui.fr</b>, objet, message → 📨.')}
       ]},
@@ -4050,7 +4140,7 @@ const LEVELS=[
         {t:'Crée un dossier « <b>Collège</b> » (bouton <b>➕ Nouveau dossier</b>)', goal:G.folderCreated('Collège')},
         {t:'Range le mail « <b>Sortie au musée</b> » dedans (📁 Déplacer ▾)', goal:G.movedTo('m1','Collège')},
         {t:'Range aussi « <b>Poésie pour vendredi</b> »', goal:G.movedTo('m3','Collège')},
-        {t:'Marque la <b>recette de Papi</b> d\'une ⭐ : <b>clic droit</b> sur le mail dans la liste, puis <b>Marquer comme favori</b>',
+        {t:'<b>Clic droit</b> sur la <b>recette de Papi</b> › <b>⭐ Marquer comme favori</b>',
           goal:{spot:'list', hint:'Clique avec le bouton <b>droit</b> de la souris sur le mail « Recette de crêpes » dans la liste, puis choisis <b>⭐ Marquer comme favori</b>.',
             sel:mailRowSel('m4'), test:c=>c.evt.starred && c.evt.starred.has('m4') && c.evt.ctxAct && c.evt.ctxAct.has('star')}},
         {t:'Ouvre ton dossier <b>📁 Collège</b> pour admirer le rangement !',
@@ -4067,18 +4157,18 @@ const LEVELS=[
           body:'<p>Papi vient déjeuner dimanche, il apporte le gâteau ! 🍰</p>' }
       ]},
       objectives:[
-        {t:'Commence un mail à <b>Pauline</b> (pauline.tricot@cuicui.fr) · objet « <b>Cabane</b> »… puis <b>💾 Brouillon</b> — on sonne à la porte !',
+        {t:'Commence un mail à <b>pauline.tricot@cuicui.fr</b> · objet « <b>Cabane</b> »… puis <b>💾 Brouillon</b>',
           goal:G.flag('draftSaved','Écris le début du mail, puis clique <b>💾 Brouillon</b> (en bas à droite de la fenêtre) au lieu d\'envoyer.','compose')},
         {t:'Reprends ton brouillon dans le dossier <b>📝 Brouillons</b>',
           goal:G.draftResumed()},
         {t:'Finis-le et <b>envoie-le</b> à Pauline',
           goal:G.sent({to:['pauline.tricot@cuicui.fr']},'Termine ton message et clique <b>📨 Envoyer</b>. Le brouillon disparaît de « Brouillons ».')},
-        {t:'<b>Clic droit</b> sur la pub « MEGA PROMO » dans la liste → <b>Supprimer</b> (pas besoin de l\'ouvrir !)',
+        {t:'<b>Clic droit</b> sur la pub « MEGA PROMO » → <b>Supprimer</b>',
           goal:{spot:'list', hint:'Clique avec le bouton <b>droit</b> sur « MEGA PROMO » dans la liste des mails, puis choisis <b>🗑️ Supprimer</b>.',
             sel:mailRowSel('m1'), test:c=>c.evt.trashed && c.evt.trashed.has('m1') && c.evt.ctxAct && c.evt.ctxAct.has('del')}},
         {t:'Supprime aussi le mail de <b>Tata Monica</b>. (🗑️)',
           goal:G.trashed('m2','Ouvre le mail de Tata Monica et clique <b>🗑️ Supprimer</b>.')},
-        {t:'<b>Oups</b>, tu as supprimé le mail de Tata Monica par erreur ! Va dans la <b>🗑️ Corbeille</b>, ouvre-le et clique <b>↩️ Restaurer</b>',
+        {t:'Oups ! Récupère le mail de Tata Monica : <b>🗑️ Corbeille</b> › <b>↩️ Restaurer</b>',
           goal:G.restored('m2','Va dans la <b>🗑️ Corbeille</b> (colonne de gauche), ouvre le mail de Tata Monica et clique <b>↩️ Restaurer</b>. Ouf !')},
         {t:'<b>Vide la corbeille</b> pour jeter la pub définitivement (bouton 🧹 Vider)', goal:G.trashEmptied()}
       ]},
@@ -4093,12 +4183,12 @@ const LEVELS=[
           body:'<p>Salut ! Tu peux relire mon exposé sur les requins ? 🦈 Merci !</p><p>Arsène</p>' }
       ]},
       objectives:[
-        {t:'Un mail te promet une console <b>gratuite</b>… Méfiance ! Sans même l\'ouvrir, <b>clic droit</b> dessus → <b>Indésirable</b>',
+        {t:'Console <b>gratuite</b> ? Méfiance ! <b>Clic droit</b> dessus → <b>Indésirable</b>',
           goal:{spot:'list', hint:'Un mail trop beau pour être vrai ? Pas besoin de l\'ouvrir : clique avec le bouton <b>droit</b> sur le mail dans la liste, puis choisis <b>🚫 Indésirable</b>. C\'est même plus prudent !',
             sel:mailRowSel('m1'), test:c=>c.evt.markedSpam && c.evt.markedSpam.has('m1') && c.evt.ctxAct && c.evt.ctxAct.has('spam')}},
         {t:'Va inspecter le dossier <b>🚫 Indésirables</b>',
           goal:G.inSet('folderOpened','spam','Clique le dossier <b>🚫 Indésirables</b> dans la colonne de gauche.','folders')},
-        {t:'Le mail de <b>Arsène</b> n\'a rien à faire là ! Clique <b>✅ Pas indésirable</b>',
+        {t:'Le mail d\'<b>Arsène</b> est sûr : <b>✅ Pas indésirable</b>',
           goal:G.unspammed('m3')},
         {t:'Réponds à la question du <b>carnet de mission</b> 📝',
           goal:G.flag('quiz_spam','Les cadeaux « gratuits » à gogo, les !!! partout : c\'est le costume des arnaques.','quiz'),
@@ -4150,7 +4240,7 @@ const LEVELS=[
         { from:'zoe@cuicui.fr', subject:'Caramel a grandi', date:'Mer. 8:30', read:true, body:'<p>Ma tortue a pris 2 centimètres ! 🐢</p>' }
       ]},
       objectives:[
-        {t:'Tape « <b>piscine</b> » dans la barre de recherche 🔍 (en haut) puis '+kbd('Entrée'),
+        {t:'Cherche « <b>piscine</b> » dans 🔍 puis '+kbd('Entrée'),
           goal:G.searched(['piscine'])},
         {t:'Ouvre le mail trouvé et lis-le bien',
           goal:G.openedMail('m3','Avec la recherche, il ne reste que le bon mail dans la liste : clique-le !')},
@@ -4176,11 +4266,11 @@ const LEVELS=[
         {t:'Lis-les tous (plus aucun point bleu !)', goal:G.allRead('Ouvre chaque mail encore affiché : la liste se vide au fur et à mesure !')},
         {t:'Affiche seulement les mails <b>avec pièce jointe</b> (🔽 Filtrer → Avec 📎)',
           goal:G.filterUsed('atts','Avec pièce jointe')},
-        {t:'Avant de trier, remets le filtre sur <b>📬 Tous les mails</b> pour tous les revoir (🔽 Filtrer → Tous les mails)',
+        {t:'Remets le filtre sur <b>📬 Tous les mails</b> (🔽 Filtrer)',
           goal:G.filterUsed('all','Tous les mails')},
         {t:'Maintenant, trie tous les mails <b>par expéditeur</b> (↕️ Trier → Par expéditeur)',
           goal:G.sortUsed('from','Par expéditeur (A → Z)')},
-        {t:'Garde le mail de <b>Tata Monica</b> sous le coude : marque-le <b>🔵 Non lu</b>',
+        {t:'Marque le mail de <b>Tata Monica</b> en <b>🔵 Non lu</b>',
           goal:G.markedUnread('m3','Remets le filtre sur <b>📬 Tous les mails</b> si besoin. Ouvre le mail de <b>Tata Monica</b> puis clique <b>🔵 Non lu</b> : son point bleu revient, tu le verras ce soir !')}
       ]},
     {kind:'mission',label:'Mission 3',emoji:'🪄',title:'Le rangement magique',
@@ -4262,10 +4352,10 @@ const LEVELS=[
       objectives:[
         {t:'Lis l\'invitation de <b>Zoé</b>', goal:G.openedMail('m1')},
         {t:'Ouvre l\'<b>📅 Agenda</b> (en bas à gauche)', goal:G.flag('openedAgenda','Le bouton <b>📅 Agenda</b> est en bas de la colonne de gauche.','agenda')},
-        {t:'Note l\'événement « <b>Cinéma</b> » le <b>17 juin</b> (clique le jour 17 !)',
+        {t:'Note « <b>Cinéma</b> » le <b>17 juin</b>',
           goal:G.eventAdded({type:'event', d:17, m:5, titleIncl:['cine','film']},
             'Clique la case du <b>17</b> (nous sommes en juin), choisis <b>🎈 Un événement</b>, écris <b>Cinéma</b>, et valide.')},
-        {t:'Va jeter un œil au mois de <b>juillet</b> (flèche ▶), puis reviens en <b>juin</b> (◀)',
+        {t:'Va en <b>juillet</b> (▶), puis reviens en <b>juin</b> (◀)',
           goal:{spot:'agenda', hint:'Utilise les flèches <b>◀ ▶</b> en haut de l\'agenda.',
             sel:function(){ return (!M.evt.agNav || !M.evt.agNav.has('next')) ? document.getElementById('agNext') : document.getElementById('agPrev'); },
             test:c=>c.evt.agNav && c.evt.agNav.has('next') && c.evt.agNav.has('prev')}}
@@ -4283,18 +4373,18 @@ const LEVELS=[
         {t:'Ouvre l\'<b>📅 Agenda</b> (en bas à gauche)',
           goal:G.flag('openedAgenda','Le bouton <b>📅 Agenda</b> est en bas de la colonne de gauche.','agenda')},
         /* --- le devoir, geste par geste : le JOUR, puis le TYPE, puis le titre --- */
-        {t:'En <b>juin</b>, clique la case du <b>19</b> (le jour de la poésie)',
+        {t:'En <b>juin</b>, clique le <b>19</b>',
           goal:G.agDayOpened(19,5,'juin')},
-        {t:'Avant d\'écrire quoi que ce soit : dans « <b>Qu\'est-ce qu\'on note ?</b> », choisis <b>📚 Un devoir à rendre</b>',
+        {t:'D\'abord, choisis <b>📚 Un devoir à rendre</b>',
           goal:G.evTypePicked('devoir','📚 Un devoir à rendre',
             'C\'est la <b>liste déroulante</b> tout en haut de la petite fenêtre. Le type se choisit <b>avant</b> le titre !')},
         {t:'Maintenant écris le titre « <b>Poésie</b> » et clique <b>Ajouter à l\'agenda</b>',
           goal:G.eventAdded({type:'devoir', d:19, m:5, titleIncl:['poesie','poésie','reciter']},
             'Dans le champ <b>Titre</b>, écris <b>Poésie</b>, puis clique le bouton vert <b>Ajouter à l\'agenda</b>.')},
         /* --- anniversaire : même enchaînement, avec un changement de mois --- */
-        {t:'Va en <b>août</b> (flèche ▶ deux fois) et clique la case du <b>12</b>',
+        {t:'Va en <b>août</b> (▶ ▶) et clique le <b>12</b>',
           goal:G.agDayOpened(12,7,'août')},
-        {t:'Choisis le bon type : <b>🎂 Un anniversaire</b> (et laisse coché 🔁 chaque année)',
+        {t:'Choisis <b>🎂 Un anniversaire</b> (🔁 reste coché)',
           goal:G.evTypePicked('anniv','🎂 Un anniversaire',
             'Rouvre la liste « <b>Qu\'est-ce qu\'on note ?</b> » et prends <b>🎂 Un anniversaire</b> : une case <b>🔁 Se répète chaque année</b> apparaît.')},
         {t:'Écris le titre « <b>Papi</b> » et valide',
@@ -4347,6 +4437,137 @@ const LEVELS=[
       run:function(){ phisherRun(); }}
   ]}
 ];
+
+/* Tutos animés de niveau (moteur : scripts/tuto.js, scène : TT_SCENES.mail).
+   Une diapo = t (texte très court) + say (texte lu, sans symboles) + scene + steps.
+   Données pures : pas de variable, pas d apostrophe dans les commentaires. */
+const TUTOS={
+  1:[
+    {t:'Un point bleu = <b>pas encore lu</b>. <b>Clique</b> sur le mail pour le lire.',
+     say:'Un point bleu veut dire : pas encore lu. Clique sur le mail pour le lire.',
+     scene:{type:'mail', cur:[70,80], mails:[['m1','M. Leco','Bienvenue !',{u:1}],['m2','Papi','Coucou !',{u:1}],['m3','Cui-Cui','Ton compte',{}]],
+       panes:{read:{h:1, from:'M. Leco', subj:'Bienvenue !', body:'Bonjour à tous ! Le mot secret du jour : <b>colibri</b>.'}}},
+     steps:[['go','m1'],['click'],['add','m1','sel'],['rm','m1','u'],['show','p-read'],['wait',1200]]},
+    {t:'<b>Répondre</b> : écris ton message, puis <b>Envoyer</b>.',
+     scene:{type:'mail', cur:[48,60], mails:[['m1','M. Leco','Bienvenue !',{}],['m2','Papi','Coucou !',{sel:1}]],
+       panes:{read:{from:'Papi', subj:'Coucou !', body:'Tu vas bien ? Gros bisous.'}, cmp:{h:1, to:'Papi', subj:'RE : Coucou !'}}},
+     steps:[['go','r-reply'],['click'],['show','p-cmp'],['go','c-body'],['click'],['type','c-body','Oui, merci Papi !',90],['go','c-send'],['click'],['hide','p-cmp'],['show','toast'],['wait',1100]]},
+    {t:'<b>✏️ Nouveau message</b> : remplis À, Objet et le texte, puis <b>Envoyer</b>.',
+     say:'Nouveau message : remplis À, Objet et le texte, puis Envoyer.',
+     scene:{type:'mail', cur:[55,60], mails:[['m1','M. Leco','Bienvenue !',{}],['m2','Papi','Coucou !',{}]], panes:{cmp:{h:1}}},
+     steps:[['go','new'],['click'],['show','p-cmp'],['go','c-to'],['click'],['type','c-to','leo@cuicui.fr',80],['go','c-subj'],['click'],['type','c-subj','Le match',90],
+       ['go','c-body'],['click'],['type','c-body','Tu viens samedi ?',80],['go','c-send'],['click'],['hide','p-cmp'],['show','toast'],['wait',1100]]}
+  ],
+  2:[
+    {t:'Plusieurs personnes dans <b>À</b> : sépare les adresses par <b>;</b>',
+     say:'Pour écrire à plusieurs personnes dans À, sépare les adresses par un point-virgule.',
+     scene:{type:'mail', cur:[60,75], mails:[['m1','M. Leco','Sortie au musée',{}]], panes:{cmp:{subj:'Le match'}}},
+     steps:[['go','c-to'],['click'],['type','c-to','leo@cuicui.fr ; ',70],['sayAt','c-to','; = et',  '#0e7490'],['type','c-to','ines@cuicui.fr',70],['wait',1200]]},
+    {t:'<b>Cc</b> = une copie. Tout le monde voit qui l\'a reçue.',
+     say:'Cc, c\'est une copie. Tout le monde voit qui l\'a reçue.',
+     scene:{type:'mail', cur:[60,75], mails:[['m1','M. Leco','Sortie au musée',{}]], panes:{cmp:{to:'leo@cuicui.fr', subj:'Le match'}}},
+     steps:[['go','c-ccbtn'],['click'],['hide','c-ccbtn'],['show',['r-cc','r-cci']],['go','c-cc'],['click'],['type','c-cc','maman@cuicui.fr',80],['sayAt','c-cc','👀 Tout le monde le voit','#0e7490'],['wait',1300]]},
+    {t:'<b>Cci</b> = une copie <b>cachée</b>. Personne ne la voit !',
+     say:'Cci, c\'est une copie cachée. Personne ne la voit.',
+     scene:{type:'mail', cur:[60,75], mails:[['m1','M. Leco','Sortie au musée',{}]], panes:{cmp:{to:'leo@cuicui.fr', showCc:1, subj:'Le match'}}},
+     steps:[['go','c-cci'],['click'],['type','c-cci','prof@cuicui.fr',80],['sayAt','c-cci','🤫 Copie secrète','#7c3aed'],['wait',1300]]}
+  ],
+  3:[
+    {t:'<b>📇 Contacts</b>, puis <b>➕ Nouveau contact</b> pour l\'enregistrer.',
+     say:'Contacts, puis Nouveau contact pour enregistrer une adresse.',
+     scene:{type:'mail', cur:[60,50], mails:[['m1','M. Leco','Sortie au musée',{}]],
+       panes:{contacts:{h:1, cards:[['k1','Papi','papi@cuicui.fr'],['k2','Inès','ines@cuicui.fr'],['k3','Léo','leo@cuicui.fr',{h:1}]]}},
+       panels:[{k:'kf', t:'➕ Nouveau contact', field:['kf-a',''], btn:['kf-ok','💾 Enregistrer']}]},
+     steps:[['go','contacts'],['click'],['show','p-contacts'],['go','k-new'],['click'],['show','kf'],['go','kf-a'],['click'],['type','kf-a','Léo : leo@cuicui.fr',75],
+       ['go','kf-ok'],['click'],['hide','kf'],['show','k3'],['pop','k3'],['wait',1100]]},
+    {t:'Dans un message, <b>📇</b> ajoute un contact… ou une liste <b>📣</b> entière !',
+     say:'Dans un message, le bouton carnet ajoute un contact, ou une liste de diffusion entière.',
+     scene:{type:'mail', cur:[40,60], mails:[['m1','M. Leco','Sortie au musée',{}]], panes:{cmp:{subj:'Fête de classe'}},
+       panels:[{k:'bk', t:'📇 Mon carnet', rows:[['bk1','👤','Papi'],['bk2','👤','Inès'],['bk3','📣','Classe 6e B (24)']]}]},
+     steps:[['go','c-book'],['click'],['show','bk'],['go','bk3'],['click'],['add','bk3','on'],['wait',300],['hide','bk'],['txt','c-to','<span class="v">📣 Classe 6e B</span>'],['pop','c-to'],['sayAt','c-to','24 élèves d\'un coup !','#0e7490'],['wait',1300]]},
+    {t:'L\'adresse a changé ? Clique <b>✏️</b> sur la fiche pour la corriger.',
+     say:'L\'adresse a changé ? Clique sur le crayon de la fiche pour la corriger.',
+     scene:{type:'mail', cur:[40,60], mails:[['m1','M. Leco','Sortie au musée',{}]],
+       panes:{contacts:{cards:[['k1','Papi','papi@cuicui.fr'],['k2','Inès','ines@cuicui.fr']]}}},
+     steps:[['go','k1-ed'],['click'],['add','k1-a','focus'],['txt','k1-a','<span class="v"></span>'],['type','k1-a','papi.jean@cuicui.fr',75],['wait',300],['rm','k1-a','focus'],['pop','k1'],['wait',1200]]}
+  ],
+  4:[
+    {t:'<b>📎 Joindre</b>, puis <b>double-clic</b> pour ouvrir le dossier et choisir le fichier.',
+     say:'Joindre un fichier, puis double-clic pour ouvrir le dossier et choisir le fichier.',
+     scene:{type:'mail', cur:[40,60], mails:[['m1','M. Leco','Le devoir',{}]], panes:{cmp:{to:'leco@college.fr', subj:'Mon devoir', atts:[['a1','📄 Exposé.docx',{h:1}]]}},
+       panels:[{k:'xp', t:'📂 Ce PC', rows:[['x-doc','📁','Documents'],['x-img','📁','Images'],['x-f1','📄','Exposé.docx',{h:1}],['x-f2','📄','Brouillon.docx',{h:1}]]}]},
+     steps:[['go','t-att'],['click'],['show','xp'],['go','x-doc'],['dbl'],['hide',['x-doc','x-img']],['show',['x-f1','x-f2']],['go','x-f1'],['dbl'],['hide','xp'],['show','a1'],['pop','a1'],['wait',1300]]},
+    {t:'Un fichier en trop ? Sa croix <b>✕</b> le retire du mail.',
+     say:'Un fichier en trop ? Sa croix le retire du mail.',
+     scene:{type:'mail', cur:[40,60], mails:[['m1','M. Leco','Le devoir',{}]],
+       panes:{cmp:{to:'leco@college.fr', subj:'Mon devoir', atts:[['a1','📄 Exposé.docx'],['a2','🎵 Chanson.mp3'],['a3','🖼️ Dessin.png']]}}},
+     steps:[['go','a2-x'],['click'],['add','a2','poof'],['wait',380],['hide','a2'],['wait',1200]]},
+    {t:'Un fichier reçu ? <b>⬇️ Enregistrer</b> le range dans le bon dossier.',
+     say:'Un fichier reçu ? Enregistrer le range dans le bon dossier.',
+     scene:{type:'mail', cur:[40,40], mails:[['m1','Inès','Les photos',{sel:1, clip:1}]],
+       panes:{read:{from:'Inès', subj:'Les photos', body:'Voici la photo de la sortie !', att:'🖼️ Sortie.jpg'}},
+       panels:[{k:'sv', t:'⬇️ Enregistrer dans…', rows:[['sv1','📁','Documents'],['sv2','📁','Images']], btn:['sv-ok','Enregistrer']}]},
+     steps:[['go','r-save'],['click'],['show','sv'],['go','sv2'],['click'],['add','sv2','on'],['go','sv-ok'],['click'],['hide','sv'],['sayAt','r-att','✅ Rangé dans Images','#16a34a'],['wait',1300]]}
+  ],
+  5:[
+    {t:'<b>Sélectionne</b> d\'abord le texte… puis clique sur <b>G</b>.',
+     say:'Sélectionne d\'abord le texte, puis clique sur G pour le mettre en gras.',
+     scene:{type:'mail', cur:[45,60], mails:[['m1','M. Leco','Le spectacle',{}]],
+       panes:{cmp:{to:'classe6b@cuicui.fr', subj:'Spectacle', body:'Rendez-vous <span data-k="w1">samedi à 18 h</span> au gymnase !'}}},
+     steps:[['selText','w1'],['go','t-b'],['click'],['add','w1','tt-b'],['wait',400],['rm','w1','tt-tsel'],['wait',1200]]},
+    {t:'<b>⚙️ › ✍️ Signature</b> : elle s\'ajoute toute seule à tes mails.',
+     say:'Réglages, puis Signature : elle s\'ajoute toute seule à la fin de tes mails.',
+     scene:{type:'mail', cur:[50,50], mails:[['m1','M. Leco','Le spectacle',{}]], panes:{cmp:{h:1, sig:{t:'Léo, 6e B', h:1}}},
+       panels:[{k:'sg', t:'✍️ Ma signature', field:['sg-t',''], btn:['sg-ok','💾 Enregistrer']}]},
+     steps:[['go','set'],['click'],['menu',[['sg-m','✍️ Signature'],['sg-r','🪄 Filtres automatiques']]],['go','sg-m'],['click'],['menuOff'],['show','sg'],['go','sg-t'],['click'],['type','sg-t','Léo, 6e B',90],
+       ['go','sg-ok'],['click'],['hide','sg'],['go','new'],['click'],['show','p-cmp'],['wait',300],['show','c-sig'],['pop','c-sig'],['wait',1300]]}
+  ],
+  6:[
+    {t:'<b>➕</b> crée un dossier. <b>📁 Déplacer</b> y range le mail.',
+     say:'Le bouton plus crée un dossier. Déplacer y range le mail.',
+     scene:{type:'mail', cur:[30,40], addFolder:1, folders:[['f-new','📁','<span class="mt-f" data-k="fn"><span class="v"></span></span>',{h:1}]],
+       mails:[['m1','Club foot','Match samedi',{}],['m2','Papi','Coucou !',{}]], panes:{read:{h:1, from:'Club foot', subj:'Match samedi', body:'Rendez-vous au stade à 10 h.'}}},
+     steps:[['go','f-add'],['click'],['show','f-new'],['add','fn','focus'],['type','fn','Sport',110],['keys',['Entrée']],['rm','fn','focus'],
+       ['go','m1'],['click'],['add','m1','sel'],['show','p-read'],['go','r-move'],['click'],['menu',[['mv1','📁 Sport'],['mv2','📁 Famille']]],['go','mv1'],['click'],['menuOff'],
+       ['hide','p-read'],['fly','m1','f-new'],['pop','f-new'],['wait',1100]]},
+    {t:'<b>🗑️</b> envoie le mail dans la <b>Corbeille</b>.',
+     say:'La poubelle envoie le mail dans la Corbeille.',
+     scene:{type:'mail', cur:[30,40], mails:[['m1','Pub Jouets','-50 % !',{}],['m2','Papi','Coucou !',{}]], panes:{read:{h:1, from:'Pub Jouets', subj:'-50 % !', body:'Des promos incroyables !'}}},
+     steps:[['go','m1'],['click'],['add','m1','sel'],['show','p-read'],['go','r-del'],['click'],['hide','p-read'],['fly','m1','f-tr'],['pop','f-tr'],['wait',1100]]},
+    {t:'<b>Clic droit</b> sur un mail : tous les raccourcis !',
+     say:'Clic droit sur un mail : tous les raccourcis.',
+     scene:{type:'mail', cur:[60,30], mails:[['m1','Papi','Coucou !',{}],['m2','Gagnant !!!','Tu as gagné',{u:1}],['m3','Inès','Les photos',{}]]},
+     steps:[['go','m2'],['right'],['add','m2','sel'],['menu',[['cm1','📁 Déplacer vers…'],['cm2','🗑️ Supprimer'],['cm3','🚫 Indésirable']]],['go','cm3'],['click'],['menuOff'],['fly','m2','f-sp'],['pop','f-sp'],['wait',1100]]}
+  ],
+  7:[
+    {t:'<b>🔍</b> Tape un mot : seuls les bons mails restent.',
+     say:'Dans la recherche, tape un mot : seuls les bons mails restent.',
+     scene:{type:'mail', cur:[60,70], mails:[['m1','Papi','Coucou !',{}],['m2','M. Leco','Le code du casier',{}],['m3','Inès','Les photos',{}],['m4','Club foot','Match samedi',{}]]},
+     steps:[['go','search'],['click'],['type','search','code',150],['hide',['m1','m3','m4']],['pop','m2'],['wait',1300]]},
+    {t:'<b>🔽 Filtrer</b> : par exemple, seulement les mails avec <b>📎</b>.',
+     say:'Filtrer : par exemple, seulement les mails avec une pièce jointe.',
+     scene:{type:'mail', cur:[40,70], mails:[['m1','Papi','Coucou !',{}],['m2','Inès','Les photos',{clip:1}],['m3','Club foot','Match samedi',{}],['m4','M. Leco','Le devoir',{clip:1}]]},
+     steps:[['go','filter'],['click'],['menu',[['fl1','🔵 Non lus'],['fl2','📎 Avec pièce jointe'],['fl3','⭐ Favoris']]],['go','fl2'],['click'],['menuOff'],['hide',['m1','m3']],['pop',['m2','m4']],['wait',1300]]},
+    {t:'<b>↕️ Trier</b> change l\'ordre des mails.',
+     say:'Trier change l\'ordre des mails.',
+     scene:{type:'mail', cur:[40,70], mails:[['m1','Papi','Coucou !',{}],['m2','Inès','Les photos',{}],['m3','Club foot','Match samedi',{}],['m4','Antoine','Les devoirs',{}]]},
+     steps:[['go','sort'],['click'],['menu',[['so1','📅 Par date'],['so2','👤 Par expéditeur (A → Z)']]],['go','so2'],['click'],['menuOff'],['order','list',['m4','m3','m2','m1']],['wait',1300]]}
+  ],
+  8:[
+    {t:'<b>📅 Agenda</b>, puis clique sur un <b>jour</b> pour noter un devoir.',
+     say:'Agenda, puis clique sur un jour pour noter un devoir.',
+     scene:{type:'mail', cur:[60,40], mails:[['m1','Papi','Coucou !',{}]], panes:{ag:{h:1, ev:{14:['📚 Exposé',1]}}},
+       panels:[{k:'af', t:'📅 Jeudi 14 novembre', chips:[['a-ev','🎈 Événement'],['a-dv','📚 Devoir'],['a-an','🎂 Anniv.']], field:['a-t',''], btn:['a-ok','💾 Enregistrer']}]},
+     steps:[['go','agenda'],['click'],['show','p-ag'],['go','d14'],['click'],['show','af'],['go','a-dv'],['click'],['add','a-dv','on'],['go','a-t'],['click'],['type','a-t','Exposé',110],
+       ['go','a-ok'],['click'],['hide','af'],['show','ev14'],['pop','ev14'],['wait',1300]]},
+    {t:'Un <b>🎂 anniversaire</b> revient tout seul chaque année !',
+     say:'Un anniversaire revient tout seul chaque année.',
+     scene:{type:'mail', cur:[60,40], mails:[['m1','Papi','Coucou !',{}]], panes:{ag:{ev:{14:['📚 Exposé'], 22:['🎂 Papi',1]}}},
+       panels:[{k:'af', t:'📅 Vendredi 22 novembre', chips:[['a-ev','🎈 Événement'],['a-dv','📚 Devoir'],['a-an','🎂 Anniv.']], field:['a-t',''], btn:['a-ok','💾 Enregistrer']}]},
+     steps:[['go','d22'],['click'],['show','af'],['go','a-an'],['click'],['add','a-an','on'],['go','a-t'],['click'],['type','a-t','Papi',110],
+       ['go','a-ok'],['click'],['hide','af'],['show','ev22'],['pop','ev22'],['sayAt','ev22','🔁 Chaque année','#ea580c'],['wait',1300]]}
+  ]
+};
 
 /* ---------------------------------------------------------
    13. N9 M1 — L'ÉCOLE DU SOUPÇON (indices à cliquer)
@@ -6150,6 +6371,7 @@ function updateProgress(){
   document.getElementById('stepCount').textContent='🗺️ Niveau '+currentLevel+' · '+(STEPS[playIdx].label||'')+' ('+shown+'/'+STEPS.length+')';
 }
 function updateBanner(){
+  { const tb=document.getElementById('seeTuto'); if(tb) tb.style.display=(TUTOS[currentLevel] && currentStep.mode!=='boss') ? '' : 'none'; }
   const b=document.getElementById('banner');
   const boss=currentStep.mode==='boss';
   const exam=!!currentStep.exam;
@@ -6157,7 +6379,7 @@ function updateBanner(){
   document.getElementById('bEmoji').textContent=currentStep.emoji;
   document.getElementById('bTitle').textContent=(reviewing()?'Révision · ':'')+(currentStep.label||'')+' : '+(currentStep.title||'');
   if(currentStep.kind==='game'){
-    document.getElementById('bSub').innerHTML='<span class="b-goal-label">🎯</span> <span id="arcGoalTxt">'+(currentStep.goal||stripTags(currentStep.intro||''))+'</span>';
+    document.getElementById('bSub').innerHTML='<span class="b-goal-label">🎯</span> <span id="arcGoalTxt"'+(boss?'':' class="obj-live"')+'>'+(currentStep.goal||stripTags(currentStep.intro||''))+'</span>';
     renderQuizDock();
   } else {
     renderJalonObjective(false);
@@ -6166,6 +6388,69 @@ function updateBanner(){
 }
 function refreshLevelBtn(){ const b=document.getElementById('levelBtn'); if(b) b.textContent='🗺️ Niveau '+currentLevel+'/'+LEVELS.length; }
 
+/* ---------------------------------------------------------
+   Tutos animés de niveau : la mini-messagerie Cui-Cui dessinée dans la popup
+   (moteur commun scripts/tuto.js, diapos dans TUTOS juste après LEVELS).
+   Chaque élément animé porte un data-k : m1 (un mail), f-in (un dossier),
+   p-read / p-cmp / p-contacts / p-ag (les panneaux de droite), c-to, c-body…
+   --------------------------------------------------------- */
+function mlTtRow(r){   // [k, icône, texte, {h, on}]
+  const o=r[3]||{};
+  return '<div class="mt-row'+(o.h?' tt-hide':'')+(o.on?' on':'')+'" data-k="'+r[0]+'"><span>'+r[1]+'</span><span>'+r[2]+'</span></div>';
+}
+function mlTtPanel(p){   // petite fenêtre au centre : {k, t, rows, btn:[k,texte], field:[k,texte], h}
+  return '<div class="mt-panel'+(p.h===false?'':' tt-hide')+'" data-k="'+p.k+'"><div class="mt-ph">'+p.t+'</div>'
+    +(p.rows||[]).map(mlTtRow).join('')
+    +(p.chips?'<div class="mt-chips">'+p.chips.map(c=>'<span class="mt-chip" data-k="'+c[0]+'">'+c[1]+'</span>').join('')+'</div>':'')
+    +(p.field?'<div class="mt-f" data-k="'+p.field[0]+'"><span class="v">'+(p.field[1]||'')+'</span></div>':'')
+    +(p.btn?'<div class="mt-pb"><span class="mt-btn" data-k="'+p.btn[0]+'">'+p.btn[1]+'</span></div>':'')+'</div>';
+}
+TT_SCENES.mail=function(sc){
+  const folders=[['f-in','📥','Boîte de réception'],['f-dr','📝','Brouillons'],['f-se','📤','Envoyés'],['f-sp','🚫','Indésirables'],['f-tr','🗑️','Corbeille']].concat(sc.folders||[]);
+  const side='<div class="mt-side"><div class="mt-new" data-k="new">✏️ Nouveau message</div>'
+    +folders.map((f,i)=>mlTtRow([f[0],f[1],f[2],{on:i===0, h:f[3]&&f[3].h}])).join('')
+    +(sc.addFolder?'<div class="mt-row add" data-k="f-add"><span>➕</span><span>Nouveau dossier</span></div>':'')
+    +'<div class="mt-sep"></div>'+mlTtRow(['contacts','📇','Contacts'])+mlTtRow(['agenda','📅','Agenda'])+'</div>';
+  const head='<div class="mt-head"><span class="mt-search" data-k="search">🔍 <span class="q">Rechercher</span></span>'
+    +'<span class="mt-hb" data-k="filter">🔽 Filtrer</span><span class="mt-hb" data-k="sort">↕️ Trier</span><span class="mt-hb" data-k="set">⚙️</span></div>';
+  const list='<div class="mt-list" data-k="list-body">'+(sc.mails||[]).map(m=>{ const o=m[3]||{};
+      return '<div class="mt-mail'+(o.u?' u':'')+(o.h?' tt-hide':'')+(o.sel?' sel':'')+'" data-k="'+m[0]+'"><span class="dot"></span><span class="mm"><b>'+m[1]+(o.clip?' 📎':'')+'</b><span>'+m[2]+'</span></span></div>';
+    }).join('')+'</div>';
+  const P=sc.panes||{}, panes=[];
+  if(P.read){ const r=P.read;
+    panes.push('<div class="mt-pane'+(r.h?' tt-hide':'')+'" data-k="p-read"><div class="mt-rh"><b>'+r.subj+'</b><span>De : '+r.from+'</span></div>'
+      +'<div class="mt-rb">'+r.body+'</div>'
+      +(r.att?'<div class="mt-atts"><span class="mt-chip" data-k="r-att">'+r.att+' <span class="mt-x" data-k="r-save">⬇️/span></span></div>':'')
+      +'<div class="mt-acts"><span class="mt-btn" data-k="r-reply">↩️ Répondre</span><span class="mt-btn g" data-k="r-move">📁 Déplacer ▾</span><span class="mt-btn g" data-k="r-del">🗑️</span></div></div>'); }
+  if(P.cmp){ const c=P.cmp, fld=(k,lab,v,rk,h)=>'<div class="mt-fr'+(h?' tt-hide':'')+'"'+(rk?' data-k="'+rk+'"':'')+'><span class="lab">'+lab+'</span><span class="mt-f" data-k="'+k+'"><span class="v">'+(v||'')+'</span></span>'
+        +(k==='c-to'?'<span class="mt-tool" data-k="c-book">📇</span>':'')+'</div>';
+    panes.push('<div class="mt-pane mt-cmp'+(c.h?' tt-hide':'')+'" data-k="p-cmp"><div class="mt-wt">✏️ Nouveau message</div>'
+      +fld('c-to','À :',c.to)
+      +fld('c-cc','Cc :',c.cc,'r-cc',!c.showCc)+fld('c-cci','Cci :',c.cci,'r-cci',!c.showCc)
+      +(c.showCc?'':'<div class="mt-cclink" data-k="c-ccbtn">+ Cc / Cci</div>')
+      +fld('c-subj','Objet :',c.subj)
+      +'<div class="mt-tools"><span class="mt-tool" data-k="t-b"><b>G</b></span><span class="mt-tool" data-k="t-i"><i>I</i></span><span class="mt-tool" data-k="t-u"><u>S</u></span><span class="mt-tool" data-k="t-hl">🖍️</span>'
+      +'<span class="mt-tool wide" data-k="t-att">📎 Joindre</span><span class="mt-tool" data-k="t-img">🖼️</span></div>'
+      +'<div class="mt-body mt-f" data-k="c-body"><span class="v">'+(c.body||'')+'</span>'+(c.sig?'<div class="mt-sig'+(c.sig.h?' tt-hide':'')+'" data-k="c-sig">— '+c.sig.t+'</div>':'')+'</div>'
+      +'<div class="mt-atts" data-k="c-atts">'+(c.atts||[]).map(a=>'<span class="mt-chip'+(a[2]&&a[2].h?' tt-hide':'')+'" data-k="'+a[0]+'">'+a[1]+' <span class="mt-x" data-k="'+a[0]+'-x">✕</span></span>').join('')+'</div>'
+      +'<div class="mt-send"><span class="mt-btn s" data-k="c-send">📨 Envoyer</span></div></div>'); }
+  if(P.contacts){ const k=P.contacts;
+    panes.push('<div class="mt-pane'+(k.h?' tt-hide':'')+'" data-k="p-contacts"><div class="mt-wt">📇 Contacts <span class="mt-btn g" data-k="k-new">➕ Nouveau contact</span></div>'
+      +(k.cards||[]).map(c=>'<div class="mt-card'+(c[3]&&c[3].h?' tt-hide':'')+'" data-k="'+c[0]+'"><span class="av">'+c[1].charAt(0)+'</span><span class="cd"><b>'+c[1]+'</b><span class="mt-f" data-k="'+c[0]+'-a"><span class="v">'+c[2]+'</span></span></span><span class="mt-tool" data-k="'+c[0]+'-ed">✏️</span></div>').join('')
+      +'</div>'); }
+  if(P.ag){ const a=P.ag, ev=a.ev||{};
+    let days=''; for(let d=1; d<=30; d++) days+='<span class="mt-day" data-k="d'+d+'"><i>'+d+'</i>'+(ev[d]?'<span class="mt-ev'+(ev[d][1]?' tt-hide':'')+'" data-k="ev'+d+'">'+ev[d][0]+'</span>':'')+'</span>';
+    panes.push('<div class="mt-pane mt-agp'+(a.h?' tt-hide':'')+'" data-k="p-ag"><div class="mt-wt"><span class="mt-tool">◀</span> Novembre <span class="mt-tool">▶</span></div><div class="mt-grid"><span class="mt-day pad"></span><span class="mt-day pad"></span><span class="mt-day pad"></span><span class="mt-day pad"></span><span class="mt-day pad"></span>'+days+'</div></div>'); }
+  const panels=(sc.panels||[]).map(mlTtPanel).join('');
+  return '<div class="mt-app">'+side+'<div class="mt-main">'+head+'<div class="mt-cols">'+list+'<div class="mt-right">'+panes.join('')+'</div></div></div>'+panels
+    +'<div class="mt-toast tt-hide" data-k="toast">✅ Message envoyé !</div></div>';
+};
+/* tuto animé de niveau (remplace la popup d'intro ; sans tuto : l'ancienne popup) */
+function openLevelTuto(n, cont){
+  const lvl=LEVELS[n-1];
+  openTuto({slides:TUTOS[n], kicker:'Niveau '+n+' · Tuto', title:((lvl.intro&&lvl.intro.emoji)||'')+' '+lvl.title,
+    seenKey:'ml_tuto_l'+n, cont:cont, fallback:()=>{ if(cont) openLevelIntro(n, cont); }});
+}
 function openLevelIntro(n, cont){
   const lvl=LEVELS[n-1], it=lvl.intro;
   const tools=(it.tools||[]).map(t=>'<li><span class="ni-glyph">'+t.g+'</span> '+t.n+'</li>').join('');
@@ -6319,7 +6604,7 @@ function loadLevel(n, stepIdx, showIntro){
   progressIdx=Math.max(0, Math.min(saved, STEPS.length-1));
   document.getElementById('lvlTitle').innerHTML='La messagerie <span class="dot">·</span> '+LEVELS[n-1].subtitle;
   refreshLevelBtn();
-  if(showIntro) openLevelIntro(n, ()=>startStep(progressIdx));
+  if(showIntro) openLevelTuto(n, ()=>startStep(progressIdx));
   else startStep(progressIdx);
 }
 
@@ -6354,7 +6639,7 @@ function fitModalWidth(){
   }
   if(modal.scrollHeight>=h0) modal.style.maxWidth='';  // élargir n'a pas aidé : on revient à la normale
 }
-function closeOverlay(){
+function closeOverlay(){ if(window.objAfterClose) objAfterClose();
   overlay.classList.remove('open');
   if(window.ttsStopCurrent) ttsStopCurrent();
 }
@@ -6473,6 +6758,7 @@ function onHint(){
 document.getElementById('hintBtn').onclick=onHint;
 document.getElementById('restartBtn').onclick=()=>startStep(playIdx);
 document.getElementById('seeMission').onclick=()=>openRoundPopup();
+document.getElementById('seeTuto').onclick=()=>openLevelTuto(currentLevel, null);
 document.getElementById('stepCount').onclick=()=>openLevelSelector();
 
 /* ---------------------------------------------------------
