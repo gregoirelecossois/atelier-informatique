@@ -63,6 +63,16 @@ function extractMissionFailMap(html){
   return ctx.__M;
 }
 
+// TUTOS : diapos des tutos animés de niveau (données pures) — texte lu = say, sinon t.
+function extractTutos(html){
+  const m = html.match(/const\s+TUTOS\s*=\s*\{/);
+  if (!m) return {};
+  const ob = m.index + m[0].length - 1;
+  const ctx = {}; vm.createContext(ctx);
+  vm.runInContext('var __T = ' + extractBalanced(html, ob) + ';', ctx);
+  return ctx.__T;
+}
+
 // EXTMAP_TTS : constante lue sur l'écran des familles d'extensions (niveau 7, mission 1).
 function extractExtmapTts(html){
   const m = html.match(/const\s+EXTMAP_TTS\s*=\s*([\s\S]*?);\r?\n/);
@@ -94,13 +104,16 @@ export function extractWanted(html, { ttsKey, ttsNormalize, extractStatic }){
   const HINTS = extractBossHints(html);
   const FAIL_MAP = extractMissionFailMap(html);
   const STATIC = extractStatic(html);
+  const TUTOS = extractTutos(html);
 
   const wanted = new Map();
   const add = (raw)=>{ if(!raw) return; const k=ttsKey(raw); if(!wanted.has(k)) wanted.set(k, ttsNormalize(raw)); };
 
   for (const lvl of LEVELS){
-    const it = lvl.intro;
-    if (it && (it.lead || it.teach)) add(lvl.title + '. ' + (it.lead||'') + (it.teach ? ' ' + it.teach : ''));
+    const it = lvl.intro, tuto = TUTOS[lvl.n] || [];
+    // un niveau qui a un tuto animé n'affiche plus sa popup d'intro : on lit ses diapos à la place
+    if (tuto.length) for (const sl of tuto) add(sl.say || sl.t);
+    else if (it && (it.lead || it.teach)) add(lvl.title + '. ' + (it.lead||'') + (it.teach ? ' ' + it.teach : ''));
     for (const r of (lvl.rounds||[])){
       if (r.title || r.intro || r.desc) add((r.title||'') + '. ' + (r.intro||r.desc||''));
       for (const o of (r.objectives||[])){
