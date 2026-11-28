@@ -796,6 +796,35 @@
   html.dys .dys-toggle .dys-knob{left:18px;}
   @media (max-width:520px){ .dys-toggle .dys-label{display:none;} .dys-toggle{padding:7px;} }
 </style>
+<link rel="stylesheet" href="scripts/tuto.css">
+<style>
+  /* ---------- Tutos animés : le clavier dessiné ---------- */
+  .tt-sc-kb{background:linear-gradient(160deg,#1e293b,#312e81);}
+  .kt-screen{position:absolute;left:12px;right:12px;top:10px;height:78px;background:#0f172a;border:2px solid #334155;border-radius:10px;overflow:hidden;}
+  .kt-model{position:absolute;left:12px;top:6px;color:#94a3b8;font-weight:800;font-size:.8rem;letter-spacing:.02em;}
+  .kt-line{position:absolute;left:12px;right:12px;bottom:10px;height:28px;display:flex;align-items:center;}
+  .kt-txt{position:relative;z-index:2;color:#fff;font-family:"Fredoka","Fluent Emoji",sans-serif;font-weight:600;font-size:1.25rem;letter-spacing:.03em;white-space:pre;}
+  .kt-caret{display:inline-block;width:2px;height:1.05em;background:#facc15;vertical-align:-3px;margin-left:1px;animation:ttBlink 1s steps(1) infinite;}
+  .kt-dead{color:#facc15;text-decoration:underline;}
+  .kt-er{position:absolute;z-index:3;left:0;top:-4px;bottom:-4px;width:0;background:repeating-linear-gradient(135deg,#7c3aed 0 6px,#5b21b6 6px 12px);border-radius:4px;box-shadow:0 0 12px #a78bfa;}
+  .kt-drop{position:absolute;top:-34px;width:34px;height:34px;margin-left:-17px;border-radius:9px;background:#fff;color:var(--ink);display:flex;align-items:center;justify-content:center;
+    font-family:"Fredoka","Fluent Emoji",sans-serif;font-weight:700;font-size:1.2rem;box-shadow:0 4px 0 #cbd5e1;transition:transform .3s, opacity .3s;}
+  .kt-drop::before{content:'🪂';position:absolute;top:-20px;font-size:1rem;}
+  .kt-drop.poof{transform:scale(1.7);opacity:0;}
+  .kt-board{position:absolute;left:12px;right:12px;bottom:10px;display:flex;flex-direction:column;gap:3px;}
+  .kt-row{display:flex;gap:3px;}
+  .kt-key{position:relative;flex:1;min-width:0;height:24px;border-radius:5px;background:#f8fafc;border:1px solid #cbd5e1;border-bottom-width:4px;display:flex;align-items:center;justify-content:center;
+    font-weight:900;font-size:.68rem;color:var(--ink);transition:transform .08s, border-bottom-width .08s, background .1s, box-shadow .1s;}
+  .kt-key b{font-weight:900;}
+  .kt-key i{position:absolute;font-style:normal;font-size:.5rem;font-weight:800;color:#64748b;}
+  .kt-key i.t{left:3px;top:0;}
+  .kt-key i.a{right:3px;bottom:0;color:#7c3aed;}
+  .kt-key.w{flex:1.8;font-size:.58rem;}
+  .kt-key.sp{flex:5;font-size:.58rem;color:#64748b;}
+  .kt-key.hl{background:#dbeafe;border-color:var(--blue);box-shadow:0 0 0 2px #93c5fd;}
+  .kt-key.on{background:#fef3c7;border-color:var(--amber);}
+  .kt-key.down{transform:translateY(3px);border-bottom-width:1px;background:#fde68a;border-color:#f59e0b;box-shadow:0 0 0 3px rgba(250,204,21,.55);}
+</style>
 <script src="scripts/ateliers.js"></script>
 <script src="scripts/config.js"></script>
 <script src="scripts/store.js"></script>
@@ -823,6 +852,7 @@
       <div class="b-title" id="bTitle">Mission</div>
       <div class="b-sub" id="bSub"></div>
     </div>
+    <button class="b-btn" id="seeTuto" title="Revoir le tuto animé du niveau">🎬 Tuto</button>
     <button class="b-btn" id="seeMission">📋 Revoir la consigne</button>
   </div>
 
@@ -861,6 +891,7 @@
 <script src="tts/le-clavier.clips.js"></script>
 <script src="scripts/badges.js"></script>
 <script src="scripts/compte.js"></script>
+<script src="scripts/tuto.js"></script>
 
 <script>
 /* =========================================================
@@ -1141,6 +1172,81 @@ const LEVELS=[
                failMsg:'K0RT3X a pris le contrôle de ton ordinateur ! 🧠' }}
     ]}
 ];
+
+/* Tutos animés de niveau (moteur : scripts/tuto.js, scène : TT_SCENES.kb, un clavier
+   dessiné). Données pures : pas de variable, pas d apostrophe dans les commentaires.
+   Les combats de boss gardent leur propre tuto de jeu. */
+const TUTOS={
+  1:[
+    {t:'Une lettre tombe : appuie vite sur <b>la même touche</b> !',
+     scene:{type:'kb', noCur:1, drop:'f'},
+     steps:[['fall','f',30],['press','k-f'],['poof','drop'],['wait',500],['fall','j',62],['press','k-j'],['poof','drop'],['wait',900]]},
+    {t:'Pose tes <b>index</b> sur <b>F</b> et <b>J</b> : sens les petits repères !',
+     say:'Pose tes deux index sur F et sur J : sens les petits repères sous tes doigts !',
+     scene:{type:'kb', noCur:1, hl:['k-f','k-j']},
+     steps:[['sayAt','k-f','☝️ index gauche','#2563eb'],['wait',900],['sayAt','k-j','☝️ index droit','#2563eb'],['wait',1500]]}
+  ],
+  2:[
+    {t:'Une majuscule ? Garde <b>Maj ⇧</b> appuyée, puis tape la lettre.',
+     say:'Une majuscule ? Garde la touche Majuscule appuyée, puis tape la lettre.',
+     scene:{type:'kb', noCur:1},
+     steps:[['wait',400],['press',['k-maj','k-l'],700],['txt','scr','<span class="v">L</span><span class="kt-caret"></span>'],['wait',300],['kt','éo',260],['wait',1300]]},
+    {t:'<b>⇪ Caps</b> : TOUT s\'écrit en majuscules. Appuie encore pour l\'arrêter.',
+     say:'Verrouillage majuscule : tout s\'écrit en majuscules. Appuie encore une fois pour l\'arrêter.',
+     scene:{type:'kb', noCur:1},
+     steps:[['wait',300],['press','k-caps'],['add','k-caps','on'],['kt','SOS',260],['wait',500],['press','k-caps'],['rm','k-caps','on'],['kt','!',260],['wait',1300]]}
+  ],
+  3:[
+    {t:'<b>é è à ç ù</b> : une seule touche, sans Maj !',
+     say:'É, è, à, ç et ù : une seule touche, sans Majuscule !',
+     scene:{type:'kb', noCur:1, hl:['k-2','k-7','k-9','k-0','k-ugr']},
+     steps:[['wait',300],['kt','é è à ç ù',280],['wait',1300]]},
+    {t:'Le chapeau : appuie sur <b>^</b>, lâche, puis sur <b>e</b> → <b>ê</b>',
+     say:'Pour le chapeau : appuie sur la touche chapeau, lâche-la, puis appuie sur e. Ça donne e accent circonflexe.',
+     scene:{type:'kb', noCur:1, text:'for'},
+     steps:[['wait',400],['press','k-circ'],['txt','dead','^'],['show','dead'],['sayAt','k-circ','rien ne s\'écrit… encore','#7c3aed'],['wait',900],['press','k-e'],['hide','dead'],['txt','scr','<span class="v">forê</span><span class="kt-dead tt-hide" data-k="dead"></span><span class="kt-caret"></span>'],['wait',300],['kt','t',220],['wait',1300]]},
+    {t:'Le tréma : <b>Maj</b> + <b>^</b>, puis la lettre → <b>ë</b>',
+     say:'Pour le tréma : Majuscule plus la touche chapeau, puis la lettre. Ça donne e tréma.',
+     scene:{type:'kb', noCur:1, text:'No'},
+     steps:[['wait',400],['press',['k-maj','k-circ'],600],['txt','dead','¨'],['show','dead'],['wait',600],['press','k-e'],['hide','dead'],['txt','scr','<span class="v">Noë</span><span class="kt-dead tt-hide" data-k="dead"></span><span class="kt-caret"></span>'],['wait',300],['kt','l',220],['wait',1300]]}
+  ],
+  4:[
+    {t:'Les chiffres : garde <b>Maj ⇧</b>, puis la touche <b>du haut</b>.',
+     say:'Pour les chiffres : garde la touche Majuscule appuyée, puis appuie sur la touche du haut.',
+     scene:{type:'kb', noCur:1},
+     steps:[['wait',400],['kt','2026',420],['wait',1300]]},
+    {t:'Sans <b>Maj</b>, la même touche écrit le petit signe du bas : <b>é</b>, <b>&</b>…',
+     say:'Sans Majuscule, la même touche écrit le signe du bas : é, et commercial…',
+     scene:{type:'kb', noCur:1, hl:['k-2']},
+     steps:[['wait',400],['press','k-2'],['txt','scr','<span class="v">é</span><span class="kt-caret"></span>'],['sayAt','k-2','sans Maj : é','#64748b'],['wait',900],['kt','2',400],['sayAt','k-2','avec Maj : 2','#2563eb'],['wait',1300]]}
+  ],
+  5:[
+    {t:'Le symbole <b>violet</b>, en bas à droite : <b>AltGr</b> + la touche.',
+     say:'Le symbole violet, en bas à droite de la touche : AltGr plus la touche.',
+     scene:{type:'kb', noCur:1, text:'leo', hl:['k-0','k-3']},
+     steps:[['wait',400],['press',['k-altgr','k-0'],700],['txt','scr','<span class="v">leo@</span><span class="kt-caret"></span>'],['wait',400],['kt','cuicui',150],['wait',300],['press',['k-altgr','k-3'],700],['txt','scr','<span class="v">leo@cuicui#</span><span class="kt-caret"></span>'],['wait',1300]]},
+    {t:'Le symbole <b>du haut</b> : <b>Maj</b> + la touche. Sans Maj : celui du bas.',
+     say:'Le symbole du haut : Majuscule plus la touche. Sans Majuscule, c\'est celui du bas.',
+     scene:{type:'kb', noCur:1, text:'Tu viens', hl:['k-comma']},
+     steps:[['wait',400],['kt','?',500],['wait',500],['kt',' Oui, ',200],['wait',1300]]}
+  ],
+  6:[
+    {t:'Recopie le texte <b>lettre par lettre</b>, espaces compris.',
+     say:'Recopie le texte lettre par lettre, sans oublier les espaces.',
+     scene:{type:'kb', noCur:1, model:'Plus aucun signal.'},
+     steps:[['wait',400],['kt','Plus aucun signal.',130],['wait',1300]]},
+    {t:'Une faute ? <b>⌫ Retour arrière</b> efface la dernière lettre.',
+     say:'Une faute ? La touche Retour arrière efface la dernière lettre.',
+     scene:{type:'kb', noCur:1, model:'Un disque clignote.', hl:['k-bs']},
+     steps:[['wait',400],['kt','Un disqie',160],['sayAt','k-bs','Oups !','#dc2626'],['wait',500],['kbs',2],['kt','ue clignote.',140],['wait',1300]]}
+  ],
+  7:[
+    {t:'Tape <b>vite et juste</b> : l\'effaceur te suit !',
+     say:'Tape vite et juste : l\'effaceur te suit !',
+     scene:{type:'kb', noCur:1, model:'Sauve un maximum de mots !'},
+     steps:[['wait',400],['erase','45%',4200],['kt','Sauve un maximum de mots !',140],['wait',1300]]}
+  ]
+};
 
 /* =========================================================
    3. ÉTAT + STOCKAGE
@@ -4076,11 +4182,13 @@ function updateProgress(){
   document.getElementById('stepCount').textContent='🗺️ Niveau '+currentLevel+' · '+STEPS[playIdx].label+' ('+shown+'/'+STEPS.length+')';
 }
 function updateBanner(){
+  { const tb=document.getElementById('seeTuto'); if(tb) tb.style.display=(TUTOS[currentLevel] && currentStep.mode!=='boss') ? '' : 'none'; }
   const b=document.getElementById('banner');
   b.className='banner'+(currentStep.kind==='jalon'?' test':'')+(reviewing()?' review':'');
   document.getElementById('bEmoji').textContent=currentStep.emoji;
   document.getElementById('bTitle').textContent=(reviewing()?'Révision · ':'')+currentStep.label+' : '+currentStep.title;
-  document.getElementById('bSub').innerHTML='<span class="b-goal-label">Objectif :</span> '+stripTags(currentStep.bannerGoal||currentStep.desc);
+  { const g=stripTags(currentStep.bannerGoal||currentStep.desc);   // hors boss, l'objectif respire pour attirer l'œil
+    document.getElementById('bSub').innerHTML='<span class="b-goal-label">Objectif :</span> '+(currentStep.mode==='boss' ? g : '<span class="obj-live">'+g+'</span>'); }
   // le bouton « Difficulté » n'a de sens que pour un boss à modes
   const db=document.getElementById('diffBtn'); if(db) db.style.display=(currentStep.mode==='boss'&&currentStep.diff)?'':'none';
 }
@@ -4305,8 +4413,78 @@ function loadLevel(n, stepIdx, showIntro){
   store.set('kb_curlevel', String(n));
   refreshLevelBtn();
   const startIdx=Math.min(progressIdx, STEPS.length-1);
-  if(showIntro) openLevelIntro(n, ()=>startStep(startIdx));
+  if(showIntro) openLevelTuto(n, ()=>startStep(startIdx));
   else startStep(startIdx);
+}
+/* ---------------------------------------------------------
+   Tutos animés de niveau : un clavier AZERTY dessiné dont les touches s'enfoncent
+   (moteur commun scripts/tuto.js, diapos dans TUTOS juste après LEVELS).
+   Touches repérées par data-k : k-a … k-z, rangée du haut par son chiffre (k-1 … k-0),
+   k-circ (^), k-comma (,), k-semi (;), k-colon (:), k-excl (!), k-ugr (ù), k-maj,
+   k-caps, k-space, k-altgr, k-bs (Retour arrière). Écran : scr (texte tapé, dans .v),
+   model (texte à recopier), drop (lettre qui tombe), er (l'effaceur).
+   --------------------------------------------------------- */
+const KB_TT_ID={')':'par','=':'eq','^':'circ','$':'dol','ù':'ugr','*':'star','<':'lt',',':'comma',';':'semi',':':'colon','!':'excl'};
+const KB_TT_TOP={',':'?',';':'.',':':'/','!':'§'};          // symbole du haut (avec Maj)
+const KB_TT_ALT={'0':'@','3':'#','e':'€'};                   // symbole AltGr (en bas à droite)
+function kbTtId(k){ return 'k-'+(k[1] && /^[0-9]$/.test(k[1]) ? k[1] : (KB_TT_ID[k[0]]||k[0])); }
+TT_SCENES.kb=function(sc){
+  let kb='<div class="kt-board">';
+  KB_ROWS.forEach((row,ri)=>{
+    kb+='<div class="kt-row">'+row.map(k=>{ const id=kbTtId(k), top=k[1]||KB_TT_TOP[k[0]]||'', alt=KB_TT_ALT[k[1]||k[0]]||'';
+      return '<span class="kt-key'+((sc.hl||[]).includes(id)?' hl':'')+'" data-k="'+id+'">'+(top?'<i class="t">'+top+'</i>':'')+'<b>'+k[0].toUpperCase()+'</b>'+(alt?'<i class="a">'+alt+'</i>':'')+'</span>'; }).join('')
+      +(ri===0?'<span class="kt-key w" data-k="k-bs">⌫</span>':'')+'</div>';
+  });
+  kb+='<div class="kt-row"><span class="kt-key w" data-k="k-maj">Maj ⇧</span><span class="kt-key w" data-k="k-caps">⇪ Caps</span><span class="kt-key sp" data-k="k-space">espace</span><span class="kt-key w" data-k="k-altgr">AltGr</span></div></div>';
+  const screen='<div class="kt-screen">'
+    +(sc.model?'<div class="kt-model" data-k="model">'+sc.model+'</div>':'')
+    +'<div class="kt-line"><span class="kt-er" data-k="er"></span><span class="kt-txt" data-k="scr"><span class="v">'+(sc.text||'')+'</span><span class="kt-dead tt-hide" data-k="dead"></span><span class="kt-caret"></span></span></div>'
+    +(sc.drop?'<span class="kt-drop tt-hide" data-k="drop">'+sc.drop+'</span>':'')+'</div>';
+  return screen+kb;
+};
+/* tape un texte touche par touche : chaque touche du clavier dessiné s'enfonce (avec Maj si besoin) */
+const KB_TT_CHAR={' ':['k-space'],'é':['k-2'],'è':['k-7'],'à':['k-0'],'ç':['k-9'],'ù':['k-ugr'],',':['k-comma'],'.':['k-maj','k-semi'],'!':['k-excl'],'?':['k-maj','k-comma'],"'":['k-4'],'-':['k-6']};
+function kbTtKeys(ch){
+  if(KB_TT_CHAR[ch]) return KB_TT_CHAR[ch];
+  if(/[0-9]/.test(ch)) return ['k-maj','k-'+ch];
+  if(/[a-z]/.test(ch)) return ['k-'+ch];
+  if(/[A-Z]/.test(ch)) return ['k-maj','k-'+ch.toLowerCase()];
+  return [];
+}
+TT_OPS.kt=async function(txt, ms){
+  const v=ttEl('scr'); const out=v && v.querySelector('.v'); if(!out) return;
+  for(const ch of txt){
+    const ks=kbTtKeys(ch).map(ttEl).filter(Boolean);
+    ks.forEach(k=>k.classList.add('down'));
+    out.textContent+=ch;
+    await ttSleep(ms||150);
+    ks.forEach(k=>k.classList.remove('down'));
+    await ttSleep(40);
+  }
+};
+/* Retour arrière : efface n lettres en enfonçant ⌫ */
+TT_OPS.kbs=async function(n){
+  const v=ttEl('scr'), out=v && v.querySelector('.v'), k=ttEl('k-bs'); if(!out) return;
+  for(let i=0;i<n;i++){ if(k) k.classList.add('down'); out.textContent=out.textContent.slice(0,-1); await ttSleep(200); if(k) k.classList.remove('down'); await ttSleep(120); }
+};
+/* une lettre tombe du haut de l'écran (parachute) */
+TT_OPS.fall=async function(txt, x){
+  const d=ttEl('drop'); if(!d) return;
+  d.textContent=txt; d.style.transition='none'; d.style.left=(x||45)+'%'; d.style.top='-34px';
+  d.classList.remove('tt-hide','poof'); void d.offsetWidth;
+  d.style.transition='top 1.4s linear'; d.style.top='34px';
+  await ttSleep(1450);
+};
+/* l'effaceur avance derrière le texte (niveau 7) */
+TT_OPS.erase=async function(w, ms){
+  const e=ttEl('er'); if(!e) return;
+  e.style.transition='width '+(ms||3000)+'ms linear'; e.style.width=w;
+};
+/* tuto animé de niveau (remplace la popup d'intro ; sans tuto : l'ancienne popup) */
+function openLevelTuto(n, cont){
+  const lvl=LEVELS[n-1];
+  openTuto({slides:TUTOS[n], kicker:'Niveau '+n+' · Tuto', title:((lvl.intro&&lvl.intro.emoji)||'')+' '+lvl.title,
+    seenKey:'kb_tuto_l'+n, cont:cont, fallback:()=>{ if(cont) openLevelIntro(n, cont); }});
 }
 function openLevelIntro(n, cont){
   const lvl=LEVELS[n-1], it=lvl.intro;
@@ -4466,6 +4644,7 @@ function playUnlock(nextN, done){
 
 /* ---- boutons action ---- */
 document.getElementById('seeMission').onclick=openRoundPopup;
+document.getElementById('seeTuto').onclick=()=>openLevelTuto(currentLevel, null);
 document.getElementById('restartBtn').onclick=()=>{ if(currentStep){ audioCtx(); launchGame(); } };
 document.getElementById('diffBtn').onclick=()=>{ if(currentStep && currentStep.mode==='boss' && currentStep.diff){ pauseActive(); audioCtx(); openBossDifficulty(); } };
 document.getElementById('hintBtn').onclick=()=>{
@@ -4555,7 +4734,7 @@ function fitModalWidth(){
   }
   if(modal.scrollHeight>=h0) modal.style.maxWidth='';  // élargir n'a pas aidé : on revient à la normale
 }
-function closeOverlay(){ overlay.classList.remove('open'); if(window.ttsStopCurrent) ttsStopCurrent(); }   // coupe l'audio en cours si la popup se ferme
+function closeOverlay(){ if(window.objAfterClose) objAfterClose(); overlay.classList.remove('open'); if(window.ttsStopCurrent) ttsStopCurrent(); }   // coupe l'audio en cours si la popup se ferme
 let toastTimer=null;
 function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
   clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),8000); }
