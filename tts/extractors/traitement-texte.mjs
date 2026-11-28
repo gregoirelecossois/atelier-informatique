@@ -1,7 +1,7 @@
 /* Extracteur de textes lus pour traitement-texte.html :
  * LEVEL{1..7}_DEFS (missions/tests) + LEVELS (intro/note) + astuces (hint.text). */
 import vm from 'node:vm';
-import { extractBalanced } from '../engine.mjs';
+import { extractBalanced, extractTutoTexts, tutoKeys } from '../engine.mjs';
 
 function extractArray(html, constName){
   const lb = html.indexOf('[', html.indexOf('const ' + constName));
@@ -77,15 +77,19 @@ export function extractWanted(html, { ttsKey, ttsNormalize, extractStatic }){
   const wanted = new Map();
   const add = (raw)=>{ if(!raw) return; const k=ttsKey(raw); if(!wanted.has(k)) wanted.set(k, ttsNormalize(raw)); };
 
+  const TUTO_IDS = tutoKeys(html);                       // missions qui ont un tuto animé (clé = id)
+  for (const txt of extractTutoTexts(html)) add(txt);    // leurs diapos
   for (const lvl of LEVELS){
     // intro de niveau : titre + lead fixe + note (identique à la formule de openLevelIntro)
     add(lvl.title + ". Bienvenue ! Voici les nouveaux pouvoirs que tu viens de débloquer. "
       + (lvl.note || "Ils sont apparus dans ta barre d'outils, tout en haut. À toi de jouer !"));
     for (const s of (lvl.defs||[])){
+      // formules identiques à openMissionPopup()
       if (s.kind === 'test'){
-        add((s.title||'') + '. ' + (s.intro||'') + ' ' + (s.tasks||[]).join(' '));
-      } else {
-        add((s.title||'') + '. ' + (s.intro||'') + ' ' + (s.how||[]).join(' '));
+        const n = (s.tasks||[]).length;
+        add((s.title||'') + '. ' + (s.intro||'') + ' ' + n + ' objectifs, un par un : ils s\'affichent en haut, l\'un après l\'autre. Attention : une erreur, et le défi recommence !');
+      } else if (!TUTO_IDS.has(String(s.id))){   // mission « encore » : juste le but
+        add((s.title||'') + '. Ta mission : ' + (s.expect||'') + '.');
       }
       if (s.hint && s.hint.text) add(s.hint.text);
     }
