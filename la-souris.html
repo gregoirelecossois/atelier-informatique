@@ -659,6 +659,21 @@
   html.dys .dys-toggle .dys-knob{left:18px;}
   @media (max-width:520px){ .dys-toggle .dys-label{display:none;} .dys-toggle{padding:7px;} }
 </style>
+<link rel="stylesheet" href="scripts/tuto.css">
+<style>
+  /* ---------- Tutos animés : scène « jeu » de la souris ---------- */
+  .tt-sc-souris .ms-t .ti{font-size:2.3rem;}
+  .tt-sc-souris .ms-t.big .ti{font-size:2.9rem;}
+  .tt-sc-souris .ms-t.poof{transform:scale(1.6)!important;opacity:0!important;}
+  .tt-sc-souris .ms-zone{width:96px;padding:8px 4px 6px;border:3px dashed rgba(255,255,255,.75);border-radius:14px;background:rgba(255,255,255,.12);}
+  .tt-sc-souris .ms-zone .ti{font-size:2.2rem;}
+  .tt-sc-souris .ms-zone.drop{background:rgba(255,255,255,.35);border-style:solid;transform:scale(1.08);}
+  .ms-hole{position:absolute;width:84px;height:26px;margin:46px 0 0 -6px;border-radius:50%;background:radial-gradient(#1e293b,#334155 70%);box-shadow:inset 0 4px 6px rgba(0,0,0,.6);}
+  .ms-page{position:absolute;left:24%;right:24%;top:10px;bottom:10px;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 10px 26px -8px rgba(10,20,40,.6);}
+  .ms-scroll{padding:6px 10px;display:flex;flex-direction:column;gap:6px;}
+  .ms-li{height:30px;border-radius:7px;background:#eef3f9;display:flex;align-items:center;padding:0 10px;font-weight:800;font-size:.78rem;color:var(--ink);flex:none;}
+  .ms-li.star{background:#fef3c7;color:#92400e;}
+</style>
 <script src="scripts/ateliers.js"></script>
 <script src="scripts/config.js"></script>
 <script src="scripts/store.js"></script>
@@ -686,6 +701,7 @@
       <div class="b-title" id="bTitle">Mission</div>
       <div class="b-sub" id="bSub"></div>
     </div>
+    <button class="b-btn" id="seeTuto" title="Revoir le tuto animé du niveau">🎬 Tuto</button>
     <button class="b-btn" id="seeMission">📋 Revoir la consigne</button>
   </div>
 
@@ -723,6 +739,7 @@
 <script src="tts/la-souris.clips.js"></script>
 <script src="scripts/badges.js"></script>
 <script src="scripts/compte.js"></script>
+<script src="scripts/tuto.js"></script>
 
 <script>
 /* =========================================================
@@ -904,6 +921,62 @@ const LEVELS=[
         bossHp:28, lives:5}
     ]}
 ];
+
+/* Tutos animés de niveau (moteur : scripts/tuto.js). Niveaux 1, 2 et 6 : scène souris ;
+   niveaux 3 à 5 : bureau Windows. Données pures : pas de variable, pas d apostrophe
+   dans les commentaires. Le niveau 7 (boss) garde son portail. */
+const TUTOS={
+  1:[
+    {t:'Pose la flèche <b>sur</b> la cible, puis fais <b>un clic</b> : bouton gauche.',
+     say:'Pose la flèche sur la cible, puis fais un clic avec le bouton gauche.',
+     scene:{type:'souris', cur:[50,85], items:[['b1','🎈',16,22],['b2','🎈',46,46],['b3','🎈',74,16]]},
+     steps:[['go','b1'],['click'],['poof','b1'],['go','b2'],['click'],['poof','b2'],['go','b3'],['click'],['poof','b3'],['wait',900]]},
+    {t:'Vite ! <b>Clique</b> sur le hamster avant qu\'il se cache.',
+     scene:{type:'souris', cur:[20,20], holes:[[20,40],[46,40],[72,40]], items:[['h1','🐹',47,36,{h:1}],['h2','🐹',21,36,{h:1}]]},
+     steps:[['wait',300],['show','h1'],['pop','h1'],['go','h1',600],['click'],['poof','h1'],['wait',400],['show','h2'],['pop','h2'],['go','h2',600],['click'],['poof','h2'],['wait',900]]}
+  ],
+  2:[
+    {t:'<b>Appuie</b> sans lâcher, <b>glisse</b> jusqu\'au dossier… puis <b>lâche</b> !',
+     scene:{type:'souris', cur:[50,85], zones:[['z1','📁','Dossier',68,30]], items:[['f1','📄',18,34,{n:'devoir.txt'}]]},
+     steps:[['drag','f1','z1'],['pop','z1'],['wait',900]]},
+    {t:'Chaque chose à sa place : le fichier au <b>dossier</b>, la photo à l\'<b>album</b>.',
+     scene:{type:'souris', cur:[50,85], zones:[['z1','📁','Dossier',62,8],['z2','📷','Album',62,55]], items:[['f1','📄',14,14,{n:'fiche.txt'}],['p1','🖼️',14,58,{n:'chat.jpg'}]]},
+     steps:[['drag','f1','z1'],['drag','p1','z2'],['wait',900]]}
+  ],
+  3:[
+    {t:'Un <b>double-clic</b>, ce sont deux clics très rapides : le dossier s\'ouvre !',
+     scene:{desk:[['ph','📁','Photos'],['jx','🎮','Jeux'],['nt','📝','Notes']], wins:[{k:'w', h:1, views:{p:{t:'Photos', items:[['p1','🖼️','plage.jpg'],['p2','🖼️','chat.jpg'],['p3','🖼️','foot.jpg']]}}}]},
+     steps:[['go','ph'],['wait',250],['dbl'],['open','w'],['wait',1300]]},
+    {t:'Deux clics <b>trop lents</b> ? Rien ne s\'ouvre. Va plus vite !',
+     scene:{desk:[['ph','📁','Photos'],['jx','🎮','Jeux'],['nt','📝','Notes']], wins:[{k:'w', h:1, views:{p:{t:'Photos', items:[['p1','🖼️','plage.jpg'],['p2','🖼️','chat.jpg'],['p3','🖼️','foot.jpg']]}}}]},
+     steps:[['go','ph'],['wait',250],['click'],['wait',900],['click'],['sayAt','ph','Trop lent…','#dc2626'],['wait',900],['dbl'],['open','w'],['wait',1300]]}
+  ],
+  4:[
+    {t:'Un <b>clic droit</b> sur un fichier ouvre un <b>menu</b>.',
+     scene:{desk:[['dv','📄','devoir.txt'],['ph','🖼️','photo.jpg'],['mu','🎵','chanson.mp3']]},
+     steps:[['go','dv'],['wait',250],['right'],['menu',[['o','📂 Ouvrir'],['c','📋 Copier'],['r','✏️ Renommer'],['s','🗑️ Supprimer'],['-'],['p','ℹ️ Propriétés']]],['wait',1600],['menuOff'],['wait',300]]},
+    {t:'Dans le menu, choisis l\'action avec un <b>clic gauche</b>.',
+     scene:{desk:[['dv','📄','devoir.txt'],['ph','🖼️','photo.jpg'],['mu','🎵','chanson.mp3']]},
+     steps:[['go','mu'],['wait',250],['right'],['menu',[['o','📂 Ouvrir'],['c','📋 Copier'],['r','✏️ Renommer'],['s','🗑️ Supprimer'],['-'],['p','ℹ️ Propriétés']]],['go','s'],['wait',200],['click'],['menuOff'],['poof','mu'],['wait',1000]]}
+  ],
+  5:[
+    {t:'<b>Entoure</b> les fichiers : appuie, glisse en diagonale, puis lâche.',
+     scene:{wins:[{k:'w', box:[4,5,92,78], views:{d:{t:'Images', items:[['a','🖼️','plage.jpg'],['b','🖼️','chat.jpg'],['c','🖼️','foot.jpg'],['d','📄','liste.txt'],['e','🎵','son.mp3'],['f','📄','note.txt']]}}}]},
+     steps:[['lasso',['a','b','c']],['wait',1200]]},
+    {t:'<b>Ctrl + clic</b> : ajoute les fichiers un par un.',
+     say:'Garde la touche Contrôle appuyée et clique : tu ajoutes les fichiers un par un.',
+     scene:{wins:[{k:'w', box:[4,5,92,78], views:{d:{t:'Images', items:[['a','🖼️','plage.jpg'],['b','📄','liste.txt'],['c','🖼️','chat.jpg'],['d','🎵','son.mp3'],['e','🖼️','foot.jpg'],['f','📄','note.txt']]}}}]},
+     steps:[['go','a'],['wait',200],['click'],['go','c'],['wait',200],['ctrl'],['go','e'],['wait',200],['ctrl'],['wait',1200]]}
+  ],
+  6:[
+    {t:'Roule la <b>molette vers toi</b> : la page descend.',
+     scene:{type:'souris', cur:[50,50], list:[['Accueil'],['Les sports'],['La météo'],['Les jeux'],['Le collège'],['Les films'],['La musique'],['⭐ Le trésor !',1]]},
+     steps:[['wait',300],['wheel','page',150],['wheel','page',120],['wait',900]]},
+    {t:'Roule-la <b>vers l\'avant</b> : la page remonte.',
+     scene:{type:'souris', cur:[50,50], list:[['⭐ Le haut de la page',1],['Les sports'],['La météo'],['Les jeux'],['Le collège'],['Les films'],['La musique'],['Le bas de la page']]},
+     steps:[['jump','page',400],['wait',600],['wheel','page',-200],['wheel','page',-200],['wait',900]]}
+  ]
+};
 
 /* =========================================================
    ÉTAT + STOCKAGE
@@ -2925,11 +2998,12 @@ function updateProgress(){
   document.getElementById('stepCount').textContent='🗺️ Niveau '+currentLevel+' · '+STEPS[playIdx].label+' ('+shown+'/'+STEPS.length+')';
 }
 function updateBanner(){
+  { const tb=document.getElementById('seeTuto'); if(tb) tb.style.display=(TUTOS[currentLevel] && currentStep.mode!=='boss') ? '' : 'none'; }
   const b=document.getElementById('banner');
   b.className='banner'+(currentStep.kind==='jalon'?' test':'')+(reviewing()?' review':'');
   document.getElementById('bEmoji').textContent=currentStep.emoji;
   document.getElementById('bTitle').textContent=(reviewing()?'Révision · ':'')+currentStep.label+' : '+currentStep.title;
-  document.getElementById('bSub').innerHTML='<span class="b-goal-label">Objectif :</span> '+stripTags(currentStep.desc);
+  document.getElementById('bSub').innerHTML='<span class="b-goal-label">Objectif :</span> '+(currentStep.mode==='boss' ? stripTags(currentStep.desc) : '<span class="obj-live">'+stripTags(currentStep.desc)+'</span>');
   // Le bouton « Difficulté » n'a de sens que pour le boss final.
   const onBoss = currentStep.mode==='boss';
   document.getElementById('diffBtn').style.display = onBoss ? '' : 'none';
@@ -3117,8 +3191,49 @@ function loadLevel(n, stepIdx, showIntro){
   refreshLevelBtn();
   const startIdx=Math.min(progressIdx, STEPS.length-1);
   // pour le boss, la popup d'intro générique est remplacée par le « portail » (openBossGate via startStep)
-  if(showIntro && lvl.game!=='boss') openLevelIntro(n, ()=>startStep(startIdx));
+  if(showIntro && lvl.game!=='boss') openLevelTuto(n, ()=>startStep(startIdx));
   else startStep(startIdx);
+}
+/* ---------------------------------------------------------
+   Tutos animés de niveau (moteur commun scripts/tuto.js, diapos dans TUTOS après LEVELS).
+   Niveaux 3 à 5 : le bureau Windows du moteur. Niveaux 1, 2 et 6 : la scène « jeu »
+   ci-dessous (cibles, boîtes où déposer, liste à faire défiler avec la molette).
+   --------------------------------------------------------- */
+TT_SCENES.souris=function(sc){
+  const it=(i)=>{ const o=i[4]||{};   // [k, emoji, x%, y%, {h, n:nom, big}]
+    return '<div class="tt-it ms-t'+(o.h?' tt-hide':'')+(o.big?' big':'')+'" data-k="'+i[0]+'" style="position:absolute;left:'+i[2]+'%;top:'+i[3]+'%">'
+      +'<span class="ti">'+i[1]+'</span>'+(o.n?'<span class="tn">'+o.n+'</span>':'')+'</div>'; };
+  const zone=(z)=>'<div class="tt-it ms-zone" data-k="'+z[0]+'" style="position:absolute;left:'+z[3]+'%;top:'+z[4]+'%"><span class="ti">'+z[1]+'</span><span class="tn">'+z[2]+'</span></div>';
+  const holes=(sc.holes||[]).map(h=>'<div class="ms-hole" style="left:'+h[0]+'%;top:'+h[1]+'%"></div>').join('');
+  const list=sc.list ? '<div class="ms-page"><div class="ms-scroll" data-k="page">'+sc.list.map((r,i)=>'<div class="ms-li'+(r[1]?' star':'')+'">'+r[0]+'</div>').join('')+'</div></div>' : '';
+  return holes+(sc.zones||[]).map(zone).join('')+(sc.items||[]).map(it).join('')+list;
+};
+/* la molette : la page défile, une bulle « Molette » sort de la souris (petit dessin de la roulette) */
+TT_OPS.wheel=async function(k, px, ms){
+  const el=ttEl(k); if(!el) return;
+  ms=ms||1300;
+  const down=px>0, b=document.createElement('div');
+  b.className='tt-say'; b.style.setProperty('--c','#0d9488');
+  b.innerHTML='<svg viewBox="0 0 14 20" width="14" height="20" aria-hidden="true"><path d="M7 1.2C3.8 1.2 1.2 3.8 1.2 7v6c0 3.2 2.6 5.8 5.8 5.8s5.8-2.6 5.8-5.8V7c0-3.2-2.6-5.8-5.8-5.8z" fill="none" stroke="#fff" stroke-width="1.6"/><rect x="5.6" y="3.4" width="2.8" height="5" rx="1.4" fill="#fff"/></svg><span>Molette '+(down?'↓':'↑')+'</span>';
+  b.style.left=(_tt.cx+16)+'px'; b.style.top=(_tt.cy-34)+'px'; b.classList.add('hold');
+  _tt.world.appendChild(b);
+  const cur=parseFloat(el.dataset.y||'0'), max=Math.max(0, el.scrollHeight-el.parentNode.clientHeight);
+  const y=Math.max(0, Math.min(max, cur+px));
+  el.style.transition='transform '+ms+'ms cubic-bezier(.3,.6,.3,1)';
+  el.style.transform='translateY('+(-y)+'px)'; el.dataset.y=String(y);
+  await ttSleep(ms+150); b.remove(); await ttSleep(200);
+};
+/* place la page directement plus bas (sans animation) : pour partir du bas de la page */
+TT_OPS.jump=async function(k, px){
+  const el=ttEl(k); if(!el) return;
+  const max=Math.max(0, el.scrollHeight-el.parentNode.clientHeight), y=Math.max(0, Math.min(max, px));
+  el.style.transition='none'; el.style.transform='translateY('+(-y)+'px)'; el.dataset.y=String(y);
+};
+/* tuto animé de niveau (remplace la popup d'intro ; sans tuto : l'ancienne popup) */
+function openLevelTuto(n, cont){
+  const lvl=LEVELS[n-1];
+  openTuto({slides:TUTOS[n], kicker:'Niveau '+n+' · Tuto', title:((lvl.intro&&lvl.intro.emoji)||'')+' '+lvl.title,
+    seenKey:'ms_tuto_l'+n, cont:cont, fallback:()=>{ if(cont) openLevelIntro(n, cont); }});
 }
 function openLevelIntro(n, cont){
   const lvl=LEVELS[n-1], it=lvl.intro;
@@ -3258,6 +3373,7 @@ function playUnlock(nextN, done){
 
 /* ---- boutons action ---- */
 document.getElementById('seeMission').onclick=openRoundPopup;
+document.getElementById('seeTuto').onclick=()=>openLevelTuto(currentLevel, null);
 document.getElementById('restartBtn').onclick=()=>{ if(currentStep){ audioCtx(); launchGame(); } };
 document.getElementById('diffBtn').onclick=()=>{ if(currentStep){ audioCtx(); openBossDifficulty(); } };
 const POTION_TIP='🧪 <b>Potion de vie :</b> à <b>tout moment</b>, fais un <b>clic droit sur la potion</b> 🧪 (en bas à gauche) pour récupérer <b>2 cœurs</b> ❤️❤️ !';
@@ -3324,7 +3440,7 @@ function openOverlay(){
   overlay.classList.add('open');
   if(window.ttsDecorateModal) ttsDecorateModal(modal);
 }
-function closeOverlay(){
+function closeOverlay(){ if(window.objAfterClose) objAfterClose();
   overlay.classList.remove('open');
   if(window.ttsStopCurrent) ttsStopCurrent();
   // on remet l'overlay à sa place normale une fois refermé

@@ -52,16 +52,21 @@ export function extractBalanced(src, openIdx){
 
 // Tutos animés (scripts/tuto.js) : objet de données pures `const TUTOS={…}` dans la page.
 // Retourne la liste des textes lus (say, sinon t) — niveaux et missions confondus.
-export function extractTutoTexts(html){
+function readTutos(html){
   const m = html.match(/const\s+TUTOS\s*=\s*\{/);
-  if (!m) return [];
+  if (!m) return {};
   const ob = m.index + m[0].length - 1;
   const ctx = {}; vm.createContext(ctx);
   vm.runInContext('var __T = ' + extractBalanced(html, ob) + ';', ctx);
+  return ctx.__T || {};
+}
+export function extractTutoTexts(html){
   const out = [];
-  for (const slides of Object.values(ctx.__T||{})) for (const sl of (slides||[])) out.push(sl.say || sl.t);
+  for (const slides of Object.values(readTutos(html))) for (const sl of (slides||[])) out.push(sl.say || sl.t);
   return out;
 }
+// Clés de TUTOS (numéros de niveau, ou identifiants de mission) : leur popup d'intro n'est plus lue.
+export function tutoKeys(html){ return new Set(Object.keys(readTutos(html)).map(String)); }
 
 function resolvePython(){
   for (const c of ['python','py','python3']){
