@@ -3426,7 +3426,7 @@ function arcWin(){
   beep('win'); confetti();
   modal.className='modal good';
   modal.innerHTML='<span class="m-emoji">🏅</span>'
-    +'<h2>'+(currentStep.exam?'Examen réussi !':'Mission accomplie !')+'</h2>'
+    +'<h2>'+(currentStep.exam?'Défi réussi !':'Mission accomplie !')+'</h2>'
     +starLineHtml(stars)
     +'<p class="arc-score-line">SCORE <b>'+ARC.score+'</b>'+(ARC.misses?' · '+ARC.misses+' erreur'+(ARC.misses>1?'s':''):' · sans faute !')+'</p>'
     +(stars<3?'<p style="font-size:.9rem;color:var(--muted)">'+(ARC.misses?'Zéro erreur = ⭐⭐⭐ !':'Encore plus rapide = ⭐⭐⭐ !')+'</p>':'')
@@ -3580,8 +3580,8 @@ const LEVELS=[
             body:'<p>Oui je viens ! 😄</p><p>Rendez-vous à <b>17h30</b> devant l\'entrée de la piscine.</p><p>Valentin</p>'}));
         }
       }},
-    {kind:'game',exam:true,label:'Examen',emoji:'🏁',title:'La tournée du facteur',
-      intro:'Examen chrono : lis, réponds, écris… enchaîne les livraisons sans te tromper !',
+    {kind:'game',exam:true,label:'Défi final',emoji:'🏁',title:'La tournée du facteur',
+      intro:'Défi chrono : lis, réponds, écris… enchaîne les livraisons sans te tromper !',
       goal:'Exécute les ordres du facteur, vite !',
       hint:'Lis la carte d\'ordre en haut : elle dit exactement quoi faire (ouvrir, répondre, écrire…).',
       seed:{ mails:[
@@ -3720,7 +3720,7 @@ const LEVELS=[
           goal:G.flag('quiz_retrait','On a retiré Zoé car c\'est SA fête surprise : si elle voit le mail, la surprise est gâchée !','quiz'),
           quiz:{key:'retrait', q:'Pourquoi a-t-on retiré Zoé des destinataires ?', accepted:['surprise','fete surprise','sa fete','c est sa fete']}}
       ]},
-    {kind:'game',exam:true,label:'Examen',emoji:'🏁',title:'Qui reçoit quoi ?',
+    {kind:'game',exam:true,label:'Défi final',emoji:'🏁',title:'Qui reçoit quoi ?',
       intro:'Un mail s\'affiche avec ses destinataires. À toi de dire qui voit quoi !',
       goal:'Réponds juste : qui voit quoi ?',
       hint:'À et Cc : tout le monde se voit. Cci : invisible pour les autres !',
@@ -3828,7 +3828,7 @@ const LEVELS=[
           goal:G.sent({to:['yanis.dubois@cuicui.fr']},
             'Nouveau message → tape juste <b>« yanis »</b> dans le champ « À » : son adresse complète s\'écrit toute seule (surlignée), appuie sur '+kbd('Entrée')+' ! (Ou clique le bouton <b>📇</b> et choisis <b>Yanis</b>.) → 📨 !')}
       ]},
-    {kind:'game',exam:true,label:'Examen',emoji:'🏁',title:'Le carnet mélangé',
+    {kind:'game',exam:true,label:'Défi final',emoji:'🏁',title:'Le carnet mélangé',
       intro:'Catastrophe, le carnet s\'est mélangé ! Associe chaque copain à sa vraie adresse.',
       goal:'Associe chaque nom à la bonne adresse !',
       hint:'Lis les adresses lettre par lettre : pauline.tricot ≠ pauline-tricot !',
@@ -4002,8 +4002,8 @@ const LEVELS=[
           goal:G.sent({to:['leonce@cuicui.fr'], subjIncl:'expose', atts:['photo-classe','recette-crepes','chanson-ecole']},
             'Vérifie que les <b>3 pièces jointes</b> sont bien accrochées, mets l\'objet <b>Notre exposé</b>, écris un mot, puis <b>📨 Envoyer</b>.')}
       ]},
-    {kind:'game',exam:true,label:'Examen',emoji:'🏁',title:'L\'expédition express',
-      intro:'Examen chrono : pièces jointes, images, transferts… le centre de tri s\'emballe !',
+    {kind:'game',exam:true,label:'Défi final',emoji:'🏁',title:'L\'expédition express',
+      intro:'Défi chrono : pièces jointes, images, transferts… le centre de tri s\'emballe !',
       goal:'Envoie les bons fichiers aux bonnes personnes !',
       hint:'📎 = fichier accroché · 🖼️ = image dans le texte · ➡️ = transférer le mail reçu.',
       seed:{ mails:[
@@ -4099,7 +4099,7 @@ const LEVELS=[
           goal:G.sent({to:['papi.marcel@cuicui.fr'], sig:true},
             'Clique <b>✏️ Nouveau message</b> : regarde en bas du texte, ta signature est déjà là ! À : <b>papi.marcel@cuicui.fr</b>, objet, message → 📨.')}
       ]},
-    {kind:'game',exam:true,label:'Examen',emoji:'🏁',title:'Le copieur de style',
+    {kind:'game',exam:true,label:'Défi final',emoji:'🏁',title:'Le copieur de style',
       intro:'Reproduis les mails-modèles : même gras, même italique, même surligné… à l\'identique !',
       goal:'Reproduis le style demandé, puis envoie !',
       hint:'Sélectionne le texte AVANT de cliquer le bouton de style. Le modèle est sur la carte d\'ordre.',
@@ -4194,7 +4194,7 @@ const LEVELS=[
           goal:G.flag('quiz_spam','Les cadeaux « gratuits » à gogo, les !!! partout : c\'est le costume des arnaques.','quiz'),
           quiz:{key:'spam', q:'Clic ou méfiance ? Un mail promet un cadeau gratuit avec plein de !!!', accepted:['mefiance','mefie','se mefier','on se mefie']}}
       ]},
-    {kind:'game',exam:true,label:'Examen',emoji:'🏁',title:'Le grand tri',
+    {kind:'game',exam:true,label:'Défi final',emoji:'🏁',title:'Le grand tri',
       intro:'La boîte déborde ! Range chaque mail au bon endroit avant la fin du chrono.',
       goal:'Chaque mail à sa place, vite !',
       hint:'📁 Déplacer pour classer · 🚫 pour les arnaques · 🗑️ pour la poubelle.',
@@ -4306,7 +4306,7 @@ const LEVELS=[
           }
         });
       }},
-    {kind:'game',exam:true,label:'Examen',emoji:'🏁',title:'La chasse au trésor',
+    {kind:'game',exam:true,label:'Défi final',emoji:'🏁',title:'La chasse au trésor',
       intro:'Des indices cachés dans une boîte pleine à craquer : recherche, filtres et tri seront tes armes !',
       goal:'Retrouve les mails-indices, vite !',
       hint:'🔍 pour un mot précis · 🔽 avec 📎 pour les pièces jointes · ⭐ pour les favoris.',
@@ -4394,7 +4394,7 @@ const LEVELS=[
           goal:G.flag('quiz_anniv','Un anniversaire se répète chaque année : l\'agenda le raffichera en 2027, 2028…','quiz'),
           quiz:{key:'anniv', q:'L\'année prochaine, l\'anniversaire de Papi s\'affichera-t-il encore ? (oui / non)', accepted:['oui','yes']}}
       ]},
-    {kind:'game',exam:true,label:'Examen',emoji:'🏁',title:'La semaine de folie',
+    {kind:'game',exam:true,label:'Défi final',emoji:'🏁',title:'La semaine de folie',
       intro:'Les mails pleuvent, chacun avec sa date ! Remplis l\'agenda sans te tromper de jour.',
       goal:'Note tout au bon jour, au bon type !',
       hint:'Lis bien la date sur la carte d\'ordre. 🎈 événement · 📚 devoir · 🎂 anniversaire.',
@@ -4429,7 +4429,7 @@ const LEVELS=[
       hint:'Regarde : l\'adresse de l\'expéditeur, les demandes bizarres (argent, mot de passe), l\'urgence et les cadeaux.',
       seed:{},
       run:function(done){ soupconRun(done); }},
-    {kind:'game',exam:true,mode:'boss',label:'BOSS FINAL',emoji:'🎣',title:'LE PHISHER',
+    {kind:'game',exam:true,mode:'boss',label:'Boss final',emoji:'🎣',title:'LE PHISHER',
       intro:'Le bureau de contrôle est à toi : tamponne chaque mail LÉGITIME ✅ ou INDÉSIRABLE 🚫. Sept phases, de plus en plus rusées. Gagne des crédits, achète des outils… et démasque toutes ses ruses !',
       goal:'Traverse les 7 phases sans vider tes deux jauges !',
       hint:'Inspecter l\'expéditeur, la date, l\'objet et la signature ne coûte rien. Mais cliquer un bouton ou ouvrir une pièce jointe, c\'est déjà agir : on vérifie AVANT. Bloquer un vrai message est une erreur, tout autant que laisser passer un piège.',
@@ -6472,7 +6472,7 @@ function openRoundPopup(){
   modal.className='modal'+(exam?' test-modal':'');
   modal.innerHTML='<span class="m-emoji">'+s.emoji+'</span>'
     +'<div class="kicker"'+(boss?' style="color:var(--red-d)"':'')+'>'+(reviewing()?'Entraînement':(boss?'⚔️ Boss final':s.label))+'</div><h2>'+s.title+'</h2>'
-    +'<div class="howto'+(boss?' boss':(exam?' test':''))+'"><p class="h-head">'+(boss?'⚔️ Le combat :':(exam?'🏆 L\'examen :':'👉 Ta mission :'))+'</p>'
+    +'<div class="howto'+(boss?' boss':(exam?' test':''))+'"><p class="h-head">'+(boss?'⚔️ Le combat :':(exam?'🏆 Le défi :':'👉 Ta mission :'))+'</p>'
     +(s.intro?'<p>'+s.intro+'</p>':'')
     +'</div>'
     +'<div class="m-actions"><button class="m-btn primary'+(boss?' boss':(exam?' test':' green'))+'" id="goBtn">'

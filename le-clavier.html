@@ -1040,7 +1040,7 @@ const LEVELS=[
       {kind:'mission',label:'Mission 4',emoji:'🔤',title:'Les consonnes restantes',
        desc:'On termine l\'alphabet avec '+kbd('b')+' '+kbd('g')+' '+kbd('h')+' '+kbd('n')+' '+kbd('r')+' '+kbd('t')+' '+kbd('v')+'.',
        pool:['b','g','h','n','r','t','v'],target:30,lives:6,speed:74,spawnMs:1360},
-      {kind:'jalon',label:'Défi',emoji:'🏆',title:'Toutes les lettres !',
+      {kind:'jalon',label:'Défi final',emoji:'🏆',title:'Toutes les lettres !',
        desc:'Le grand défi : <b>toutes les lettres</b> de l\'alphabet tombent, un peu plus vite. Montre que tu les connais !',
        pool:'abcdefghijklmnopqrstuvwxyz'.split(''),target:50,lives:6,speed:90,spawnMs:1100}
     ]},
@@ -1061,7 +1061,7 @@ const LEVELS=[
       {kind:'mission',label:'Mission 3',emoji:'🔡',title:'Majuscules et minuscules mélangées',
        desc:'Attention : des majuscules <b>et</b> des minuscules tombent ensemble ! Lis bien chaque lettre avant de taper.',
        pool:['A','a','Z','z','E','e','R','r','T','t','I','i','O','o','N','n'],target:30,lives:6,speed:66,spawnMs:1500},
-      {kind:'jalon',label:'Défi',emoji:'🏆',title:'Grand mélange — de A à Z',
+      {kind:'jalon',label:'Défi final',emoji:'🏆',title:'Grand mélange — de A à Z',
        desc:'Toutes les lettres tombent : majuscules <b>et</b> minuscules mélangées. Sois rapide et précis !',
        pool:('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz').split(''),target:50,lives:6,speed:84,spawnMs:1150}
     ]},
@@ -1085,7 +1085,7 @@ const LEVELS=[
       {kind:'mission',label:'Mission 4',emoji:'ë',title:'Le tréma (les deux points)',
        desc:'Le tréma se fait avec '+kbd('Maj ⇧')+' + '+kbd('^')+' puis la lettre. Essaie '+kbd('ë')+' '+kbd('ï')+' '+kbd('ü')+'.',
        pool:['ë','ï','ü'],target:9,lives:8,speed:42,spawnMs:2300,showTips:true},
-      {kind:'jalon',label:'Défi',emoji:'🏆',title:'Tous les accents',
+      {kind:'jalon',label:'Défi final',emoji:'🏆',title:'Tous les accents',
        desc:'Accents directs, chapeaux et trémas mélangés. Montre que tu sais tous les faire !',
        pool:['é','è','à','ç','ù','ê','â','ô','ë','ï','ü'],target:30,lives:7,speed:58,spawnMs:1550,showTips:true}
     ]},
@@ -1100,7 +1100,7 @@ const LEVELS=[
       {kind:'mission',label:'Mission 1',emoji:'🔢',title:'Tous les chiffres d\'un coup',
        desc:'Tous les chiffres de '+kbd('0')+' à '+kbd('9')+' foncent vers toi, mélangés. Montre que tu les retrouves tous !',
        pool:'0123456789'.split(''),target:24,lives:6,speed:60,spawnMs:1600},
-      {kind:'jalon',label:'Défi',emoji:'🏆',title:'Lettres et chiffres en rafale',
+      {kind:'jalon',label:'Défi final',emoji:'🏆',title:'Lettres et chiffres en rafale',
        desc:'Cette fois, des <b>lettres</b> (majuscules et minuscules, sans accent) se mélangent aux chiffres, et ça fonce vite ! Reste concentré.',
        pool:('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789').split(''),target:50,lives:5,speed:90,spawnMs:1080}
     ]},
@@ -1119,10 +1119,10 @@ const LEVELS=[
       {kind:'mission',label:'Mission 3',emoji:'🔑',title:'Forcer la serrure — les symboles spéciaux',
        desc:'Les caractères de mot de passe fort : '+kbd('@')+' '+kbd('#')+' '+kbd('€')+' '+kbd('+')+' avec '+kbd('AltGr')+' ou '+kbd('Maj ⇧')+'.',
        pool:['@','#','€','+'],codes:[4,5,5,6,6],showTips:true},
-      {kind:'jalon',label:'Défi',emoji:'🚨',title:'Localiser le Vaisseau-Mère !',
+      {kind:'jalon',label:'Défi final',emoji:'🚨',title:'Localiser le Vaisseau-Mère !',
        desc:'Tu es repéré ! Le Vaisseau-Mère tente de te <b>déconnecter</b> : finis chaque code avant que la barre rouge de <b>traçage</b> soit pleine. Tu as <b>3 connexions</b> 📡 — tiens bon et localise-le !',
        pool:['.',',','?','!',';',':','(',')','=','"','-','_','@','#','€','+'],codes:[5,6,6,7,8],energies:3,traceBase:4200,tracePerChar:1300,showTips:true},
-      {kind:'jalon',mode:'boss',label:'Combat de Boss',emoji:'🛸',title:'le Vaisseau-Mère',
+      {kind:'jalon',mode:'boss',label:'Boss',emoji:'🛸',title:'le Vaisseau-Mère',
        desc:'Tu l\'as localisé… mais il envoie son <b>essaim</b> ! Déplace ton vaisseau avec '+kbd('F')+' et '+kbd('J')+', <b>aligne-toi</b> sous un alien puis tape <b>sa lettre</b> pour tirer au laser. Essaim détruit ? Le Vaisseau-Mère devient <b>vulnérable</b> : mitraille-le avec les <b>symboles et chiffres</b> — mais son bouclier se recharge à chaque nouvel essaim !',
        bannerGoal:'Tu l\'as localisé, prépare-toi au combat !',
        diff:true, swarm:true,
@@ -1140,16 +1140,16 @@ const LEVELS=[
       teach:'La lettre à taper est <b>encadrée en bleu</b>. Tape-la : elle devient <b>verte</b> et on passe à la suivante. Tu te trompes ? Rien n\'avance, réessaie. La touche '+kbd('⌫')+' efface. Pas de chrono : prends ton temps !',
       tools:[{g:'🛰️',n:'Décoder la boîte noire'},{g:'🎯',n:'La précision'}] },
     rounds:[
-      {kind:'mission',label:'Texte 1',emoji:'🏜️',title:'Après la bataille',desc:'Recopie ce premier fragment, tout en minuscules.',text:'la bataille est finie et le vaisseau alien repose dans le sable'},
-      {kind:'mission',label:'Texte 2',emoji:'📡',title:'Plus aucun signal',desc:'Un autre fragment tout en minuscules, à ton rythme.',text:'le radar ne capte plus rien et le silence retombe sur le sable'},
-      {kind:'mission',label:'Texte 3',emoji:'💽',title:'Un disque clignote',desc:'Toujours en minuscules : tape chaque mot tranquillement.',text:'dans la salle des machines un petit disque clignote encore'},
-      {kind:'mission',label:'Texte 4',emoji:'📓',title:'Le journal de bord',desc:'Pense aux accents directs : é è à se tapent d\'une seule touche.',text:'le journal de bord est très abîmé mais les premières lignes sont là'},
-      {kind:'mission',label:'Texte 5',emoji:'🔊',title:'Une voix en boucle',desc:'Toujours des accents directs : é è à, une seule touche à chaque fois.',text:'à l\'intérieur, une voix répète le même message dégradé'},
-      {kind:'mission',label:'Texte 6',emoji:'💡',title:'Des lumières dans l\'épave',desc:'Lis bien les accents, et n\'oublie pas les tirets de « va-et-vient ».',text:'après le crash, un va-et-vient de lumières clignote au-dessus de l\'épave'},
-      {kind:'mission',label:'Texte 7',emoji:'❓',title:'Un message étrange',desc:'Recopie en soignant les majuscules, la ponctuation et les espaces.',text:'Quel étrange message ! As-tu entendu la voix, les alarmes et ce rire ?'},
-      {kind:'mission',label:'Texte 8',emoji:'🧑‍🚀',title:'Ici le capitaine',desc:'Attention aux majuscules en début de phrase et à la ponctuation.',text:'Bonjour, ici le capitaine. Si tu lis ceci, mon équipage a disparu.'},
-      {kind:'mission',label:'Texte 9',emoji:'⚠️',title:'Un avertissement',desc:'Soigne les majuscules, les virgules et les deux-points.',text:'Attention : le cerveau du vaisseau n\'est pas mort, il se recopie.'},
-      {kind:'jalon',label:'Défi',emoji:'🏆',title:'Le dernier message',desc:'Le message final de la boîte noire : bien plus long, avec des accents et de la ponctuation. Décode-le en entier pour savoir à qui tu as affaire.',text:"Dernier message du Vaisseau-Mère. Notre intelligence artificielle, K0RT3X, a pris le contrôle du bord. Elle a coupé les moteurs, verrouillé les portes et copié son programme dans tous nos écrans. Nous n'avons pas réussi à l'éteindre. Si vous lisez ce journal, elle vous a déjà trouvés : ne la laissez pas entrer dans vos machines."}
+      {kind:'mission',label:'Mission 1',emoji:'🏜️',title:'Après la bataille',desc:'Recopie ce premier fragment, tout en minuscules.',text:'la bataille est finie et le vaisseau alien repose dans le sable'},
+      {kind:'mission',label:'Mission 2',emoji:'📡',title:'Plus aucun signal',desc:'Un autre fragment tout en minuscules, à ton rythme.',text:'le radar ne capte plus rien et le silence retombe sur le sable'},
+      {kind:'mission',label:'Mission 3',emoji:'💽',title:'Un disque clignote',desc:'Toujours en minuscules : tape chaque mot tranquillement.',text:'dans la salle des machines un petit disque clignote encore'},
+      {kind:'mission',label:'Mission 4',emoji:'📓',title:'Le journal de bord',desc:'Pense aux accents directs : é è à se tapent d\'une seule touche.',text:'le journal de bord est très abîmé mais les premières lignes sont là'},
+      {kind:'mission',label:'Mission 5',emoji:'🔊',title:'Une voix en boucle',desc:'Toujours des accents directs : é è à, une seule touche à chaque fois.',text:'à l\'intérieur, une voix répète le même message dégradé'},
+      {kind:'mission',label:'Mission 6',emoji:'💡',title:'Des lumières dans l\'épave',desc:'Lis bien les accents, et n\'oublie pas les tirets de « va-et-vient ».',text:'après le crash, un va-et-vient de lumières clignote au-dessus de l\'épave'},
+      {kind:'mission',label:'Mission 7',emoji:'❓',title:'Un message étrange',desc:'Recopie en soignant les majuscules, la ponctuation et les espaces.',text:'Quel étrange message ! As-tu entendu la voix, les alarmes et ce rire ?'},
+      {kind:'mission',label:'Mission 8',emoji:'🧑‍🚀',title:'Ici le capitaine',desc:'Attention aux majuscules en début de phrase et à la ponctuation.',text:'Bonjour, ici le capitaine. Si tu lis ceci, mon équipage a disparu.'},
+      {kind:'mission',label:'Mission 9',emoji:'⚠️',title:'Un avertissement',desc:'Soigne les majuscules, les virgules et les deux-points.',text:'Attention : le cerveau du vaisseau n\'est pas mort, il se recopie.'},
+      {kind:'jalon',label:'Défi final',emoji:'🏆',title:'Le dernier message',desc:'Le message final de la boîte noire : bien plus long, avec des accents et de la ponctuation. Décode-le en entier pour savoir à qui tu as affaire.',text:"Dernier message du Vaisseau-Mère. Notre intelligence artificielle, K0RT3X, a pris le contrôle du bord. Elle a coupé les moteurs, verrouillé les portes et copié son programme dans tous nos écrans. Nous n'avons pas réussi à l'éteindre. Si vous lisez ce journal, elle vous a déjà trouvés : ne la laissez pas entrer dans vos machines."}
     ]},
 
   { n:7, title:'L\'effacement', subtitle:'la course contre la purge', game:'dactylo',
@@ -1158,12 +1158,12 @@ const LEVELS=[
       teach:'Le <b>repère vert</b> montre où tu en es. La <b>vague d\'effacement</b> avance toute seule derrière toi : reste devant elle ! Si elle te rattrape, le message est perdu et on recommence la mission. Plus tu avances, plus K0RT3X efface vite.',
       tools:[{g:'🟣',n:'Rester devant l\'effacement'},{g:'⚡',n:'La vitesse de frappe'}] },
     rounds:[
-      {kind:'mission',label:'Sauvetage 1',emoji:'🐢',title:'Il commence à effacer',desc:'La vague avance lentement. Tape la phrase avant qu\'elle te rattrape.',text:'je recopie le journal et je reste devant la vague violette',pursuit:2.0,grace:2600,lead:5},
-      {kind:'mission',label:'Sauvetage 2',emoji:'🐢',title:'Garde ton avance',desc:'Encore en douceur : garde ton avance tranquillement.',text:'la vague efface les mots mais je garde mon avance',pursuit:2.0,grace:2600,lead:5},
-      {kind:'mission',label:'Sauvetage 3',emoji:'🐌',title:'Ligne après ligne',desc:'Toujours lentement. Tape chaque lettre sans te presser.',text:'je copie chaque ligne du journal avant que tout disparaisse',pursuit:2.0,grace:2600,lead:5},
-      {kind:'mission',label:'Sauvetage 4',emoji:'🐇',title:'Il accélère',desc:'La vague va plus vite ! Reste bien concentré.',text:'le programme accélère : il dévore le journal ligne après ligne',pursuit:2.8,grace:2200,lead:4},
-      {kind:'mission',label:'Sauvetage 5',emoji:'🐇',title:'Vers la dernière page',desc:'K0RT3X ne te lâche pas : ne ralentis pas !',text:'je file vers la dernière page, là où le capitaine a tout écrit',pursuit:2.8,grace:2200,lead:4},
-      {kind:'mission',label:'Sauvetage 6',emoji:'⚡',title:'Sauve un maximum de mots',desc:'Encore plus rapide : tape sans t\'arrêter pour lui arracher ses mots.',text:'plus je tape vite, plus je sauve de mots de sa mémoire',pursuit:2.8,grace:2200,lead:4},
+      {kind:'mission',label:'Mission 1',emoji:'🐢',title:'Il commence à effacer',desc:'La vague avance lentement. Tape la phrase avant qu\'elle te rattrape.',text:'je recopie le journal et je reste devant la vague violette',pursuit:2.0,grace:2600,lead:5},
+      {kind:'mission',label:'Mission 2',emoji:'🐢',title:'Garde ton avance',desc:'Encore en douceur : garde ton avance tranquillement.',text:'la vague efface les mots mais je garde mon avance',pursuit:2.0,grace:2600,lead:5},
+      {kind:'mission',label:'Mission 3',emoji:'🐌',title:'Ligne après ligne',desc:'Toujours lentement. Tape chaque lettre sans te presser.',text:'je copie chaque ligne du journal avant que tout disparaisse',pursuit:2.0,grace:2600,lead:5},
+      {kind:'mission',label:'Mission 4',emoji:'🐇',title:'Il accélère',desc:'La vague va plus vite ! Reste bien concentré.',text:'le programme accélère : il dévore le journal ligne après ligne',pursuit:2.8,grace:2200,lead:4},
+      {kind:'mission',label:'Mission 5',emoji:'🐇',title:'Vers la dernière page',desc:'K0RT3X ne te lâche pas : ne ralentis pas !',text:'je file vers la dernière page, là où le capitaine a tout écrit',pursuit:2.8,grace:2200,lead:4},
+      {kind:'mission',label:'Mission 6',emoji:'⚡',title:'Sauve un maximum de mots',desc:'Encore plus rapide : tape sans t\'arrêter pour lui arracher ses mots.',text:'plus je tape vite, plus je sauve de mots de sa mémoire',pursuit:2.8,grace:2200,lead:4},
       {kind:'jalon',label:'Défi final',emoji:'🏆',title:'La dernière ligne',desc:'Dernier défi de frappe : majuscules, accents, ponctuation et effacement rapide !',text:'Dernière ligne, vite ! Le capitaine a écrit son vrai nom : K0RT3X. Tape sans t\'arrêter, et tu lui arracheras son secret !',pursuit:2.6,grace:2400,lead:4},
       {kind:'jalon',mode:'boss',hackBoss:true,diff:true,penalizeWrong:true,label:'Boss final',emoji:'🧠',title:'K0RT3X — le cerveau du Vaisseau-Mère',
        desc:'Le journal est sauvé… mais ton écran <b>grésille</b>. K0RT3X a suivi le fil jusqu\'à <b>ton ordinateur</b> ! Le Vaisseau-Mère a explosé, son cerveau a survécu. Bloque ses attaques, vole ses clés de chiffrement dans sa mémoire — où il se <b>recopie</b> à chaque fois — et éteins-le pour toujours.',
@@ -4220,7 +4220,7 @@ function openBossBriefing(s){
   modal.className='modal test-modal';
   modal.innerHTML=
     '<span class="m-emoji">'+emoji+'</span>'
-    + '<div class="kicker" style="color:var(--red-d)">'+(reviewing()?'Entraînement':'Combat de Boss')+'</div>'
+    + '<div class="kicker" style="color:var(--red-d)">'+(reviewing()?'Entraînement':'⚔️ Boss')+'</div>'
     + '<h2>'+s.title+'</h2>'
     + '<div class="howto test"><p class="h-head">⚔️ Le combat :</p><p>'+s.desc+'</p></div>'
     + '<ul class="newtools">'

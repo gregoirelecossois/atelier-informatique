@@ -2632,7 +2632,7 @@ const MAZE2=[
     doors:[['www.zanim0.fr',false],['www.zanimo.fr',true],['www.zanimo-premium.fr',false]]}
 ];
 buildMaze(MAZE1,'xfin','Le trésor est à toi');
-buildMaze(MAZE2,'yfin','Examen bouclé');
+buildMaze(MAZE2,'yfin','Défi bouclé');
 WEB['www.chasse-au-tresor.fr/xperdu']=pg('tresor','Mauvaise porte… — La Chasse au Trésor', function(){
   return '<div class="wp-center"><h1>💨 Mauvaise porte !</h1>'
     +'<div class="wp-img">🕸️🦴</div>'
@@ -3442,7 +3442,7 @@ function arcWin(){
   beep('win'); confetti();
   modal.className='modal good';
   modal.innerHTML='<span class="m-emoji">🏅</span>'
-    +'<h2>'+(currentStep.exam?'Examen réussi !':'Mission accomplie !')+'</h2>'
+    +'<h2>'+(currentStep.exam?'Défi réussi !':'Mission accomplie !')+'</h2>'
     +starLineHtml(stars)
     +'<p class="arc-score-line">SCORE <b>'+ARC.score+'</b>'+(ARC.misses?' · '+ARC.misses+' erreur'+(ARC.misses>1?'s':''):' · sans faute !')+'</p>'
     +(stars<3?'<p style="font-size:.9rem;color:var(--muted)">'+(ARC.misses?'Zéro erreur = ⭐⭐⭐ !':'Encore plus rapide = ⭐⭐⭐ !')+'</p>':'')
@@ -3545,7 +3545,7 @@ function jonglageRun(done){
 }
 /* ----- N1 Examen : parcours mixte chrono ----- */
 function examenNavRun(done){
-  arcStart({shields:3, timer:110, bonus:25, goalText:'Examen : enchaîne les manœuvres !'});
+  arcStart({shields:3, timer:110, bonus:25, goalText:'Défi : enchaîne les manœuvres !'});
   arcSeries({ steps:[
     SL.typeUrl('www.wikimini-fr.org'),
     SL.back(), SL.fwd(), SL.reload(),
@@ -3833,7 +3833,7 @@ function triRun(done){
 }
 /* ----- N4 Examen : mémoire du navigateur, chrono ----- */
 function examenMemRun(done){
-  arcStart({shields:3, timer:130, bonus:30, goalText:'Examen : la mémoire du navigateur !'});
+  arcStart({shields:3, timer:130, bonus:30, goalText:'Défi : la mémoire du navigateur !'});
   arcSeries({ steps:[
     SL.fromHist('www.recettes-de-lilou.fr/gateau-choco','la recette vue hier'),
     SL.star('www.recettes-de-lilou.fr/gateau-choco','la recette'),
@@ -5060,7 +5060,7 @@ function mailTriRun(done){
     });
     ARC.screenHtml='<div class="arcpage" style="justify-content:flex-start">'
       +'<p class="ap-k">📥 Boîte de réception — à trier : '+left()+' / '+items.length+'</p>'
-      +'<p class="ap-q">Examen : lis l\'expéditeur AVANT de trancher !</p>'
+      +'<p class="ap-q">Défi : lis l\'expéditeur AVANT de trancher !</p>'
       +'<div class="tri-list">'+cards+'</div></div>';
     renderViewport();
   }
@@ -5327,7 +5327,7 @@ const DUEL=[
   ['Lune#Verte!2026ok','111111',0]
 ];
 function duelForgeRun(done){
-  arcStart({shields:3, timer:150, bonus:35, goalText:'Examen : 8 duels puis forge finale !'});
+  arcStart({shields:3, timer:150, bonus:35, goalText:'Défi : 8 duels puis forge finale !'});
   let i=0, lock=false;
   function draw(){
     const d=DUEL[i];
@@ -5970,8 +5970,8 @@ const LEVELS=[
       hint:'Lis la carte d\'ordre : ▶ = clique l\'onglet, ✕ = sa croix, ➕ = nouvel onglet.',
       seed:{tabs:['www.zanimo.fr','www.meteo-mini.fr','www.college-curie.fr']},
       run:function(done){ jonglageRun(done); }},
-    {kind:'game',exam:true,label:'Examen',emoji:'🏁',title:'Permis de naviguer',
-      intro:'Examen chrono : adresses, boutons et onglets, tout mélangé !',
+    {kind:'game',exam:true,label:'Défi final',emoji:'🏁',title:'Permis de naviguer',
+      intro:'Défi chrono : adresses, boutons et onglets, tout mélangé !',
       goal:'Enchaîne les manœuvres avant la fin du chrono !',
       hint:'Une manœuvre à la fois : lis la carte d\'ordre et exécute.',
       seed:{tabs:['goupil.start']},
@@ -6007,8 +6007,8 @@ const LEVELS=[
       hint:'Mauvaise porte = retour avec ◀. En cas de doute, survole les portes !',
       seed:{tabs:['www.chasse-au-tresor.fr/x1']},
       run:function(done){ mazeRun(MAZE1,'xfin',{timer:150,bonus:40,goal:'vers le trésor !'},done); }},
-    {kind:'game',exam:true,label:'Examen',emoji:'🏁',title:'Le labyrinthe des sosies',
-      intro:'Examen : 4 salles, et chaque porte est une adresse. Une seule est la vraie !',
+    {kind:'game',exam:true,label:'Défi final',emoji:'🏁',title:'Le labyrinthe des sosies',
+      intro:'Défi : 4 salles, et chaque porte est une adresse. Une seule est la vraie !',
       goal:'Passe les portes-adresses sans te faire piéger !',
       hint:'Lis chaque adresse lettre par lettre : 0 à la place du o, mot ajouté…',
       seed:{tabs:['www.chasse-au-tresor.fr/y1']},
@@ -6040,8 +6040,8 @@ const LEVELS=[
       hint:'Lis l\'adresse verte et cherche le badge « Annonce » avant de cliquer.',
       seed:{tabs:['goupil.jeu']},
       run:function(done){ serpCleanRun(done); }},
-    {kind:'game',exam:true,label:'Examen',emoji:'🏁',title:'La course de l\'info',
-      intro:'Examen : 3 courses contre Pixel, et il a mangé des épinards.',
+    {kind:'game',exam:true,label:'Défi final',emoji:'🏁',title:'La course de l\'info',
+      intro:'Défi : 3 courses contre Pixel, et il a mangé des épinards.',
       goal:'3 infos à trouver avant Pixel !',
       hint:'Mots-clés courts et précis, puis le bon résultat — pas le premier venu.',
       seed:{tabs:['www.cherchetout.fr']},
@@ -6086,8 +6086,8 @@ const LEVELS=[
       hint:'Sosie (zanim0), promesses folles, « gratuit » partout : poubelle !',
       seed:{tabs:['goupil.jeu']},
       run:function(done){ triRun(done); }},
-    {kind:'game',exam:true,label:'Examen',emoji:'🏁',title:'Détective du passé',
-      intro:'Examen chrono : retrouve, épingle, nettoie — la mémoire totale !',
+    {kind:'game',exam:true,label:'Défi final',emoji:'🏁',title:'Détective du passé',
+      intro:'Défi chrono : retrouve, épingle, nettoie — la mémoire totale !',
       goal:'Historique + favoris, sans te perdre !',
       hint:'🕘 = menu ☰ → Historique ; l\'étoile s\'ajoute ET se retire.',
       seed:{tabs:['goupil.start'],
@@ -6160,7 +6160,7 @@ const LEVELS=[
         {t:'<b>Survole</b> le gros bouton : lis sa vraie destination', goal:G.inSet('hoveredUrls','www.foximail-secure-verif.com','Survole le bouton rouge SANS cliquer : l\'adresse en bas à gauche n\'est PAS foximail.fr.','links')},
         {t:'Arnaque ! Clique <b>🚩 Signaler comme phishing</b>', goal:G.flag('reportedPhishing','Le bouton 🚩 est sous le message.','links')}
       ]},
-    {kind:'game',exam:true,label:'Examen',emoji:'📥',title:'Le tri de la boîte mail',
+    {kind:'game',exam:true,label:'Défi final',emoji:'📥',title:'Le tri de la boîte mail',
       intro:'6 messages, un chrono : SÛR ✅ ou PHISHING 🎣 ?',
       goal:'Trie les 6 messages avant la fin !',
       hint:'Lis l\'expéditeur en entier : le vrai domaine est à la FIN. Urgence + cadeau = phishing.',
@@ -6196,12 +6196,12 @@ const LEVELS=[
       hint:'Les boutons énormes portent un badge « Annonce ». Le vrai lien est discret, dans le texte.',
       seed:{tabs:['goupil.jeu']},
       run:function(done){ vraiBoutonRun(done); }},
-    {kind:'game',exam:true,label:'Examen',emoji:'🏁',title:'Pare-feu ultime',
+    {kind:'game',exam:true,label:'Défi final',emoji:'🏁',title:'Pare-feu ultime',
       intro:'Vagues rapides + pop-ups en pleine défense. Tiens bon !',
       goal:'Bloque les dangereux ET ferme les pop-ups !',
       hint:'Priorité aux fichiers dangereux ; entre deux, croix ✕ sur les pop-ups.',
       seed:{tabs:['goupil.jeu']},
-      run:function(done){ pareFeuRun({goal:'Examen : défense totale du PC !', popups:true, waves:[{safe:4,danger:5,speed:13,gap:1000},{safe:5,danger:6,speed:17,gap:750}]}, done); }}
+      run:function(done){ pareFeuRun({goal:'Défi : défense totale du PC !', popups:true, waves:[{safe:4,danger:5,speed:13,gap:1000},{safe:5,danger:6,speed:17,gap:750}]}, done); }}
   ]},
 
 /* ===== NIVEAU 8 — Les mots de passe ===== */
@@ -6231,7 +6231,7 @@ const LEVELS=[
         {t:'Demande un code, lis le <b>SMS 📱</b>, entre-le', goal:G.flag('codeEntered','Le code à 4 chiffres est dans le pop-up SMS.','form')},
         {t:'Enregistre un <b>nouveau mot de passe fort</b>', goal:G.flag('resetDone','12+ caractères, majuscules, chiffres, symboles → Enregistrer.','form')}
       ]},
-    {kind:'game',exam:true,label:'Examen',emoji:'🏦',title:'Duel + forge finale',
+    {kind:'game',exam:true,label:'Défi final',emoji:'🏦',title:'Duel + forge finale',
       intro:'8 duels chrono : clique le plus fort. Puis forge la clé Ultra du coffre !',
       goal:'8 duels, puis la clé Ultra !',
       hint:'Élimine : suites clavier, prénoms + années, mots archi-connus. Le fort est long ET varié.',
@@ -6252,7 +6252,7 @@ const LEVELS=[
       hint:'La recette du faux : choc, anonyme, urgence. Repère-la !',
       seed:{tabs:['goupil.jeu']},
       run:function(done){ fabriqueRun(done); }},
-    {kind:'game',exam:true,mode:'boss',bossmode:true,label:'BOSS FINAL',emoji:'👾',title:'INFOX, le semeur de rumeurs',
+    {kind:'game',exam:true,mode:'boss',bossmode:true,label:'Boss final',emoji:'👾',title:'INFOX, le semeur de rumeurs',
       intro:'5 phases, tout ce que tu as appris. Lis la preuve, tranche, survis !',
       goal:'Vide les PV d\'INFOX !',
       hint:'Preuve avant verdict · croix ✕ · adresses sosies · bloque les .exe · forge Ultra.',
@@ -6487,7 +6487,7 @@ function openRoundPopup(){
   modal.className='modal'+(exam?' test-modal':'');
   modal.innerHTML='<span class="m-emoji">'+s.emoji+'</span>'
     +'<div class="kicker"'+(boss?' style="color:var(--red-d)"':'')+'>'+(reviewing()?'Entraînement':(boss?(s.mode==='storm'?'⚔️ Mini-boss':'⚔️ Boss final'):s.label))+'</div><h2>'+s.title+'</h2>'
-    +'<div class="howto'+(boss?' boss':(exam?' test':''))+'"><p class="h-head">'+(boss?'⚔️ Le combat :':(exam?'🏆 L\'examen :':'👉 Ta mission :'))+'</p>'
+    +'<div class="howto'+(boss?' boss':(exam?' test':''))+'"><p class="h-head">'+(boss?'⚔️ Le combat :':(exam?'🏆 Le défi :':'👉 Ta mission :'))+'</p>'
     +(s.intro?'<p>'+s.intro+'</p>':'')
     +(list?'<ul class="tasklist">'+list+'</ul>':'')
     +'</div>'

@@ -2469,7 +2469,7 @@ const LEVELS=[
         {t:'Ouvre le menu <b>⊞ Démarrer</b> (en bas à gauche)', goal:G.startOpened()},
         {t:'Lance la <b>Calculatrice 🧮</b> depuis le menu Démarrer', goal:G.openedCalc()}
       ]},
-    {kind:'jalon',label:'Défi',emoji:'🏆',title:'Maître des fenêtres',
+    {kind:'jalon',label:'Défi final',emoji:'🏆',title:'Maître des fenêtres',
       intro:'Ouvre les <b>3 dossiers</b> du bureau en même temps, puis range-en un dans la barre des tâches !',
       seed:{desktop:homeTree()},
       objectives:[
@@ -2517,7 +2517,7 @@ const LEVELS=[
         {t:'Le dossier <b>Trésor caché 🔒</b> n\'apparaît que dans le volet : clique dessus', goal:G.atFolder('Trésor caché')},
         {t:'<b>Ouvre</b> le fichier <b>médaille-d-or 🏅</b> (double-clic)', goal:G.openedFile('médaille-d-or')}
       ]},
-    {kind:'jalon',label:'Défi',emoji:'🏆',title:'L\'explorateur expert',
+    {kind:'jalon',label:'Défi final',emoji:'🏆',title:'L\'explorateur expert',
       intro:'Sers-toi du <b>volet de gauche</b> pour plonger tout au fond et retrouver la photo de <b>glace 🍦</b>. La fenêtre principale est <b>bloquée</b> : tu dois tout faire depuis le volet !',
       lockMainNav:true,
       seed:{desktop:homeTree()},
@@ -2560,7 +2560,7 @@ const LEVELS=[
         {t:'Crée le dossier <b>Bricolage</b>', goal:G.created('Bricolage','Documents')},
         {t:'Crée le dossier <b>Souvenirs</b>', goal:G.created('Souvenirs','Documents')}
       ]},
-    {kind:'jalon',label:'Défi',emoji:'🏆',title:'Le calendrier',
+    {kind:'jalon',label:'Défi final',emoji:'🏆',title:'Le calendrier',
       intro:'Range tes dossiers par <b>année</b> : crée <b>2025</b> et <b>2026</b>, puis range des <b>mois</b> à l\'intérieur de chacun.',
       seed:{desktop:[ folder('Documents',[]) ], open:'Documents'},
       objectives:[
@@ -2661,7 +2661,7 @@ const LEVELS=[
         {t:'Range <b>photo-plage</b> dans <b>Vacances</b>', goal:G.movedInto('photo-plage.jpg','Vacances'), mov:'photo-plage.jpg'},
         {t:'Range <b>ticket-train</b> dans <b>Vacances</b>', goal:G.movedInto('ticket-train.pdf','Vacances'), mov:'ticket-train.pdf'}
       ]},
-    {kind:'jalon',label:'Défi',emoji:'🏆',title:'Le grand tri',
+    {kind:'jalon',label:'Défi final',emoji:'🏆',title:'Le grand tri',
       noDrag:true,
       intro:'Tout est en désordre ! <b>Déplace</b> chaque fichier dans son dossier (Ctrl+X → Ctrl+V), et <b>copie</b> les deux fichiers importants dans <b>Sauvegarde</b> (Ctrl+C → Ctrl+V) pour garder l\'original.',
       seed:{desktop:[ folder('Images',[]), folder('Musique',[]), folder('Documents',[]), folder('Vidéos',[]), folder('Sauvegarde',[]),
@@ -2731,7 +2731,7 @@ const LEVELS=[
       objectives:[
         {t:'Sélectionne <b>spam1</b>, <b>spam2</b> et <b>spam3</b> en même temps et supprime-les d\'un seul coup', goal:G.deletedTogether(['spam1.txt','spam2.txt','spam3.txt'])}
       ]},
-    {kind:'jalon',label:'Défi',emoji:'🏆',title:'Le grand ménage',
+    {kind:'jalon',label:'Défi final',emoji:'🏆',title:'Le grand ménage',
       intro:'Un <b>grand ménage</b> en 4 étapes : supprime des <b>fichiers ensemble</b> sans toucher à l\'important, supprime des <b>dossiers</b>, fais un <b>coup de lasso</b> ailleurs, puis <b>récupère</b> 2 fichiers importants dans la Corbeille avant de la <b>vider</b> !',
       seed:{desktop:[
         folder('Documents',[ file('vieux1','txt'), file('photo-famille','jpg',{icon:'📷'}), file('vieux2','txt'), file('important','doc'), file('vieux3','txt') ]),
@@ -2739,10 +2739,10 @@ const LEVELS=[
         folder('Classeur',[ file('spam1','txt',{icon:'📧'}), file('spam2','txt',{icon:'📧'}), file('pub1','txt',{icon:'📭'}), file('pub2','txt',{icon:'📭'}), file('carnet-de-notes','pdf',{icon:'📔'}), file('attestation-sport','pdf',{icon:'🏅'}) ])
       ], open:'Documents'},
       objectives:[
-        {t:'Dans <b>Documents</b>, supprime <b>vieux1</b>, <b>vieux2</b> et <b>vieux3</b> en même temps — ils sont mélangés avec les fichiers importants, le <b>lasso</b> ne marche pas ici : utilise <b>Ctrl+clic</b> !',
+        {t:'Dans <b>Documents</b>, supprime <b>vieux1</b>, <b>vieux2</b> et <b>vieux3</b> ensemble (<b>Ctrl+clic</b>)',
           goal:Object.assign(G.deletedTogether(['vieux1.txt','vieux2.txt','vieux3.txt']), {hint:'Ils sont mélangés avec les fichiers importants : impossible de les entourer au lasso. Fais <b>Ctrl+clic</b> sur chacun des 3 fichiers à supprimer, puis '+kbd('Suppr')+' une seule fois.'})},
         {t:'Ouvre <b>Projets</b> et supprime les <b>3 dossiers</b> inutiles en même temps', goal:G.deletedTogether(['Brouillon-A','Brouillon-B','Vieux-projet'])},
-        {t:'Ouvre <b>Classeur</b>, <b>entoure tout au lasso</b> (y compris les 2 fichiers importants, tu les récupéreras juste après !) et supprime d\'un coup', goal:G.lassoDeleted(['spam1.txt','spam2.txt','pub1.txt','pub2.txt','carnet-de-notes.pdf','attestation-sport.pdf'])},
+        {t:'Dans <b>Classeur</b>, <b>entoure tout au lasso</b> et supprime d\'un coup', goal:G.lassoDeleted(['spam1.txt','spam2.txt','pub1.txt','pub2.txt','carnet-de-notes.pdf','attestation-sport.pdf'])},
         {t:'Ouvre la <b>Corbeille</b> et restaure <b>carnet-de-notes</b>', goal:G.restored('carnet-de-notes.pdf')},
         {t:'Restaure aussi <b>attestation-sport</b>', goal:G.restored('attestation-sport.pdf')},
         {t:'<b>Vide</b> la corbeille pour finir le grand ménage', goal:G.binEmpty()}
@@ -2806,7 +2806,7 @@ const LEVELS=[
         {t:'Recherche et ouvre <b>exposé-volcan</b>', goal:G.searchedOpened('exposé-volcan')},
         {t:'Recherche et ouvre <b>chanson-secrète</b>', goal:G.searchedOpened('chanson-secrète')}
       ]},
-    {kind:'jalon',label:'Défi',emoji:'🏆',title:'Détective des fichiers',
+    {kind:'jalon',label:'Défi final',emoji:'🏆',title:'Détective des fichiers',
       intro:'Retrouve le fichier <b>secret</b> caché très profond dans les dossiers, puis range-le dans le <b>Coffre</b> (et ne touche à rien d\'autre). Utilise la <b>recherche 🔍</b> depuis le bon dossier !',
       seed:{desktop:[
         folder('Coffre',[]),
@@ -2944,7 +2944,7 @@ const LEVELS=[
           goal:G.all([G.deleted('photo-vacances.jpg.exe'),G.deleted('installer-programme.exe'),G.deleted('facture123.bat')]),
           del:['photo-vacances.jpg.exe','installer-programme.exe','facture123.bat']}
       ]},
-    {kind:'jalon',label:'Défi',emoji:'🏆',title:'Le grand réparage',
+    {kind:'jalon',label:'Défi final',emoji:'🏆',title:'Le grand réparage',
       intro:'Répare tout le dossier : ajoute, complète et corrige les extensions, et ouvre ce qui doit l\'être !',
       editExt:true,
       seed:{desktop:[ folder('Documents',[ file('clip',undefined,{noext:true,icon:'❔'}), file('image','pn'), file('notes','jpg') ]) ], open:'Documents'},
@@ -3010,7 +3010,7 @@ const LEVELS=[
         {t:'Ouvre les <b>Propriétés</b> de <b>notes.txt</b> pour voir sa taille', goal:G.propsOpened('notes')},
         {t:'<b>film.mp4</b> est bien plus lourd — glisse-le dans le dossier <b>À archiver</b>', goal:G.movedInto('film','À archiver'), mov:'film'}
       ]},
-    {kind:'jalon',label:'Défi',emoji:'🏆',title:'L\'enquête des fichiers',
+    {kind:'jalon',label:'Défi final',emoji:'🏆',title:'L\'enquête des fichiers',
       intro:'Trois fichiers suspects ! Trouve l\'auteur du rapport, la date de modification de la photo, et archive le fichier le plus lourd dans le dossier <b>Preuves</b>.',
       seed:{desktop:[
         folder('Preuves',[]),
@@ -3034,7 +3034,7 @@ const LEVELS=[
     teach:'Le combat se déroule en <b>5 phases</b>. À chaque phase, CORRUPTUS utilise une ruse différente : tu devras <b>naviguer</b>, <b>désinfecter</b>, <b>rechercher</b>, lire les <b>propriétés</b>, et le <b>traquer</b> jusqu\'à sa dernière cache. En haut, la <b>jauge de contamination ☣️</b> monte sans cesse : si elle atteint <b>100 %</b>, c\'est le <b>crash système</b> ! 💥 Détruis CORRUPTUS avant qu\'il ne prenne le contrôle.',
     tools:[{g:'🧭',n:'Naviguer & lire les chemins'},{g:'🖱️',n:'Sélection multiple & lasso'},{g:'🔍',n:'Rechercher les clones'},{g:'ℹ️',n:'Propriétés & extensions'},{g:'🗑️',n:'Supprimer & vider la Corbeille'}] },
   rounds:[
-    {kind:'jalon',mode:'boss',label:'BOSS',emoji:'👾',title:'CORRUPTUS, le Virus Fantôme',
+    {kind:'jalon',mode:'boss',label:'Boss final',emoji:'👾',title:'CORRUPTUS, le Virus Fantôme',
       desc:'Traque CORRUPTUS à travers 5 phases et élimine-le avant le crash système !'}
   ]}
 ];
