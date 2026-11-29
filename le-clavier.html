@@ -273,6 +273,8 @@
   .key.space{flex:6;}
   .key.hl{background:#dbeafe;border-color:var(--blue);color:var(--blue-d);box-shadow:0 0 0 2px #bcd2ff;}
   .key.modhl{background:#fef3c7;border-color:var(--amber);color:var(--amber-d);box-shadow:0 0 0 2px #fde2a8;}
+  /* garde-fou « tête sur le clavier » : le GIF en haut de la popup */
+  .mash-gif{display:block;width:min(340px,100%);height:auto;border-radius:12px;margin:0 auto 10px;box-shadow:0 6px 18px -8px rgba(0,0,0,.45);}
 
   /* ---------- toast / confetti ---------- */
   .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
@@ -872,6 +874,7 @@
      ttsDecorateModal et TTS_CLIPS existent dès le premier openOverlay(). -->
 <script type="application/json" id="tts-static">
 {
+  "mash": "Attention, on ne roule pas sa tête sur le clavier ! Sois précis dans tes frappes. Recommence !",
   "win_mission": "Mission réussie ! Super, tu progresses bien. En route pour la mission suivante !",
   "win_jalon": "Défi réussi ! Bravo, tu maîtrises. Passe à la suite.",
   "win_review": "Bien joué ! Tu as refait cette mission. On revient à ta mission en cours, ta progression est gardée.",
@@ -1422,7 +1425,7 @@ document.addEventListener('keydown', e=>{
 /* ---- Parachute ---- */
 const P={};
 function startParachute(step){
-  stopGame(); gamePaused=false;
+  stopGame(); gamePaused=false; mashReset();
   stage.innerHTML=
     '<div class="hud">'
     + '<span class="lives" id="hudLives"></span>'
@@ -1558,6 +1561,7 @@ function onKeyP(e){
     if(P.cleared>=P.target) winP();
   } else {
     beep('key');
+    mashWrong(stopP);   // garde-fou : beaucoup de touches à côté en peu de temps
   }
 }
 function stopP(){ P.running=false; cancelAnimationFrame(P.raf); }
@@ -1585,7 +1589,7 @@ function alienEmojiFor(ch, lvlN){
   return set[Math.floor(Math.random()*set.length)];
 }
 function startInvaders(step){
-  stopGame(); gamePaused=false;
+  stopGame(); gamePaused=false; mashReset();
   stage.innerHTML=
     '<div class="hud">'
     + '<span class="lives" id="hudLives"></span>'
@@ -1721,9 +1725,31 @@ function onKeyI(e){
   if(I.phase==='miniboss') return onMiniBossKey(e.key);
   let best=null;
   for(const it of I.items){ if(it.ch===e.key){ if(!best||it.y>best.y) best=it; } }
-  if(best) fireLaser(best); else beep('key');
+  if(best) fireLaser(best); else { beep('key'); mashWrong(stopI); }   // garde-fou (hors mini-boss, qui coûte déjà une vie)
 }
 function stopI(){ I.running=false; cancelAnimationFrame(I.raf); }
+/* ---- Garde-fou « tête sur le clavier » (parachute et invasion, niveaux 1 à 4) ----
+   Dans ces jeux, une touche à côté ne coûte rien : un élève qui écrase tout le clavier
+   ferait exploser les lettres sans rien apprendre. MASH_MAX fausses frappes en moins de
+   MASH_MS : la partie s'arrête, un GIF humoristique s'affiche et la mission recommence.
+   Ce n'est pas un échec : l'aide « Plus facile » n'en tient pas compte (kbFailStreak intact). */
+const MASH_MAX=10, MASH_MS=5000;
+let _mash=[];
+function mashReset(){ _mash=[]; }
+function mashWrong(stop){
+  const now=performance.now();
+  _mash=_mash.filter(t=>now-t<MASH_MS); _mash.push(now);
+  if(_mash.length<MASH_MAX) return;
+  _mash=[]; stop(); beep('bad');
+  modal.className='modal bad';
+  modal.innerHTML='<img class="mash-gif" src="assets/faceroll-keyboard.gif" alt="Un garçon roule sa tête sur le clavier">'
+    +'<h2>Attention, on ne roule pas sa tête sur le clavier !</h2>'
+    +'<p>Sois <b>précis</b> dans tes frappes. Recommence !</p>'
+    +'<div class="m-actions"><button class="m-btn primary" id="mashRetry">↺ Je recommence</button></div>';
+  modal.dataset.ttsText=(window.TTS_STATIC||{}).mash||'';
+  openOverlay();
+  document.getElementById('mashRetry').onclick=()=>{ closeOverlay(); audioCtx(); launchGame(); };
+}
 function winI(){ stopI(); beep('win'); onWin(); }
 function failI(){
   stopI();
