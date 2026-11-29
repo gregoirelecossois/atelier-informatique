@@ -2710,7 +2710,7 @@ const LEVELS=[
         {t:'<b>Vide</b> la corbeille (clic droit → Vider)', goal:G.binEmpty()}
       ]},
     {kind:'mission',label:'Mission 4',emoji:'🖱️',title:'La sélection au lasso',
-      intro:'<b>Agrandis</b> la fenêtre avec le bouton <b>▢</b>, puis <b>clique dans un coin vide et glisse</b> ta souris pour entourer <b>tous</b> les fichiers d\'un coup. Appuie ensuite sur '+kbd('Suppr')+'. Si tu en supprimes un seul à la fois, c\'est une erreur !',
+      intro:'Entoure tous les fichiers d\'un coup au <b>lasso</b>, puis '+kbd('Suppr')+'. Un par un, c\'est une erreur !',
       seed:{desktop:[ folder('Corbeille à trier',[
         file('spam-robot','txt',{icon:'📧'}), file('pub-chaussettes','txt',{icon:'📭'}),
         file('pub-chapeau','txt',{icon:'📭'}), file('vieux-doc','txt',{icon:'🗒️'}),
@@ -2732,7 +2732,7 @@ const LEVELS=[
         {t:'Sélectionne <b>spam1</b>, <b>spam2</b> et <b>spam3</b> en même temps et supprime-les d\'un seul coup', goal:G.deletedTogether(['spam1.txt','spam2.txt','spam3.txt'])}
       ]},
     {kind:'jalon',label:'Défi final',emoji:'🏆',title:'Le grand ménage',
-      intro:'Un <b>grand ménage</b> en 4 étapes : supprime des <b>fichiers ensemble</b> sans toucher à l\'important, supprime des <b>dossiers</b>, fais un <b>coup de lasso</b> ailleurs, puis <b>récupère</b> 2 fichiers importants dans la Corbeille avant de la <b>vider</b> !',
+      intro:'Grand ménage : <b>supprime</b>, <b>récupère</b> ce qui est important dans la Corbeille, puis <b>vide</b>-la.',
       seed:{desktop:[
         folder('Documents',[ file('vieux1','txt'), file('photo-famille','jpg',{icon:'📷'}), file('vieux2','txt'), file('important','doc'), file('vieux3','txt') ]),
         folder('Projets',[ folder('Brouillon-A',[]), folder('Brouillon-B',[]), folder('Vieux-projet',[]) ]),
@@ -2842,7 +2842,7 @@ const LEVELS=[
   rounds:[
     {kind:'mission',label:'Mission 1',emoji:'🗂️',title:'Documents et images',
       pre:'extmap',
-      intro:'Tu connais maintenant les grandes <b>familles</b>. On commence par deux d\'entre elles : sur le Bureau, glisse chaque fichier dans le dossier de sa famille en regardant <b>l\'extension</b> (les lettres après le point) — pas le nom !',
+      intro:'Range chaque fichier dans le dossier de sa famille : regarde <b>l\'extension</b> (après le point), pas le nom !',
       seed:{desktop:[
         folder('Documents',[]), folder('Images',[]),
         file('exposé-volcans','pdf',{icon:'❔'}), file('photo-classe','jpg',{icon:'❔'}),
@@ -2875,7 +2875,7 @@ const LEVELS=[
           mov:['documentaire.mp4','sortie-scolaire.avi','expérience.mov']}
       ]},
     {kind:'mission',label:'Mission 3',emoji:'⚠️',title:'Attention : ce qui s\'installe',
-      intro:'Un <b>.pdf</b> ou un <b>.jpg</b> <b>s\'ouvre</b> et te montre quelque chose. Un <b>.exe</b>, un <b>.msi</b> ou un <b>.bat</b> ne montre rien : il <b>s\'exécute</b>. Dans ce dossier <b>Téléchargements</b> : <b>installe</b> les programmes sûrs, <b>range</b> les fichiers à garder, puis <b>supprime</b> les fichiers malveillants (double extension, nom suspect).',
+      intro:'Un <b>.pdf</b> ou un <b>.jpg</b> s\'ouvre. Un <b>.exe</b>, <b>.msi</b> ou <b>.bat</b> <b>s\'exécute</b> : il installe quelque chose. Trie ces téléchargements !',
       seed:{desktop:[ folder('Téléchargements',[
         folder('À garder',[]),
         file('calculatrice-plus','exe',{installer:true}), file('jeu-tables-multiplication','msi',{installer:true}),
@@ -2930,7 +2930,7 @@ const LEVELS=[
         {t:'Renomme <b>son01.txt</b> en <b>comptine.mp3</b>', goal:G.renamedTo('comptine.mp3','Documents'), ren:'son01.txt'}
       ]},
     {kind:'mission',label:'Mission 8',emoji:'⚙️',title:'Installer sans se tromper',
-      intro:'Un <b>.exe</b>, un <b>.msi</b> ou un <b>.bat</b> n\'est <b>pas un virus</b> ! C\'est comme ça qu\'on installe de vrais logiciels utiles. Ce qui compte, c\'est <b>d\'où vient le fichier</b>. Lis d\'abord <b>provenance.txt</b>, il te dit tout — puis <b>installe</b> les bons programmes et <b>supprime</b> les autres.',
+      intro:'Un <b>.exe</b> n\'est pas forcément un virus : ce qui compte, c\'est <b>d\'où il vient</b>. Lis d\'abord <b>provenance.txt</b> !',
       seed:{desktop:[ folder('Téléchargements',[
         file('provenance','txt',{text:"📋 D'où viennent ces fichiers ?\n\n• libreoffice-installeur.msi\ntéléchargé sur le site officiel libreoffice.org, par le professeur.\n\n• geogebra-installeur.exe\ntéléchargé sur le site officiel geogebra.org, pour le cours de maths.\n\n• pilote-imprimante.exe\ntéléchargé sur le site du fabricant de l'imprimante.\n\n• photo-vacances.jpg.exe\nreçu par mail d'une adresse inconnue.\n\n• installer-programme.exe\ntéléchargé après avoir cliqué sur une publicité.\n\n• facture123.bat\npièce jointe d'un mail que personne n'attendait."}),
         file('libreoffice-installeur','msi',{installer:true}), file('geogebra-installeur','exe',{installer:true}), file('pilote-imprimante','exe',{installer:true}),
