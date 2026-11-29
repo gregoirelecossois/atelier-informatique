@@ -1733,7 +1733,7 @@ function stopI(){ I.running=false; cancelAnimationFrame(I.raf); }
    ferait exploser les lettres sans rien apprendre. MASH_MAX fausses frappes en moins de
    MASH_MS : la partie s'arrête, un GIF humoristique s'affiche et la mission recommence.
    Ce n'est pas un échec : l'aide « Plus facile » n'en tient pas compte (kbFailStreak intact). */
-const MASH_MAX=8, MASH_MS=5000;
+const MASH_MAX=10, MASH_MS=5000;
 let _mash=[];
 function mashReset(){ _mash=[]; }
 function mashWrong(stop){
