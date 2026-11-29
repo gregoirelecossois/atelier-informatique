@@ -399,6 +399,9 @@ async function ttStep(s){
 /* joue une diapo en boucle, jusqu'à ce que l'élève change de diapo ou ferme la popup */
 async function ttPlay(slide){
   const S=_tt.stage;
+  // la boucle précédente a pu être interrompue en plein fondu (clic sur Suivant / Précédent
+  // pendant ces 380 ms) : sans ça, la scène resterait invisible (page bleue vide)
+  S.classList.remove('fade');
   try{
     ttBuild(slide.scene||{});
     for(;;){
