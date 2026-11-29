@@ -711,6 +711,7 @@
     .screen.shake,.screen.crt{animation:none!important;}
   }
 </style>
+<link rel="stylesheet" href="scripts/tuto.css">
 <style>
   /* ===== Bascule police OpenDyslexic (accessibilité lecture/dyslexie) ===== */
   @font-face{font-family:"OpenDyslexic";src:url("assets/fonts/opendyslexic-400.woff2") format("woff2");font-weight:400;font-display:swap;}
@@ -765,6 +766,7 @@
       <div class="b-title" id="bTitle">Mission</div>
       <div class="b-sub" id="bSub"></div>
     </div>
+    <button class="b-btn" id="seeTuto" title="Revoir le tuto animé du niveau">🎬 Tuto</button>
     <button class="b-btn" id="seeMission">📋 Revoir la consigne</button>
   </div>
 
@@ -798,6 +800,7 @@
 <script src="tts/dossiers-fichiers.clips.js"></script>
 <script src="scripts/badges.js"></script>
 <script src="scripts/compte.js"></script>
+<script src="scripts/tuto.js"></script>
 
 <script>
 /* =========================================================
@@ -2393,7 +2396,10 @@ function renderJalonObjective(enter){
   const blue = s.kind!=='jalon';   // missions normales = bleu ; défis = orange
   sub.innerHTML='<div class="jalon-head"><span class="b-goal-label">Objectif '+(Math.min(i+1,n))+' / '+n+'</span></div>'
     +'<div class="jalon-wrap"><div class="jalon-obj'+(blue?' blue':'')+(enter?' entering':'')+'"><span class="jo-check">'+(i+1)+'</span><span class="jo-text">'+(objs[i]&&objs[i].t||'')+'</span></div></div>';
-  if(enter) requestAnimationFrame(()=>{ const el=sub.querySelector('.jalon-obj'); if(el) el.classList.remove('entering'); });
+  if(enter){
+    requestAnimationFrame(()=>{ const el=sub.querySelector('.jalon-obj'); if(el) el.classList.remove('entering'); });
+    setTimeout(()=>objAttn(), 480);   // une fois la glissade finie : petit « pop » pour attirer le regard
+  }
 }
 function jalonAdvanceDF(){
   currentStep._jalonAnim=true;
@@ -2463,7 +2469,7 @@ const LEVELS=[
         {t:'Ouvre le menu <b>⊞ Démarrer</b> (en bas à gauche)', goal:G.startOpened()},
         {t:'Lance la <b>Calculatrice 🧮</b> depuis le menu Démarrer', goal:G.openedCalc()}
       ]},
-    {kind:'jalon',label:'Défi',emoji:'🏆',title:'Maître des fenêtres',
+    {kind:'jalon',label:'Défi final',emoji:'🏆',title:'Maître des fenêtres',
       intro:'Ouvre les <b>3 dossiers</b> du bureau en même temps, puis range-en un dans la barre des tâches !',
       seed:{desktop:homeTree()},
       objectives:[
@@ -2511,7 +2517,7 @@ const LEVELS=[
         {t:'Le dossier <b>Trésor caché 🔒</b> n\'apparaît que dans le volet : clique dessus', goal:G.atFolder('Trésor caché')},
         {t:'<b>Ouvre</b> le fichier <b>médaille-d-or 🏅</b> (double-clic)', goal:G.openedFile('médaille-d-or')}
       ]},
-    {kind:'jalon',label:'Défi',emoji:'🏆',title:'L\'explorateur expert',
+    {kind:'jalon',label:'Défi final',emoji:'🏆',title:'L\'explorateur expert',
       intro:'Sers-toi du <b>volet de gauche</b> pour plonger tout au fond et retrouver la photo de <b>glace 🍦</b>. La fenêtre principale est <b>bloquée</b> : tu dois tout faire depuis le volet !',
       lockMainNav:true,
       seed:{desktop:homeTree()},
@@ -2554,7 +2560,7 @@ const LEVELS=[
         {t:'Crée le dossier <b>Bricolage</b>', goal:G.created('Bricolage','Documents')},
         {t:'Crée le dossier <b>Souvenirs</b>', goal:G.created('Souvenirs','Documents')}
       ]},
-    {kind:'jalon',label:'Défi',emoji:'🏆',title:'Le calendrier',
+    {kind:'jalon',label:'Défi final',emoji:'🏆',title:'Le calendrier',
       intro:'Range tes dossiers par <b>année</b> : crée <b>2025</b> et <b>2026</b>, puis range des <b>mois</b> à l\'intérieur de chacun.',
       seed:{desktop:[ folder('Documents',[]) ], open:'Documents'},
       objectives:[
@@ -2655,7 +2661,7 @@ const LEVELS=[
         {t:'Range <b>photo-plage</b> dans <b>Vacances</b>', goal:G.movedInto('photo-plage.jpg','Vacances'), mov:'photo-plage.jpg'},
         {t:'Range <b>ticket-train</b> dans <b>Vacances</b>', goal:G.movedInto('ticket-train.pdf','Vacances'), mov:'ticket-train.pdf'}
       ]},
-    {kind:'jalon',label:'Défi',emoji:'🏆',title:'Le grand tri',
+    {kind:'jalon',label:'Défi final',emoji:'🏆',title:'Le grand tri',
       noDrag:true,
       intro:'Tout est en désordre ! <b>Déplace</b> chaque fichier dans son dossier (Ctrl+X → Ctrl+V), et <b>copie</b> les deux fichiers importants dans <b>Sauvegarde</b> (Ctrl+C → Ctrl+V) pour garder l\'original.',
       seed:{desktop:[ folder('Images',[]), folder('Musique',[]), folder('Documents',[]), folder('Vidéos',[]), folder('Sauvegarde',[]),
@@ -2704,7 +2710,7 @@ const LEVELS=[
         {t:'<b>Vide</b> la corbeille (clic droit → Vider)', goal:G.binEmpty()}
       ]},
     {kind:'mission',label:'Mission 4',emoji:'🖱️',title:'La sélection au lasso',
-      intro:'<b>Agrandis</b> la fenêtre avec le bouton <b>▢</b>, puis <b>clique dans un coin vide et glisse</b> ta souris pour entourer <b>tous</b> les fichiers d\'un coup. Appuie ensuite sur '+kbd('Suppr')+'. Si tu en supprimes un seul à la fois, c\'est une erreur !',
+      intro:'Entoure tous les fichiers d\'un coup au <b>lasso</b>, puis '+kbd('Suppr')+'. Un par un, c\'est une erreur !',
       seed:{desktop:[ folder('Corbeille à trier',[
         file('spam-robot','txt',{icon:'📧'}), file('pub-chaussettes','txt',{icon:'📭'}),
         file('pub-chapeau','txt',{icon:'📭'}), file('vieux-doc','txt',{icon:'🗒️'}),
@@ -2725,18 +2731,18 @@ const LEVELS=[
       objectives:[
         {t:'Sélectionne <b>spam1</b>, <b>spam2</b> et <b>spam3</b> en même temps et supprime-les d\'un seul coup', goal:G.deletedTogether(['spam1.txt','spam2.txt','spam3.txt'])}
       ]},
-    {kind:'jalon',label:'Défi',emoji:'🏆',title:'Le grand ménage',
-      intro:'Un <b>grand ménage</b> en 4 étapes : supprime des <b>fichiers ensemble</b> sans toucher à l\'important, supprime des <b>dossiers</b>, fais un <b>coup de lasso</b> ailleurs, puis <b>récupère</b> 2 fichiers importants dans la Corbeille avant de la <b>vider</b> !',
+    {kind:'jalon',label:'Défi final',emoji:'🏆',title:'Le grand ménage',
+      intro:'Grand ménage : <b>supprime</b>, <b>récupère</b> ce qui est important dans la Corbeille, puis <b>vide</b>-la.',
       seed:{desktop:[
         folder('Documents',[ file('vieux1','txt'), file('photo-famille','jpg',{icon:'📷'}), file('vieux2','txt'), file('important','doc'), file('vieux3','txt') ]),
         folder('Projets',[ folder('Brouillon-A',[]), folder('Brouillon-B',[]), folder('Vieux-projet',[]) ]),
         folder('Classeur',[ file('spam1','txt',{icon:'📧'}), file('spam2','txt',{icon:'📧'}), file('pub1','txt',{icon:'📭'}), file('pub2','txt',{icon:'📭'}), file('carnet-de-notes','pdf',{icon:'📔'}), file('attestation-sport','pdf',{icon:'🏅'}) ])
       ], open:'Documents'},
       objectives:[
-        {t:'Dans <b>Documents</b>, supprime <b>vieux1</b>, <b>vieux2</b> et <b>vieux3</b> en même temps — ils sont mélangés avec les fichiers importants, le <b>lasso</b> ne marche pas ici : utilise <b>Ctrl+clic</b> !',
+        {t:'Dans <b>Documents</b>, supprime <b>vieux1</b>, <b>vieux2</b> et <b>vieux3</b> ensemble (<b>Ctrl+clic</b>)',
           goal:Object.assign(G.deletedTogether(['vieux1.txt','vieux2.txt','vieux3.txt']), {hint:'Ils sont mélangés avec les fichiers importants : impossible de les entourer au lasso. Fais <b>Ctrl+clic</b> sur chacun des 3 fichiers à supprimer, puis '+kbd('Suppr')+' une seule fois.'})},
         {t:'Ouvre <b>Projets</b> et supprime les <b>3 dossiers</b> inutiles en même temps', goal:G.deletedTogether(['Brouillon-A','Brouillon-B','Vieux-projet'])},
-        {t:'Ouvre <b>Classeur</b>, <b>entoure tout au lasso</b> (y compris les 2 fichiers importants, tu les récupéreras juste après !) et supprime d\'un coup', goal:G.lassoDeleted(['spam1.txt','spam2.txt','pub1.txt','pub2.txt','carnet-de-notes.pdf','attestation-sport.pdf'])},
+        {t:'Dans <b>Classeur</b>, <b>entoure tout au lasso</b> et supprime d\'un coup', goal:G.lassoDeleted(['spam1.txt','spam2.txt','pub1.txt','pub2.txt','carnet-de-notes.pdf','attestation-sport.pdf'])},
         {t:'Ouvre la <b>Corbeille</b> et restaure <b>carnet-de-notes</b>', goal:G.restored('carnet-de-notes.pdf')},
         {t:'Restaure aussi <b>attestation-sport</b>', goal:G.restored('attestation-sport.pdf')},
         {t:'<b>Vide</b> la corbeille pour finir le grand ménage', goal:G.binEmpty()}
@@ -2800,7 +2806,7 @@ const LEVELS=[
         {t:'Recherche et ouvre <b>exposé-volcan</b>', goal:G.searchedOpened('exposé-volcan')},
         {t:'Recherche et ouvre <b>chanson-secrète</b>', goal:G.searchedOpened('chanson-secrète')}
       ]},
-    {kind:'jalon',label:'Défi',emoji:'🏆',title:'Détective des fichiers',
+    {kind:'jalon',label:'Défi final',emoji:'🏆',title:'Détective des fichiers',
       intro:'Retrouve le fichier <b>secret</b> caché très profond dans les dossiers, puis range-le dans le <b>Coffre</b> (et ne touche à rien d\'autre). Utilise la <b>recherche 🔍</b> depuis le bon dossier !',
       seed:{desktop:[
         folder('Coffre',[]),
@@ -2836,7 +2842,7 @@ const LEVELS=[
   rounds:[
     {kind:'mission',label:'Mission 1',emoji:'🗂️',title:'Documents et images',
       pre:'extmap',
-      intro:'Tu connais maintenant les grandes <b>familles</b>. On commence par deux d\'entre elles : sur le Bureau, glisse chaque fichier dans le dossier de sa famille en regardant <b>l\'extension</b> (les lettres après le point) — pas le nom !',
+      intro:'Range chaque fichier dans le dossier de sa famille : regarde <b>l\'extension</b> (après le point), pas le nom !',
       seed:{desktop:[
         folder('Documents',[]), folder('Images',[]),
         file('exposé-volcans','pdf',{icon:'❔'}), file('photo-classe','jpg',{icon:'❔'}),
@@ -2869,7 +2875,7 @@ const LEVELS=[
           mov:['documentaire.mp4','sortie-scolaire.avi','expérience.mov']}
       ]},
     {kind:'mission',label:'Mission 3',emoji:'⚠️',title:'Attention : ce qui s\'installe',
-      intro:'Un <b>.pdf</b> ou un <b>.jpg</b> <b>s\'ouvre</b> et te montre quelque chose. Un <b>.exe</b>, un <b>.msi</b> ou un <b>.bat</b> ne montre rien : il <b>s\'exécute</b>. Dans ce dossier <b>Téléchargements</b> : <b>installe</b> les programmes sûrs, <b>range</b> les fichiers à garder, puis <b>supprime</b> les fichiers malveillants (double extension, nom suspect).',
+      intro:'Un <b>.pdf</b> ou un <b>.jpg</b> s\'ouvre. Un <b>.exe</b>, <b>.msi</b> ou <b>.bat</b> <b>s\'exécute</b> : il installe quelque chose. Trie ces téléchargements !',
       seed:{desktop:[ folder('Téléchargements',[
         folder('À garder',[]),
         file('calculatrice-plus','exe',{installer:true}), file('jeu-tables-multiplication','msi',{installer:true}),
@@ -2924,7 +2930,7 @@ const LEVELS=[
         {t:'Renomme <b>son01.txt</b> en <b>comptine.mp3</b>', goal:G.renamedTo('comptine.mp3','Documents'), ren:'son01.txt'}
       ]},
     {kind:'mission',label:'Mission 8',emoji:'⚙️',title:'Installer sans se tromper',
-      intro:'Un <b>.exe</b>, un <b>.msi</b> ou un <b>.bat</b> n\'est <b>pas un virus</b> ! C\'est comme ça qu\'on installe de vrais logiciels utiles. Ce qui compte, c\'est <b>d\'où vient le fichier</b>. Lis d\'abord <b>provenance.txt</b>, il te dit tout — puis <b>installe</b> les bons programmes et <b>supprime</b> les autres.',
+      intro:'Un <b>.exe</b> n\'est pas forcément un virus : ce qui compte, c\'est <b>d\'où il vient</b>. Lis d\'abord <b>provenance.txt</b> !',
       seed:{desktop:[ folder('Téléchargements',[
         file('provenance','txt',{text:"📋 D'où viennent ces fichiers ?\n\n• libreoffice-installeur.msi\ntéléchargé sur le site officiel libreoffice.org, par le professeur.\n\n• geogebra-installeur.exe\ntéléchargé sur le site officiel geogebra.org, pour le cours de maths.\n\n• pilote-imprimante.exe\ntéléchargé sur le site du fabricant de l'imprimante.\n\n• photo-vacances.jpg.exe\nreçu par mail d'une adresse inconnue.\n\n• installer-programme.exe\ntéléchargé après avoir cliqué sur une publicité.\n\n• facture123.bat\npièce jointe d'un mail que personne n'attendait."}),
         file('libreoffice-installeur','msi',{installer:true}), file('geogebra-installeur','exe',{installer:true}), file('pilote-imprimante','exe',{installer:true}),
@@ -2938,7 +2944,7 @@ const LEVELS=[
           goal:G.all([G.deleted('photo-vacances.jpg.exe'),G.deleted('installer-programme.exe'),G.deleted('facture123.bat')]),
           del:['photo-vacances.jpg.exe','installer-programme.exe','facture123.bat']}
       ]},
-    {kind:'jalon',label:'Défi',emoji:'🏆',title:'Le grand réparage',
+    {kind:'jalon',label:'Défi final',emoji:'🏆',title:'Le grand réparage',
       intro:'Répare tout le dossier : ajoute, complète et corrige les extensions, et ouvre ce qui doit l\'être !',
       editExt:true,
       seed:{desktop:[ folder('Documents',[ file('clip',undefined,{noext:true,icon:'❔'}), file('image','pn'), file('notes','jpg') ]) ], open:'Documents'},
@@ -3004,7 +3010,7 @@ const LEVELS=[
         {t:'Ouvre les <b>Propriétés</b> de <b>notes.txt</b> pour voir sa taille', goal:G.propsOpened('notes')},
         {t:'<b>film.mp4</b> est bien plus lourd — glisse-le dans le dossier <b>À archiver</b>', goal:G.movedInto('film','À archiver'), mov:'film'}
       ]},
-    {kind:'jalon',label:'Défi',emoji:'🏆',title:'L\'enquête des fichiers',
+    {kind:'jalon',label:'Défi final',emoji:'🏆',title:'L\'enquête des fichiers',
       intro:'Trois fichiers suspects ! Trouve l\'auteur du rapport, la date de modification de la photo, et archive le fichier le plus lourd dans le dossier <b>Preuves</b>.',
       seed:{desktop:[
         folder('Preuves',[]),
@@ -3028,10 +3034,187 @@ const LEVELS=[
     teach:'Le combat se déroule en <b>5 phases</b>. À chaque phase, CORRUPTUS utilise une ruse différente : tu devras <b>naviguer</b>, <b>désinfecter</b>, <b>rechercher</b>, lire les <b>propriétés</b>, et le <b>traquer</b> jusqu\'à sa dernière cache. En haut, la <b>jauge de contamination ☣️</b> monte sans cesse : si elle atteint <b>100 %</b>, c\'est le <b>crash système</b> ! 💥 Détruis CORRUPTUS avant qu\'il ne prenne le contrôle.',
     tools:[{g:'🧭',n:'Naviguer & lire les chemins'},{g:'🖱️',n:'Sélection multiple & lasso'},{g:'🔍',n:'Rechercher les clones'},{g:'ℹ️',n:'Propriétés & extensions'},{g:'🗑️',n:'Supprimer & vider la Corbeille'}] },
   rounds:[
-    {kind:'jalon',mode:'boss',label:'BOSS',emoji:'👾',title:'CORRUPTUS, le Virus Fantôme',
+    {kind:'jalon',mode:'boss',label:'Boss final',emoji:'👾',title:'CORRUPTUS, le Virus Fantôme',
       desc:'Traque CORRUPTUS à travers 5 phases et élimine-le avant le crash système !'}
   ]}
 ];
+
+/* ---------------------------------------------------------
+   10 bis. TUTOS ANIMÉS — une liste de diapos par niveau (données pures, lues aussi par
+   le build de la synthèse vocale : t = texte affiché, say = texte lu quand t contient
+   des symboles que la voix lirait mal). Décor : desk (icônes du bureau, ou home),
+   wins (fenêtres : k, box en %, tools, nav, views), bin (corbeille). Étapes : voir ttStep.
+   Attention : pas d apostrophe dans les commentaires de ce bloc (piège du build TTS).
+   --------------------------------------------------------- */
+const TUTOS={
+/* niveau 1 : le bureau et les fenetres */
+1:[
+  {t:"Un <b>double-clic</b> sur un dossier : il s'ouvre.",
+    scene:{desk:'home', wins:[{k:'w', h:1, views:{d:{t:'Documents', items:[['a','📁','École'],['b','📄','liste.txt'],['c','🖼️','photo.jpg']]}}}]},
+    steps:[['go','docs'],['wait',250],['dbl'],['open','w'],['wait',1300]]},
+  {t:"<b>▢</b> agrandit la fenêtre. <b>❐</b> la remet comme avant.",
+    say:"Le bouton carré agrandit la fenêtre. Le bouton aux deux carrés la remet comme avant.",
+    scene:{desk:'home', wins:[{k:'w', views:{d:{t:'Documents', items:[['a','📁','École'],['b','📄','liste.txt'],['c','🖼️','photo.jpg']]}}}]},
+    steps:[['go','w-max'],['wait',200],['click'],['max','w'],['wait',900],['go','w-max',600],['wait',200],['click'],['unmax','w'],['wait',700]]},
+  {t:"<b>▁</b> range la fenêtre en bas. Un <b>clic</b> dans la barre des tâches la fait revenir.",
+    say:"Le bouton tiret range la fenêtre en bas. Un clic dans la barre des tâches la fait revenir.",
+    scene:{desk:'home', wins:[{k:'w', views:{d:{t:'Documents', items:[['a','📁','École'],['b','📄','liste.txt'],['c','🖼️','photo.jpg']]}}}]},
+    steps:[['go','w-min'],['wait',200],['click'],['min','w'],['wait',800],['go','tb-w'],['wait',200],['click'],['unmin','w'],['wait',700]]},
+  {t:"La croix <b>✕</b> ferme la fenêtre.",
+    say:"La croix ferme la fenêtre.",
+    scene:{desk:'home', wins:[{k:'w', views:{d:{t:'Documents', items:[['a','📁','École'],['b','📄','liste.txt'],['c','🖼️','photo.jpg']]}}}]},
+    steps:[['go','w-close'],['wait',250],['click'],['close','w'],['wait',900]]},
+  {t:"Le bouton <b>⊞ Démarrer</b> ouvre la liste des programmes.",
+    say:"Le bouton Démarrer, en bas à gauche, ouvre la liste des programmes.",
+    scene:{desk:'home', wins:[{k:'c', h:1, box:[42,8,32,72], views:{c:{t:'Calculatrice', ic:'🧮', calc:1}}}]},
+    steps:[['go','start'],['wait',200],['click'],['menu',[['m1','🧮 Calculatrice'],['m2','📝 Bloc-notes'],['m3','⚙️ Paramètres']],'start'],['go','m1'],['wait',200],['click'],['menuOff'],['open','c'],['wait',1300]]}
+],
+/* niveau 2 : naviguer */
+2:[
+  {t:"Un <b>double-clic</b> sur un dossier pour <b>entrer</b> dedans.",
+    scene:{wins:[{k:'w', tools:1, box:[3,5,94,76], views:{
+      d:{t:'Documents', path:['🖥️ Bureau','Documents'], items:[['ec','📁','École'],['ma','📁','Maths'],['li','📄','liste.txt']]},
+      e:{t:'École', path:['🖥️ Bureau','Documents','École'], items:[['ex','📄','exposé.doc'],['ho','📄','horaires.txt']]}}}]},
+    steps:[['go','ec'],['wait',250],['dbl'],['view','w','e'],['wait',1300]]},
+  {t:"<b>◀</b> revient en arrière. <b>▶</b> repart en avant.",
+    say:"La flèche de gauche revient en arrière. La flèche de droite repart en avant.",
+    scene:{wins:[{k:'w', tools:1, box:[3,5,94,76], view:'e', views:{
+      d:{t:'Documents', path:['🖥️ Bureau','Documents'], items:[['ec','📁','École'],['ma','📁','Maths'],['li','📄','liste.txt']]},
+      e:{t:'École', path:['🖥️ Bureau','Documents','École'], items:[['ex','📄','exposé.doc'],['ho','📄','horaires.txt']]}}}]},
+    steps:[['go','w-back'],['wait',200],['click'],['view','w','d'],['wait',900],['go','w-fwd'],['wait',200],['click'],['view','w','e'],['wait',800]]},
+  {t:"<b>⬆</b> remonte au dossier parent : celui du dessus.",
+    say:"La flèche vers le haut remonte au dossier parent : celui du dessus.",
+    scene:{wins:[{k:'w', tools:1, box:[3,5,94,76], view:'e', views:{
+      d:{t:'Documents', path:['🖥️ Bureau','Documents'], items:[['ec','📁','École'],['ma','📁','Maths'],['li','📄','liste.txt']]},
+      e:{t:'École', path:['🖥️ Bureau','Documents','École'], items:[['ex','📄','exposé.doc'],['ho','📄','horaires.txt']]}}}]},
+    steps:[['go','w-up'],['wait',200],['click'],['view','w','d'],['wait',1200]]},
+  {t:"Le <b>fil d'Ariane</b> : un <b>clic</b> sur un nom pour y revenir.",
+    scene:{wins:[{k:'w', tools:1, box:[3,5,94,76], view:'p', views:{
+      i:{t:'Images', path:['🖥️ Bureau','Images'], items:[['va','📁','Vacances'],['fa','📁','Famille']]},
+      p:{t:'Plage', path:['🖥️ Bureau','Images','Vacances','Plage'], items:[['p1','🏖️','sable.jpg'],['p2','🐚','coquillage.jpg']]}}}]},
+    steps:[['go','w-cr1'],['wait',400],['click'],['view','w','i'],['wait',1300]]},
+  {t:"Le <b>volet de gauche</b> : <b>▸</b> déplie, un <b>clic</b> ouvre le dossier.",
+    say:"Le volet de gauche : la petite flèche déplie un dossier, un clic l'ouvre.",
+    scene:{wins:[{k:'w', tools:1, box:[3,5,94,76],
+      nav:[['n0','🖥️','Bureau',0],['n1','📁','Documents',1,{chev:1}],['n2','📁','Cours',2,{h:1}],['n3','📁','Images',1,{chev:1,on:1}]],
+      views:{
+        i:{t:'Images', path:['🖥️ Bureau','Images'], items:[['va','📁','Vacances']]},
+        c:{t:'Cours', path:['🖥️ Bureau','Documents','Cours'], items:[['m','📄','maths.txt'],['f','📄','français.doc']]}}}]},
+    steps:[['go','n1-chev'],['wait',250],['click'],['add','n1-chev','open'],['show','n2'],['wait',700],['go','n2'],['wait',200],['click'],['rm','n3','on'],['add','n2','on'],['view','w','c'],['wait',1300]]}
+],
+/* niveau 3 : creer et nommer */
+3:[
+  {t:"<b>Clic droit</b> dans le vide, puis <b>Nouveau dossier</b>.",
+    scene:{wins:[{k:'w', tools:1, box:[3,5,94,76], views:{d:{t:'Documents', path:['🖥️ Bureau','Documents'], items:[['m','📄','maths.txt'],['nd','📁','Nouveau dossier',{h:1}]]}}}]},
+    steps:[['go',[64,58]],['wait',250],['right'],['menu',[['m1','📁 Nouveau dossier'],['m2','📋 Coller','Ctrl+V'],['-'],['#','Trier par'],['m3','🔤 Nom']]],['go','m1'],['wait',200],['click'],['menuOff'],['show','nd'],['pop','nd'],['edit','nd','sel'],['wait',1400]]},
+  {t:"Tape le nom, puis la touche <b>Entrée</b>.",
+    scene:{cur:[70,62], wins:[{k:'w', tools:1, box:[3,5,94,76], views:{d:{t:'Documents', path:['🖥️ Bureau','Documents'], items:[['m','📄','maths.txt'],['nd','📁','Nouveau dossier']]}}}]},
+    steps:[['edit','nd','sel'],['wait',700],['type','nd','Vacances'],['wait',300],['enter','nd'],['wait',1200]]},
+  {t:"<b>Clic droit</b> sur un fichier, puis <b>Renommer</b>.",
+    scene:{wins:[{k:'w', tools:1, box:[3,5,94,76], views:{d:{t:'Documents', path:['🖥️ Bureau','Documents'], items:[['sj','📄','sjkqfh.txt'],['ph','🖼️','photo.jpg']]}}}]},
+    steps:[['go','sj'],['wait',250],['right'],['menu',[['mo','👁️ Ouvrir'],['-'],['mx','✂️ Couper','Ctrl+X'],['mr','✏️ Renommer','F2'],['ms','🗑️ Supprimer','Suppr'],['-'],['mp','ℹ️ Propriétés']]],['go','mr'],['wait',200],['click'],['menuOff'],['edit','sj','base'],['wait',700],['type','sj','liste'],['wait',200],['enter','sj'],['wait',1200]]},
+  {t:"Plus rapide : un <b>clic</b> sur le fichier, puis la touche <b>F2</b>.",
+    scene:{wins:[{k:'w', tools:1, box:[3,5,94,76], views:{d:{t:'Documents', path:['🖥️ Bureau','Documents'], items:[['ph','🖼️','photo.jpg'],['xj','📄','xj12.doc']]}}}]},
+    steps:[['go','xj'],['wait',250],['click'],['keys',['F2']],['edit','xj','base'],['wait',600],['type','xj','devoirs'],['wait',200],['enter','xj'],['wait',1200]]}
+],
+/* niveau 4 : deplacer et copier */
+4:[
+  {t:"<b>Maintiens</b> le clic, <b>glisse</b> sur le dossier, puis <b>lâche</b>.",
+    scene:{desk:[['img','📁','Images'],['docs','📁','Documents'],['p1','🖼️','photo1.jpg',{at:[62,34]}]]},
+    steps:[['go','p1'],['wait',300],['drag','p1','img'],['pop','img'],['wait',1100]]},
+  {t:"Couper-coller : <b>Ctrl+X</b>, ouvre le dossier, puis <b>Ctrl+V</b>.",
+    say:"Couper coller : contrôle X, ouvre le dossier, puis contrôle V.",
+    scene:{desk:[['mus','📁','Musique'],['ch','🎵','chanson.mp3']], wins:[{k:'w', h:1, box:[30,6,64,72], views:{m:{t:'Musique', items:[['c2','🎵','chanson.mp3',{h:1}]]}}}]},
+    steps:[['go','ch'],['wait',200],['click'],['keys',['Ctrl','X']],['add','ch','cut'],['go','mus'],['wait',200],['dbl'],['open','w'],['go','w-body'],['click'],['keys',['Ctrl','V']],['hide','ch'],['show','c2'],['pop','c2'],['wait',1300]]},
+  {t:"Copier-coller : <b>Ctrl+C</b>, puis <b>Ctrl+V</b>. L'original reste à sa place.",
+    say:"Copier coller : contrôle C, puis contrôle V. L'original reste à sa place.",
+    scene:{desk:[['sav','📁','Sauvegarde'],['mo','📄','modèle.txt']], wins:[{k:'w', h:1, box:[30,6,64,72], views:{s:{t:'Sauvegarde', items:[['m2','📄','modèle.txt',{h:1}]]}}}]},
+    steps:[['go','mo'],['wait',200],['click'],['keys',['Ctrl','C']],['go','sav'],['wait',200],['dbl'],['open','w'],['go','w-body'],['click'],['keys',['Ctrl','V']],['show','m2'],['pop','m2'],['wait',500],['pop','mo'],['wait',1100]]},
+  {t:"Tu peux aussi glisser sur un dossier du <b>volet de gauche</b>.",
+    scene:{wins:[{k:'w', max:1, tools:1,
+      nav:[['n0','📁','Documents',0,{chev:1,open:1,on:1}],['n1','📁','École',1],['n2','📁','Famille',1]],
+      views:{d:{t:'Documents', path:['🖥️ Bureau','Documents'], items:[['dm','📄','devoir-maths.doc'],['pp','🏖️','photo-plage.jpg']]}}}]},
+    steps:[['go','dm'],['wait',300],['drag','dm','n1'],['pop','n1'],['wait',1100]]}
+],
+/* niveau 5 : supprimer et la corbeille */
+5:[
+  {t:"Un <b>clic</b> sur le fichier, puis la touche <b>Suppr</b> : il part à la Corbeille.",
+    scene:{desk:[['docs','📁','Documents'],['br','📄','brouillon.txt']], bin:1},
+    steps:[['go','br'],['wait',250],['click'],['keys',['Suppr']],['fly','br','bin'],['add','bin','full'],['pop','bin'],['wait',1200]]},
+  {t:"Ou bien <b>glisse</b> le fichier sur la <b>Corbeille</b>.",
+    scene:{desk:[['docs','📁','Documents'],['pub','📄','pub.txt',{at:[38,30]}]], bin:1},
+    steps:[['go','pub'],['wait',300],['drag','pub','bin'],['add','bin','full'],['pop','bin'],['wait',1100]]},
+  {t:"Dans la Corbeille : <b>clic droit</b> sur le fichier, puis <b>Restaurer</b>.",
+    scene:{desk:[['docs','📁','Documents'],['ps','📷','photo.jpg',{h:1}]], bin:'full',
+      wins:[{k:'w', box:[24,6,56,72], views:{b:{t:'Corbeille', ic:'🗑️', items:[['bp','📷','photo.jpg'],['bv','📄','vieux.txt']]}}}]},
+    steps:[['go','bp'],['wait',250],['right'],['menu',[['mr','♻️ Restaurer'],['-'],['md','🗑️ Supprimer définitivement']]],['go','mr'],['wait',200],['click'],['menuOff'],['poof','bp'],['show','ps'],['pop','ps'],['wait',1300]]},
+  {t:"<b>Clic droit</b> dans la Corbeille, puis <b>Vider</b>. Attention : c'est pour toujours !",
+    scene:{desk:[['docs','📁','Documents']], bin:'full',
+      wins:[{k:'w', box:[24,6,56,72], views:{b:{t:'Corbeille', ic:'🗑️', items:[['b1','📄','vieux.txt'],['b2','📧','spam.txt']]}}}]},
+    steps:[['go',[54,62]],['wait',250],['right'],['menu',[['mv','🧹 Vider la corbeille']]],['go','mv'],['wait',200],['click'],['menuOff'],['poof',['b1','b2']],['rm','bin','full'],['pop','bin'],['wait',1300]]},
+  {t:"Le <b>lasso</b> : clique dans le vide, puis glisse pour entourer les fichiers.",
+    scene:{cur:[30,20], wins:[{k:'w', max:1, tools:1, views:{d:{t:'Classeur', path:['🖥️ Bureau','Classeur'],
+      items:[['s1','📧','spam1.txt'],['s2','📧','spam2.txt'],['s3','📧','pub1.txt'],['s4','📧','pub2.txt'],['s5','📧','spam3.txt']]}}}]},
+    steps:[['lasso',['s1','s2','s3','s4','s5']],['wait',300],['keys',['Suppr']],['poof',['s1','s2','s3','s4','s5']],['wait',1100]]},
+  {t:"<b>Ctrl + clic</b> : choisis plusieurs fichiers, un par un.",
+    say:"Contrôle clic : choisis plusieurs fichiers, un par un.",
+    scene:{wins:[{k:'w', max:1, tools:1, views:{d:{t:'Documents', path:['🖥️ Bureau','Documents'],
+      items:[['v1','📄','vieux1.txt'],['im','⭐','important.doc'],['v2','📄','vieux2.txt'],['ph','📷','photo.jpg'],['v3','📄','vieux3.txt']]}}}]},
+    steps:[['go','v1'],['wait',200],['click'],['go','v2'],['wait',200],['ctrl'],['go','v3'],['wait',200],['ctrl'],['wait',300],['keys',['Suppr']],['poof',['v1','v2','v3']],['wait',1100]]}
+],
+/* niveau 6 : rechercher et trier */
+6:[
+  {t:"<b>Clic droit</b> dans le vide, puis <b>Trier par</b> : <b>Nom</b>.",
+    scene:{wins:[{k:'w', tools:1, box:[3,5,94,76], views:{d:{t:'Dossier', path:['🖥️ Bureau','Dossier'],
+      items:[['z','📄','zèbre.txt'],['c','🐱','chat.jpg'],['b','📄','banane.txt'],['a','🎵','avion.mp3']]}}}]},
+    steps:[['go',[60,64]],['wait',250],['right'],['menu',[['m1','📁 Nouveau dossier'],['m2','📋 Coller','Ctrl+V'],['-'],['#','Trier par'],['mn','🔤 Nom'],['mt','🏷️ Type'],['md','📅 Date']]],['go','mn'],['wait',250],['click'],['menuOff'],['order','w',['a','b','c','z']],['wait',1300]]},
+  {t:"La <b>recherche</b> : tape le nom, puis la touche <b>Entrée</b>.",
+    say:"La recherche, en haut à droite : tape le nom, puis la touche Entrée.",
+    scene:{wins:[{k:'w', tools:1, box:[3,5,94,76], views:{
+      d:{t:'Documents', path:['🖥️ Bureau','Documents'], items:[['f1','📁','Cours'],['f2','📁','Photos'],['f3','📁','Archives']]},
+      r:{t:'Résultats', path:['🔍 Résultats de la recherche'], items:[['tr','💎','trésor.txt',{res:'dans Archives'}]]}}}]},
+    steps:[['go','w-search'],['wait',200],['click'],['type','w-search','trés'],['keys',['Entrée']],['view','w','r'],['pop','tr'],['wait',1300]]},
+  {t:"Puis un <b>double-clic</b> sur le résultat pour l'ouvrir.",
+    scene:{wins:[
+      {k:'w', tools:1, search:'trés', box:[3,5,94,76], views:{r:{t:'Résultats', path:['🔍 Résultats de la recherche'], items:[['tr','💎','trésor.txt',{res:'dans Archives'}]]}}},
+      {k:'v', h:1, box:[34,20,56,54], views:{n:{t:'trésor.txt', ic:'📄', text:'💎 Bravo, tu as trouvé le trésor !'}}}]},
+    steps:[['go','tr'],['wait',250],['dbl'],['open','v'],['wait',1400]]}
+],
+/* niveau 7 : les extensions */
+7:[
+  {t:"L'<b>extension</b>, ce sont les lettres <b>après le point</b>.",
+    scene:{wins:[{k:'w', tools:1, box:[3,5,94,76], views:{d:{t:'Documents', path:['🖥️ Bureau','Documents'],
+      items:[['a','🖼️','vacances.jpg'],['b','🎵','chanson.mp3'],['c','📕','exposé.pdf']]}}}]},
+    steps:[['go','a'],['add','a-ext','glow'],['wait',900],['go','b'],['add','b-ext','glow'],['wait',900],['go','c'],['add','c-ext','glow'],['wait',1300]]},
+  {t:"Pour la changer : la touche <b>F2</b>, puis modifie les lettres après le point.",
+    scene:{wins:[{k:'w', tools:1, box:[3,5,94,76], views:{d:{t:'Documents', path:['🖥️ Bureau','Documents'],
+      items:[['v','📄','vacances.txt'],['n','📄','notes.txt']]}}}]},
+    steps:[['go','v'],['wait',250],['click'],['keys',['F2']],['edit','v','end'],['wait',400],['bs','v',3],['type','v','jpg'],['wait',200],['enter','v'],['ic','v','🖼️'],['pop','v'],['wait',1200]]},
+  {t:"Pas d'extension ? <b>Ajoute-la</b> : un point, puis les lettres.",
+    scene:{wins:[{k:'w', tools:1, box:[3,5,94,76], views:{d:{t:'Documents', path:['🖥️ Bureau','Documents'],
+      items:[['ch','❔','chanson'],['n','📄','notes.txt']]}}}]},
+    steps:[['go','ch'],['wait',250],['click'],['keys',['F2']],['edit','ch','end'],['wait',400],['type','ch','.mp3'],['wait',200],['enter','ch'],['ic','ch','🎵'],['pop','ch'],['wait',1200]]},
+  {t:"<b>.exe</b>, <b>.msi</b>, <b>.bat</b> : ça s'installe. Seulement si tu sais d'où ça vient !",
+    say:"Les fichiers point E X E, point M S I et point B A T s'installent sur l'ordinateur. Lance-les seulement si tu sais d'où ils viennent !",
+    scene:{wins:[{k:'w', tools:1, box:[3,5,94,76], views:{d:{t:'Téléchargements', path:['🖥️ Bureau','Téléchargements'],
+      items:[['jx','⚙️','dessin.exe'],['nt','📕','notice.pdf']]}}}]},
+    steps:[['go','jx'],['wait',250],['dbl'],['install','dessin.exe'],['wait',1000]]}
+],
+/* niveau 8 : les proprietes */
+8:[
+  {t:"<b>Clic droit</b> sur un fichier, puis <b>Propriétés</b>.",
+    scene:{wins:[{k:'w', tools:1, box:[3,5,94,76], views:{d:{t:'Documents', path:['🖥️ Bureau','Documents'],
+      items:[['dv','📄','devoir.doc'],['ph','📁','Photos']]}}}]},
+    steps:[['go','dv'],['wait',250],['right'],['menu',[['mo','👁️ Ouvrir'],['-'],['mr','✏️ Renommer','F2'],['ms','🗑️ Supprimer','Suppr'],['-'],['mp','ℹ️ Propriétés']]],['go','mp'],['wait',200],['click'],['menuOff'],
+      ['props',{ic:'📄', n:'devoir.doc', gen:[['Type','Document Word'],['Taille','62 Ko'],['Créé le','08/09/2024'],['Modifié le','15/11/2024']], det:[['Auteur','Marie Dupont'],['Titre','Les volcans']]}],
+      ['go',[84,80]],['wait',300],['add','pg-1','glow'],['wait',800],['add','pg-3','glow'],['wait',1300]]},
+  {t:"L'onglet <b>Détails</b> montre l'<b>auteur</b>, le titre…",
+    scene:{cur:[30,70], wins:[{k:'w', tools:1, box:[3,5,94,76], views:{d:{t:'Documents', path:['🖥️ Bureau','Documents'],
+      items:[['dv','📄','devoir.doc'],['ph','📁','Photos']]}}}]},
+    steps:[['props',{ic:'📄', n:'devoir.doc', gen:[['Type','Document Word'],['Taille','62 Ko'],['Créé le','08/09/2024'],['Modifié le','15/11/2024']], det:[['Auteur','Marie Dupont'],['Titre','Les volcans']]}],
+      ['wait',400],['go','p-det'],['wait',250],['click'],['tab','det'],['wait',300],['add','pd-0','glow'],['wait',1500]]}
+]
+};
 
 /* ---------------------------------------------------------
    11. GRAINES SUR-MESURE (scénarios des missions)
@@ -3121,7 +3304,7 @@ function loadLevel(n, stepIdx, showIntro){
   refreshLevelBtn();
   const startIdx=Math.min(progressIdx, STEPS.length-1);
   const isBossLevel=STEPS[startIdx]&&STEPS[startIdx].mode==='boss';
-  if(showIntro && !isBossLevel) openLevelIntro(n, ()=>startStep(startIdx));
+  if(showIntro && !isBossLevel) openLevelTuto(n, ()=>startStep(startIdx));
   else startStep(startIdx);
 }
 function startStep(idx){
@@ -3163,6 +3346,8 @@ function updateBanner(){
   document.getElementById('bTitle').textContent=(reviewing()?'Révision · ':'')+(currentStep.label||'')+' : '+(currentStep.title||'');
   if(currentStep.objectives && currentStep.objectives.length) renderJalonObjective(false);
   else document.getElementById('bSub').innerHTML='<span class="b-goal-label">Objectif :</span> '+stripTags(currentStep.desc||'');
+  const tb=document.getElementById('seeTuto');
+  if(tb) tb.style.display=(TUTOS[currentLevel] && currentStep.mode!=='boss') ? '' : 'none';
 }
 function stripTags(s){ return s.replace(/<[^>]+>/g,''); }
 function refreshLevelBtn(){ const b=document.getElementById('levelBtn'); if(b) b.textContent='🗺️ Niveau '+currentLevel+'/'+LEVELS.length; }
@@ -3180,6 +3365,13 @@ function openLevelIntro(n, cont){
   modal.dataset.ttsText = lvl.title + '. ' + (it.lead||'') + (it.teach ? ' ' + it.teach : '');
   openOverlay(); fitModalWidth();
   document.getElementById('lvlGo').onclick=()=>{ closeOverlay(); audioCtx(); cont&&cont(); };
+}
+
+/* Tuto animé de niveau (moteur commun : scripts/tuto.js, diapos : TUTOS juste après LEVELS) */
+function openLevelTuto(n, cont){
+  const lvl=LEVELS[n-1];
+  openTuto({slides:TUTOS[n], kicker:'Niveau '+n+' · Tuto', title:((lvl.intro&&lvl.intro.emoji)||'')+' '+lvl.title,
+    seenKey:'df_tuto_l'+n, cont:cont, fallback:()=>{ if(cont) openLevelIntro(n, cont); }});
 }
 /* ---- Carte interactive des familles d'extensions (avant le tri de la mission 7.1) ---- */
 const EXT_FAMILIES=[
@@ -3262,9 +3454,10 @@ function openRoundPopup(skipPre){
     +'<div class="kicker">'+(reviewing()?'Entraînement':s.label)+'</div><h2>'+s.title+'</h2>'
     +'<div class="howto'+(jalon?' test':'')+'"><p class="h-head">'+(jalon?'🏆 Le défi :':'👉 Ta mission :')+'</p>'
     +'<p>'+(s.intro||s.desc||'')+'</p>'
+    +objFollowHtml((s.objectives||[]).length)
     +'</div>'
     +'<div class="m-actions"><button class="m-btn primary'+(jalon?' test':'')+'" id="goBtn">C\'est parti ! 🚀</button></div>';
-  modal.dataset.ttsText = s.title + '. ' + (s.intro||s.desc||'');
+  modal.dataset.ttsText = s.title + '. ' + (s.intro||s.desc||'') + ((s.objectives||[]).length ? ' ' + objFollowText((s.objectives||[]).length) : '');
   openOverlay(); fitModalWidth();
   document.getElementById('goBtn').onclick=()=>{ closeOverlay(); audioCtx(); };
 }
@@ -4512,7 +4705,10 @@ function fitModalWidth(){
   }
   if(modal.scrollHeight>=h0) modal.style.maxWidth='';  // élargir n'a pas aidé : on revient à la normale
 }
-function closeOverlay(){ overlay.classList.remove('open'); if(window.ttsStopCurrent) ttsStopCurrent(); }
+function closeOverlay(){
+  overlay.classList.remove('open'); if(window.ttsStopCurrent) ttsStopCurrent();
+  objAfterClose();   // retour au jeu : l'objectif en cours se signale
+}
 let _toastT=null;
 function toast(msg){ const t=document.getElementById('toast'); t.innerHTML=msg; t.classList.add('show'); clearTimeout(_toastT); _toastT=setTimeout(()=>t.classList.remove('show'),8000); }
 function confetti(){
@@ -4542,6 +4738,7 @@ function restartMission(){ commitRename(); cancelRenameTimer(); clearSpots();
 document.getElementById('stepCount').onclick=openLevelSelector;
 document.getElementById('restartBtn').onclick=restartMission;
 document.getElementById('hintBtn').onclick=onHint;
+document.getElementById('seeTuto').onclick=()=>openLevelTuto(currentLevel, null);
 document.getElementById('seeMission').onclick=()=>{ if(currentStep && currentStep.mode==='boss') openBossBriefing(); else openRoundPopup(); };
 
 /* ---------------------------------------------------------

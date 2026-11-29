@@ -1,7 +1,7 @@
 /* Extracteur de textes lus pour le-clavier.html : LEVELS + tipFor + astuces
    + cartes de tutoriel de boss (showTutoCard / hbTutoCard). */
 import vm from 'node:vm';
-import { extractBalanced } from '../engine.mjs';
+import { extractBalanced, extractTutoTexts, tutoKeys } from '../engine.mjs';
 
 // Évalue le bloc PUR (sans DOM) de la page — de `function kbd` jusqu'à la fin de
 // LEVELS — pour récupérer LEVELS, tipFor et fjReminderHTML tels que la page les utilise.
@@ -88,9 +88,12 @@ export function extractWanted(html, { ttsKey, ttsNormalize, extractStatic }){
   const add = (raw)=>{ if(!raw) return; const k=ttsKey(raw); if(!wanted.has(k)) wanted.set(k, ttsNormalize(raw)); };
 
   const chars = new Set();
+  const TUTO_LV = tutoKeys(html);
+  for (const txt of extractTutoTexts(html)) add(txt);   // diapos des tutos animés de niveau
   for (const lvl of LEVELS){
     const it = lvl.intro;
-    if (it && (it.lead || it.teach)) add(lvl.title + '. ' + (it.lead||'') + (it.teach ? ' ' + it.teach : ''));
+    // un niveau qui a un tuto animé n'affiche plus sa popup d'intro (sauf repli)
+    if (!TUTO_LV.has(String(lvl.n)) && it && (it.lead || it.teach)) add(lvl.title + '. ' + (it.lead||'') + (it.teach ? ' ' + it.teach : ''));
     for (const r of (lvl.rounds||[])){
       if (r.title || r.desc) add((r.title||'') + '. ' + (r.desc||''));
       if (Array.isArray(r.pool)) r.pool.forEach(c=>chars.add(c));

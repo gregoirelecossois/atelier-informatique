@@ -974,6 +974,77 @@
   html.dys .dys-toggle .dys-knob{left:18px;}
   @media (max-width:520px){ .dys-toggle .dys-label{display:none;} .dys-toggle{padding:7px;} }
 </style>
+<link rel="stylesheet" href="scripts/tuto.css">
+<style>
+  /* ---------- Tutos animés : le mini-navigateur Goupil ---------- */
+  .tt-sc-web{background:#e9eff5;}
+  .wb-app{position:absolute;inset:8px;display:flex;flex-direction:column;background:#fff;border-radius:10px;overflow:hidden;border:1px solid #d5dfeb;font-size:.68rem;color:var(--ink);box-shadow:0 8px 22px -10px rgba(10,30,50,.5);}
+  .wb-tabs{flex:none;display:flex;align-items:flex-end;gap:3px;padding:5px 6px 0;background:#dfe7f1;}
+  .wb-tab{display:inline-flex;align-items:center;gap:6px;max-width:150px;padding:3px 8px;border-radius:7px 7px 0 0;background:#eef3f9;font-weight:800;white-space:nowrap;overflow:hidden;transition:background .15s, transform .3s, opacity .3s;}
+  .wb-tab.on{background:#fff;}
+  .wb-tab.pop{animation:ttPop .45s ease;}
+  .wb-tab.poof{transform:scale(.3);opacity:0;}
+  .wb-x{border-radius:50%;padding:0 3px;color:#6b7c8d;font-size:.6rem;}
+  .wb-x.hot{background:#fee2e2;color:var(--red);}
+  .wb-tnew{padding:2px 8px;font-weight:900;font-size:.85rem;border-radius:6px;color:#43576b;}
+  .wb-tnew.hot{background:#fff;}
+  .wb-bar{flex:none;display:flex;align-items:center;gap:3px;padding:4px 6px;border-bottom:1px solid #e3eaf3;}
+  .wb-b{min-width:22px;height:22px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-weight:900;color:#43576b;transition:background .15s, color .15s;}
+  .wb-b.hot{background:#dbe8ff;color:var(--blue-d);}
+  .wb-b.on{color:#f59e0b;}
+  .wb-addr{flex:1;min-width:0;display:flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:99px;background:#f1f5f9;border:1px solid #dfe7f1;font-weight:700;white-space:nowrap;overflow:hidden;transition:border-color .15s, box-shadow .15s, background .15s;}
+  .wb-addr.hot,.wb-addr.focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 2px #bfd4ff;}
+  .wb-addr.focus .q::after{content:'';display:inline-block;width:1.5px;height:.95em;background:var(--ink);vertical-align:-2px;margin-left:1px;animation:ttBlink 1s steps(1) infinite;}
+  .wb-lock{flex:none;}
+  .wb-favs{flex:none;display:flex;gap:6px;padding:3px 8px;border-bottom:1px solid #eef2f6;font-weight:800;color:#43576b;}
+  .wb-fav{background:#fef3c7;border-radius:5px;padding:0 6px;}
+  .wb-fav.pop{animation:ttPop .5s ease;}
+  .wb-view{flex:1;min-height:0;position:relative;}
+  .wb-page{position:absolute;inset:0;padding:8px 12px;overflow:hidden;display:flex;flex-direction:column;gap:5px;animation:ttWinIn .25s ease;}
+  .wb-h{font-family:"Fredoka","Fluent Emoji",sans-serif;font-weight:600;font-size:.95rem;color:var(--ink);}
+  .wb-p{color:var(--muted);font-weight:700;}
+  .wb-link{color:#1d4ed8;text-decoration:underline;font-weight:800;align-self:flex-start;border-radius:4px;padding:0 2px;}
+  .wb-link.hot{background:#dbe8ff;}
+  .wb-sb{display:flex;align-items:center;gap:6px;align-self:center;width:72%;height:26px;border:2px solid #cbd5e1;border-radius:99px;padding:0 12px;font-weight:700;color:#8a9aab;margin:6px 0;}
+  .wb-sb.focus,.wb-sb.hot{border-color:var(--blue);color:var(--ink);}
+  .wb-sb.focus .q::after{content:'';display:inline-block;width:1.5px;height:.95em;background:var(--ink);vertical-align:-2px;margin-left:1px;animation:ttBlink 1s steps(1) infinite;}
+  .wb-res{display:flex;flex-direction:column;gap:1px;padding:3px 6px;border-radius:7px;transition:background .15s, box-shadow .2s;}
+  .wb-res b{color:#1d4ed8;font-size:.74rem;}
+  .wb-res i{font-style:normal;color:#15803d;font-weight:800;}
+  .wb-res span{color:var(--muted);font-weight:600;}
+  .wb-res.hot{background:#f1f6ff;}
+  .wb-res.bad{box-shadow:0 0 0 2px #fca5a5;background:#fff1f2;}
+  .wb-res.good{box-shadow:0 0 0 2px #86efac;background:#f0fdf4;}
+  .wb-ad{display:inline-block;background:#fde68a;color:#713f12;border-radius:4px;padding:0 5px;font-weight:900;font-size:.58rem;margin-right:4px;}
+  .wb-pop{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);width:230px;background:#fff;border-radius:10px;box-shadow:0 12px 30px rgba(10,20,40,.45);padding:8px 10px 10px;text-align:center;font-weight:800;animation:ttPanel .22s ease;}
+  .wb-pop .wb-real{position:absolute;right:6px;top:4px;font-size:.6rem;color:#94a3b8;padding:0 3px;border-radius:4px;}
+  .wb-pop .wb-real.hot{background:#fee2e2;color:var(--red);}
+  .wb-big{display:inline-block;margin-top:6px;background:linear-gradient(90deg,#ef4444,#f59e0b);color:#fff;font-weight:900;border-radius:8px;padding:6px 12px;font-size:.78rem;}
+  .wb-big.hot{box-shadow:0 0 0 3px #fecaca;}
+  .wb-btn{display:inline-block;background:var(--blue);color:#fff;font-weight:900;border-radius:7px;padding:3px 10px;align-self:flex-start;}
+  .wb-btn.hot{box-shadow:0 0 0 3px #bfd4ff;}
+  .wb-notif{position:absolute;z-index:5;left:8px;top:6px;width:230px;background:#fff;border-radius:9px;box-shadow:0 10px 24px rgba(10,20,40,.4);padding:7px 9px;font-weight:800;animation:ttMenu .2s ease;}
+  .wb-notif .r{display:flex;gap:6px;justify-content:flex-end;margin-top:5px;}
+  .wb-notif .r span{border:1px solid #dbe3ec;border-radius:6px;padding:1px 8px;}
+  .wb-notif .r span.hot{background:#dbe8ff;border-color:var(--blue);}
+  .wb-status{position:absolute;left:8px;bottom:6px;z-index:6;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:5px;padding:1px 7px;font-weight:800;color:#334155;animation:ttMenu .2s ease;}
+  .wb-panel{position:absolute;right:8px;top:62px;bottom:8px;width:44%;z-index:6;background:#fff;border:1px solid #d5dfeb;border-radius:9px;box-shadow:-6px 0 18px -10px rgba(10,20,40,.4);padding:6px 8px;display:flex;flex-direction:column;gap:3px;animation:ttWinIn .22s ease;}
+  .wb-panel .wb-ph{font-weight:900;color:var(--blue-d);border-bottom:1px solid #eef2f6;padding-bottom:3px;}
+  .wb-row{padding:2px 5px;border-radius:5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .wb-row.hot{background:#dbe8ff;}
+  .wb-dl{position:absolute;left:0;right:0;bottom:0;z-index:6;background:#f8fafc;border-top:1px solid #dfe7f1;padding:4px 10px;font-weight:800;animation:ttMenu .2s ease;}
+  .wb-pw{display:flex;align-items:center;gap:6px;border:2px solid #cbd5e1;border-radius:8px;height:28px;padding:0 10px;font-weight:800;font-size:.8rem;letter-spacing:.02em;}
+  .wb-pw.focus{border-color:var(--blue);}
+  .wb-pw.focus .v::after{content:'';display:inline-block;width:1.5px;height:.95em;background:var(--ink);vertical-align:-2px;margin-left:1px;animation:ttBlink 1s steps(1) infinite;}
+  .wb-meter{height:10px;border-radius:99px;background:#e2e8f0;overflow:hidden;}
+  .wb-meter i{display:block;height:100%;width:6%;background:#ef4444;transition:width .6s ease, background .6s ease;}
+  .wb-meter.m2 i{width:40%;background:#f59e0b;}
+  .wb-meter.m3 i{width:70%;background:#84cc16;}
+  .wb-meter.m4 i{width:100%;background:#16a34a;}
+  .wb-chip{display:inline-block;background:#eef2ff;border:1px solid #c7d2fe;border-radius:99px;padding:1px 9px;font-weight:900;margin-right:4px;}
+  .wb-chip.pop{animation:ttPop .5s ease;}
+  .wb-glow{background:#facc15;color:#3d2c06;border-radius:3px;padding:0 1px;box-shadow:0 0 0 2px #fde68a;}
+</style>
 <script src="scripts/ateliers.js"></script>
 <script src="scripts/config.js"></script>
 <script src="scripts/store.js"></script>
@@ -1001,6 +1072,7 @@
       <div class="b-title" id="bTitle">Mission</div>
       <div class="b-sub" id="bSub"></div>
     </div>
+    <button class="b-btn" id="seeTuto" title="Revoir le tuto animé du niveau">🎬 Tuto</button>
     <button class="b-btn" id="seeMission">📋 Revoir la consigne</button>
   </div>
 
@@ -1036,6 +1108,7 @@
 <script src="tts/naviguer-internet.clips.js"></script>
 <script src="scripts/badges.js"></script>
 <script src="scripts/compte.js"></script>
+<script src="scripts/tuto.js"></script>
 
 <script>
 /* =========================================================
@@ -2559,7 +2632,7 @@ const MAZE2=[
     doors:[['www.zanim0.fr',false],['www.zanimo.fr',true],['www.zanimo-premium.fr',false]]}
 ];
 buildMaze(MAZE1,'xfin','Le trésor est à toi');
-buildMaze(MAZE2,'yfin','Examen bouclé');
+buildMaze(MAZE2,'yfin','Défi bouclé');
 WEB['www.chasse-au-tresor.fr/xperdu']=pg('tresor','Mauvaise porte… — La Chasse au Trésor', function(){
   return '<div class="wp-center"><h1>💨 Mauvaise porte !</h1>'
     +'<div class="wp-img">🕸️🦴</div>'
@@ -3107,7 +3180,7 @@ function renderJalonObjective(enter){
   const blue = s.kind!=='jalon';   /* missions normales = bleu ; défis = orange */
   sub.innerHTML='<div class="jalon-head"><span class="b-goal-label">Objectif '+(Math.min(i+1,n))+' / '+n+'</span></div>'
     +'<div class="jalon-wrap"><div class="jalon-obj'+(blue?' blue':'')+(enter?' entering':'')+'"><span class="jo-check">'+(i+1)+'</span><span class="jo-text">'+(objs[i]&&objs[i].t||'')+'</span></div></div>';
-  if(enter) requestAnimationFrame(()=>{ const el=sub.querySelector('.jalon-obj'); if(el) el.classList.remove('entering'); });
+  if(enter) requestAnimationFrame(()=>{ const el=sub.querySelector('.jalon-obj'); if(el) el.classList.remove('entering'); }); if(enter && window.objAttn) setTimeout(()=>objAttn(), 480);
   renderQuizDock();
 }
 function jalonAdvance(){
@@ -3369,7 +3442,7 @@ function arcWin(){
   beep('win'); confetti();
   modal.className='modal good';
   modal.innerHTML='<span class="m-emoji">🏅</span>'
-    +'<h2>'+(currentStep.exam?'Examen réussi !':'Mission accomplie !')+'</h2>'
+    +'<h2>'+(currentStep.exam?'Défi réussi !':'Mission accomplie !')+'</h2>'
     +starLineHtml(stars)
     +'<p class="arc-score-line">SCORE <b>'+ARC.score+'</b>'+(ARC.misses?' · '+ARC.misses+' erreur'+(ARC.misses>1?'s':''):' · sans faute !')+'</p>'
     +(stars<3?'<p style="font-size:.9rem;color:var(--muted)">'+(ARC.misses?'Zéro erreur = ⭐⭐⭐ !':'Encore plus rapide = ⭐⭐⭐ !')+'</p>':'')
@@ -3472,7 +3545,7 @@ function jonglageRun(done){
 }
 /* ----- N1 Examen : parcours mixte chrono ----- */
 function examenNavRun(done){
-  arcStart({shields:3, timer:110, bonus:25, goalText:'Examen : enchaîne les manœuvres !'});
+  arcStart({shields:3, timer:110, bonus:25, goalText:'Défi : enchaîne les manœuvres !'});
   arcSeries({ steps:[
     SL.typeUrl('www.wikimini-fr.org'),
     SL.back(), SL.fwd(), SL.reload(),
@@ -3760,7 +3833,7 @@ function triRun(done){
 }
 /* ----- N4 Examen : mémoire du navigateur, chrono ----- */
 function examenMemRun(done){
-  arcStart({shields:3, timer:130, bonus:30, goalText:'Examen : la mémoire du navigateur !'});
+  arcStart({shields:3, timer:130, bonus:30, goalText:'Défi : la mémoire du navigateur !'});
   arcSeries({ steps:[
     SL.fromHist('www.recettes-de-lilou.fr/gateau-choco','la recette vue hier'),
     SL.star('www.recettes-de-lilou.fr/gateau-choco','la recette'),
@@ -4987,7 +5060,7 @@ function mailTriRun(done){
     });
     ARC.screenHtml='<div class="arcpage" style="justify-content:flex-start">'
       +'<p class="ap-k">📥 Boîte de réception — à trier : '+left()+' / '+items.length+'</p>'
-      +'<p class="ap-q">Examen : lis l\'expéditeur AVANT de trancher !</p>'
+      +'<p class="ap-q">Défi : lis l\'expéditeur AVANT de trancher !</p>'
       +'<div class="tri-list">'+cards+'</div></div>';
     renderViewport();
   }
@@ -5254,7 +5327,7 @@ const DUEL=[
   ['Lune#Verte!2026ok','111111',0]
 ];
 function duelForgeRun(done){
-  arcStart({shields:3, timer:150, bonus:35, goalText:'Examen : 8 duels puis forge finale !'});
+  arcStart({shields:3, timer:150, bonus:35, goalText:'Défi : 8 duels puis forge finale !'});
   let i=0, lock=false;
   function draw(){
     const d=DUEL[i];
@@ -5897,8 +5970,8 @@ const LEVELS=[
       hint:'Lis la carte d\'ordre : ▶ = clique l\'onglet, ✕ = sa croix, ➕ = nouvel onglet.',
       seed:{tabs:['www.zanimo.fr','www.meteo-mini.fr','www.college-curie.fr']},
       run:function(done){ jonglageRun(done); }},
-    {kind:'game',exam:true,label:'Examen',emoji:'🏁',title:'Permis de naviguer',
-      intro:'Examen chrono : adresses, boutons et onglets, tout mélangé !',
+    {kind:'game',exam:true,label:'Défi final',emoji:'🏁',title:'Permis de naviguer',
+      intro:'Défi chrono : adresses, boutons et onglets, tout mélangé !',
       goal:'Enchaîne les manœuvres avant la fin du chrono !',
       hint:'Une manœuvre à la fois : lis la carte d\'ordre et exécute.',
       seed:{tabs:['goupil.start']},
@@ -5934,8 +6007,8 @@ const LEVELS=[
       hint:'Mauvaise porte = retour avec ◀. En cas de doute, survole les portes !',
       seed:{tabs:['www.chasse-au-tresor.fr/x1']},
       run:function(done){ mazeRun(MAZE1,'xfin',{timer:150,bonus:40,goal:'vers le trésor !'},done); }},
-    {kind:'game',exam:true,label:'Examen',emoji:'🏁',title:'Le labyrinthe des sosies',
-      intro:'Examen : 4 salles, et chaque porte est une adresse. Une seule est la vraie !',
+    {kind:'game',exam:true,label:'Défi final',emoji:'🏁',title:'Le labyrinthe des sosies',
+      intro:'Défi : 4 salles, et chaque porte est une adresse. Une seule est la vraie !',
       goal:'Passe les portes-adresses sans te faire piéger !',
       hint:'Lis chaque adresse lettre par lettre : 0 à la place du o, mot ajouté…',
       seed:{tabs:['www.chasse-au-tresor.fr/y1']},
@@ -5967,8 +6040,8 @@ const LEVELS=[
       hint:'Lis l\'adresse verte et cherche le badge « Annonce » avant de cliquer.',
       seed:{tabs:['goupil.jeu']},
       run:function(done){ serpCleanRun(done); }},
-    {kind:'game',exam:true,label:'Examen',emoji:'🏁',title:'La course de l\'info',
-      intro:'Examen : 3 courses contre Pixel, et il a mangé des épinards.',
+    {kind:'game',exam:true,label:'Défi final',emoji:'🏁',title:'La course de l\'info',
+      intro:'Défi : 3 courses contre Pixel, et il a mangé des épinards.',
       goal:'3 infos à trouver avant Pixel !',
       hint:'Mots-clés courts et précis, puis le bon résultat — pas le premier venu.',
       seed:{tabs:['www.cherchetout.fr']},
@@ -6013,8 +6086,8 @@ const LEVELS=[
       hint:'Sosie (zanim0), promesses folles, « gratuit » partout : poubelle !',
       seed:{tabs:['goupil.jeu']},
       run:function(done){ triRun(done); }},
-    {kind:'game',exam:true,label:'Examen',emoji:'🏁',title:'Détective du passé',
-      intro:'Examen chrono : retrouve, épingle, nettoie — la mémoire totale !',
+    {kind:'game',exam:true,label:'Défi final',emoji:'🏁',title:'Détective du passé',
+      intro:'Défi chrono : retrouve, épingle, nettoie — la mémoire totale !',
       goal:'Historique + favoris, sans te perdre !',
       hint:'🕘 = menu ☰ → Historique ; l\'étoile s\'ajoute ET se retire.',
       seed:{tabs:['goupil.start'],
@@ -6087,7 +6160,7 @@ const LEVELS=[
         {t:'<b>Survole</b> le gros bouton : lis sa vraie destination', goal:G.inSet('hoveredUrls','www.foximail-secure-verif.com','Survole le bouton rouge SANS cliquer : l\'adresse en bas à gauche n\'est PAS foximail.fr.','links')},
         {t:'Arnaque ! Clique <b>🚩 Signaler comme phishing</b>', goal:G.flag('reportedPhishing','Le bouton 🚩 est sous le message.','links')}
       ]},
-    {kind:'game',exam:true,label:'Examen',emoji:'📥',title:'Le tri de la boîte mail',
+    {kind:'game',exam:true,label:'Défi final',emoji:'📥',title:'Le tri de la boîte mail',
       intro:'6 messages, un chrono : SÛR ✅ ou PHISHING 🎣 ?',
       goal:'Trie les 6 messages avant la fin !',
       hint:'Lis l\'expéditeur en entier : le vrai domaine est à la FIN. Urgence + cadeau = phishing.',
@@ -6123,12 +6196,12 @@ const LEVELS=[
       hint:'Les boutons énormes portent un badge « Annonce ». Le vrai lien est discret, dans le texte.',
       seed:{tabs:['goupil.jeu']},
       run:function(done){ vraiBoutonRun(done); }},
-    {kind:'game',exam:true,label:'Examen',emoji:'🏁',title:'Pare-feu ultime',
+    {kind:'game',exam:true,label:'Défi final',emoji:'🏁',title:'Pare-feu ultime',
       intro:'Vagues rapides + pop-ups en pleine défense. Tiens bon !',
       goal:'Bloque les dangereux ET ferme les pop-ups !',
       hint:'Priorité aux fichiers dangereux ; entre deux, croix ✕ sur les pop-ups.',
       seed:{tabs:['goupil.jeu']},
-      run:function(done){ pareFeuRun({goal:'Examen : défense totale du PC !', popups:true, waves:[{safe:4,danger:5,speed:13,gap:1000},{safe:5,danger:6,speed:17,gap:750}]}, done); }}
+      run:function(done){ pareFeuRun({goal:'Défi : défense totale du PC !', popups:true, waves:[{safe:4,danger:5,speed:13,gap:1000},{safe:5,danger:6,speed:17,gap:750}]}, done); }}
   ]},
 
 /* ===== NIVEAU 8 — Les mots de passe ===== */
@@ -6158,7 +6231,7 @@ const LEVELS=[
         {t:'Demande un code, lis le <b>SMS 📱</b>, entre-le', goal:G.flag('codeEntered','Le code à 4 chiffres est dans le pop-up SMS.','form')},
         {t:'Enregistre un <b>nouveau mot de passe fort</b>', goal:G.flag('resetDone','12+ caractères, majuscules, chiffres, symboles → Enregistrer.','form')}
       ]},
-    {kind:'game',exam:true,label:'Examen',emoji:'🏦',title:'Duel + forge finale',
+    {kind:'game',exam:true,label:'Défi final',emoji:'🏦',title:'Duel + forge finale',
       intro:'8 duels chrono : clique le plus fort. Puis forge la clé Ultra du coffre !',
       goal:'8 duels, puis la clé Ultra !',
       hint:'Élimine : suites clavier, prénoms + années, mots archi-connus. Le fort est long ET varié.',
@@ -6179,7 +6252,7 @@ const LEVELS=[
       hint:'La recette du faux : choc, anonyme, urgence. Repère-la !',
       seed:{tabs:['goupil.jeu']},
       run:function(done){ fabriqueRun(done); }},
-    {kind:'game',exam:true,mode:'boss',bossmode:true,label:'BOSS FINAL',emoji:'👾',title:'INFOX, le semeur de rumeurs',
+    {kind:'game',exam:true,mode:'boss',bossmode:true,label:'Boss final',emoji:'👾',title:'INFOX, le semeur de rumeurs',
       intro:'5 phases, tout ce que tu as appris. Lis la preuve, tranche, survis !',
       goal:'Vide les PV d\'INFOX !',
       hint:'Preuve avant verdict · croix ✕ · adresses sosies · bloque les .exe · forge Ultra.',
@@ -6187,6 +6260,98 @@ const LEVELS=[
       run:function(){ infoxBossRun(); }}
   ]}
 ];
+
+/* Tutos animés de niveau (moteur : scripts/tuto.js, scène : TT_SCENES.web).
+   Données pures : pas de variable, pas d apostrophe dans les commentaires.
+   Le niveau 9 (boss INFOX) garde sa popup. */
+const TUTOS={
+  1:[
+    {t:'Clique dans la <b>barre d\'adresse</b>, tape l\'adresse, puis <b>Entrée</b>.',
+     say:'Clique dans la barre d\'adresse, tape l\'adresse du site, puis appuie sur Entrée.',
+     scene:{type:'web', cur:[60,70], url:'goupil.start', pages:{a:'<div class="wb-h">🦊 Goupil</div><div class="wb-p">Où veux-tu aller ?</div>', b:'<div class="wb-h">🐼 Zanimo</div><div class="wb-p">Le site des animaux.</div>'}},
+     steps:[['go','addr'],['click'],['txt','addr-q',''],['type','addr','www.zanimo.fr',95],['keys',['Entrée']],['hide','pg-a'],['show','pg-b'],['rm','addr','focus'],['wait',1200]]},
+    {t:'<b>◀</b> revient à la page d\'avant. <b>⟳</b> recharge la page.',
+     say:'La flèche de gauche revient à la page d\'avant. La flèche ronde recharge la page.',
+     scene:{type:'web', cur:[50,70], url:'www.meteo-mini.fr', page:'b', pages:{a:'<div class="wb-h">🐼 Zanimo</div><div class="wb-p">Le site des animaux.</div>', b:'<div class="wb-h">☀️ Météo mini</div><div class="wb-p">Aujourd\'hui : 18 °C</div>'}},
+     steps:[['go','back'],['click'],['hide','pg-b'],['show','pg-a'],['txt','addr-q','www.zanimo.fr'],['wait',900],['go','reload'],['click'],['hide','pg-a'],['wait',250],['show','pg-a'],['wait',1100]]},
+    {t:'<b>+</b> ouvre un nouvel onglet. Sa croix <b>✕</b> le ferme.',
+     say:'Le bouton plus ouvre un nouvel onglet. Sa croix le ferme.',
+     scene:{type:'web', cur:[50,70], url:'www.zanimo.fr', tabs:[['t1','🐼 Zanimo'],['t2','🦊 Nouvel onglet',{h:1}]], pages:{a:'<div class="wb-h">🐼 Zanimo</div><div class="wb-p">Le site des animaux.</div>'}},
+     steps:[['go','tab-new'],['click'],['show','t2'],['rm','t1','on'],['add','t2','on'],['pop','t2'],['wait',800],['go','t2-x'],['click'],['add','t2','poof'],['wait',320],['hide','t2'],['add','t1','on'],['wait',1000]]}
+  ],
+  2:[
+    {t:'Survole un lien : son <b>adresse</b> s\'affiche en bas à gauche.',
+     say:'Survole un lien avec la souris : son adresse s\'affiche en bas à gauche.',
+     scene:{type:'web', cur:[70,30], url:'www.zanimo.fr', pages:{a:'<div class="wb-h">🐼 Zanimo</div><span class="wb-link" data-k="l1">Le panda roux</span><span class="wb-link" data-k="l2">🎁 Gagne un iPhone !</span>'}},
+     steps:[['go','l1'],['txt','status','www.zanimo.fr/panda'],['show','status'],['wait',1300],['hide','status'],['go','l2'],['txt','status','www.cadeau-gratuit.biz/piege'],['show','status'],['sayAt','status','Bizarre…','#dc2626'],['wait',1300]]},
+    {t:'Lis l\'adresse : <b>zanimo.fr</b> = le site, <b>/panda</b> = la page.',
+     say:'Lis l\'adresse : zanimo point f r, c\'est le site. Barre oblique panda, c\'est la page.',
+     scene:{type:'web', cur:[70,30], url:'www.zanimo.fr', pages:{a:'<div class="wb-h">🐼 Zanimo</div><span class="wb-link" data-k="l1">Le panda roux</span>', b:'<div class="wb-h">🐼 Le panda roux</div><div class="wb-p">Il vit dans les arbres.</div>'}},
+     steps:[['go','l1'],['click'],['hide','pg-a'],['show','pg-b'],['txt','addr-q','www.<span class="wb-glow">zanimo.fr</span>/panda'],['wait',1100],['txt','addr-q','www.zanimo.fr<span class="wb-glow">/panda</span>'],['wait',1300]]}
+  ],
+  3:[
+    {t:'Tape seulement les <b>mots importants</b>, puis <b>Entrée</b>.',
+     scene:{type:'web', cur:[60,85], url:'www.cherchetout.fr', pages:{a:'<div class="wb-h" style="text-align:center">🔎 Cherchetout</div><span class="wb-sb" data-k="sb">🔍 <span class="q">Rechercher</span></span>',
+       b:'<span class="wb-sb">🔍 volcan éruption</span><div class="wb-res"><b>Les volcans : comment ça marche ?</b><i>www.science-jeunes.fr</i></div><div class="wb-res"><b>Éruption : les images</b><i>www.geo-ados.fr</i></div>'}},
+     steps:[['go','sb'],['click'],['type','sb','volcan éruption',110],['sayAt','sb','2 mots-clés','#16a34a'],['keys',['Entrée']],['hide','pg-a'],['show','pg-b'],['wait',1300]]},
+    {t:'Lis chaque résultat : <b>titre</b>, <b>adresse verte</b>, description.',
+     scene:{type:'web', cur:[85,20], url:'www.cherchetout.fr', pages:{a:'<span class="wb-sb">🔍 volcan éruption</span><div class="wb-res" data-k="r0"><b><span class="wb-ad">Annonce</span>Volcan en peluche -50 %</b><i>www.boutik-toys.com</i><span>Livraison gratuite !</span></div><div class="wb-res" data-k="r1"><b>Les volcans : comment ça marche ?</b><i>www.science-jeunes.fr</i><span>Lave, magma et cratère expliqués.</span></div>',
+       b:'<div class="wb-h">🌋 Les volcans</div><div class="wb-p">Le magma monte sous la terre…</div>'}},
+     steps:[['go','r0'],['add','r0','bad'],['sayAt','r0','Une pub !','#dc2626'],['wait',1000],['go','r1'],['add','r1','good'],['wait',700],['click'],['hide','pg-a'],['show','pg-b'],['txt','addr-q','www.science-jeunes.fr/volcans'],['wait',1200]]}
+  ],
+  4:[
+    {t:'L\'<b>étoile ☆</b> garde la page dans tes <b>favoris</b>.',
+     say:'L\'étoile garde la page dans tes favoris.',
+     scene:{type:'web', cur:[50,70], url:'www.zanimo.fr', favs:[['f0','☀️ Météo'],['f1','🐼 Zanimo',{h:1}]], pages:{a:'<div class="wb-h">🐼 Zanimo</div><div class="wb-p">Le site des animaux.</div>'}},
+     steps:[['go','star'],['click'],['txt','star','★'],['add','star','on'],['show','f1'],['pop','f1'],['wait',1400]]},
+    {t:'<b>☰</b> puis <b>Historique</b> : toutes les pages déjà visitées.',
+     say:'Le menu, puis Historique : toutes les pages déjà visitées.',
+     scene:{type:'web', cur:[40,70], url:'www.zanimo.fr', pages:{a:'<div class="wb-h">🐼 Zanimo</div><div class="wb-p">Le site des animaux.</div>', b:'<div class="wb-h">☀️ Météo mini</div><div class="wb-p">Aujourd\'hui : 18 °C</div>'},
+       panel:'<div class="wb-ph">🕘 Historique</div><div class="wb-row" data-k="h1">10:42 · Zanimo</div><div class="wb-row" data-k="h2">10:31 · Météo mini</div><div class="wb-row" data-k="h3">10:20 · Cherchetout</div>'},
+     steps:[['go','menu'],['click'],['menu',[['m-fav','⭐ Favoris'],['m-his','🕘 Historique']]],['go','m-his'],['click'],['menuOff'],['show','panel'],['go','h2'],['click'],['hide','panel'],['hide','pg-a'],['show','pg-b'],['txt','addr-q','www.meteo-mini.fr'],['wait',1200]]}
+  ],
+  5:[
+    {t:'Une pop-up ? Ferme-la avec sa <b>vraie croix ✕</b>, pas le gros bouton !',
+     say:'Une pop-up ? Ferme-la avec sa vraie croix, pas avec le gros bouton !',
+     scene:{type:'web', cur:[20,80], url:'www.jeux-fun.fr', pages:{a:'<div class="wb-h">🎮 Jeux fun</div><div class="wb-p">Les meilleurs jeux du web.</div><div class="wb-pop" data-k="pop"><span class="wb-real" data-k="px">✕</span>🎁 Tu as GAGNÉ !<br><span class="wb-big" data-k="pbig">✖ FERMER</span></div>'}},
+     steps:[['go','pbig'],['sayAt','pbig','Piège !','#dc2626'],['wait',900],['go','px'],['click'],['hide','pop'],['wait',1200]]},
+    {t:'Le badge <b>« Annonce »</b> = une pub. Ne clique pas dessus !',
+     say:'Le badge Annonce veut dire : c\'est une pub. Ne clique pas dessus !',
+     scene:{type:'web', cur:[85,20], url:'www.cherchetout.fr', pages:{a:'<div class="wb-res" data-k="r0"><b><span class="wb-ad">Annonce</span>Super jeux gratuits</b><i>www.clic-clic.biz</i></div><div class="wb-res" data-k="r1"><b>Jeux de logique</b><i>www.jeux-malins.fr</i></div>'}},
+     steps:[['go','r0'],['add','r0','bad'],['sayAt','r0','Annonce = pub','#dc2626'],['wait',1000],['go','r1'],['add','r1','good'],['wait',1200]]},
+    {t:'Un site veut t\'envoyer des notifications ? Réponds <b>Bloquer</b>.',
+     scene:{type:'web', cur:[70,80], url:'www.jeux-fun.fr', pages:{a:'<div class="wb-h">🎮 Jeux fun</div><div class="wb-notif" data-k="nt">🔔 jeux-fun.fr veut afficher des notifications<div class="r"><span data-k="n-ok">Autoriser</span><span data-k="n-no">Bloquer</span></div></div>'}},
+     steps:[['go','n-no'],['click'],['hide','nt'],['wait',1200]]}
+  ],
+  6:[
+    {t:'<b>🔒</b> = site protégé. <b>⚠️</b> = jamais de mot de passe !',
+     say:'Le cadenas veut dire : site protégé. Le panneau attention : jamais de mot de passe !',
+     scene:{type:'web', cur:[50,80], url:'https://www.goupil-mail.fr', pages:{a:'<div class="wb-h">📧 Goupil Mail</div><div class="wb-p">Mot de passe : ••••••</div>'}},
+     steps:[['go','lock'],['sayAt','lock','🔒 Protégé','#16a34a'],['wait',1200],['txt','lock','⚠️'],['txt','addr-q','http://www.goupil-mail.fr'],['pop','lock'],['sayAt','lock','⚠️ Pas protégé !','#dc2626'],['wait',1400]]},
+    {t:'Lis le nom du site <b>lettre par lettre</b> : un piège se cache peut-être !',
+     say:'Lis le nom du site lettre par lettre : un piège se cache peut-être !',
+     scene:{type:'web', cur:[50,80], url:'https://www.goupi1-mail.fr', pages:{a:'<div class="wb-h">📧 Goupil Mail</div><div class="wb-p">Connecte-toi vite !</div>'}},
+     steps:[['go','addr'],['wait',600],['txt','addr-q','https://www.goupi<span class="wb-glow">1</span>-mail.fr'],['sayAt','addr','Un 1 à la place du L !','#dc2626'],['wait',1600]]}
+  ],
+  7:[
+    {t:'Télécharge avec le <b>vrai bouton</b>, pas avec les pubs qui clignotent.',
+     say:'Télécharge avec le vrai bouton, pas avec les pubs qui clignotent.',
+     scene:{type:'web', cur:[85,20], url:'www.college-curie.fr/devoirs', dl:'⬇️ devoir-maths.pdf · ✅ Terminé', pages:{a:'<div class="wb-h">📚 Devoirs de maths</div><span class="wb-big" data-k="ad">⬇ DOWNLOAD NOW !!!</span><span class="wb-btn" data-k="ok">Télécharger devoir-maths.pdf</span>'}},
+     steps:[['go','ad'],['sayAt','ad','Une pub !','#dc2626'],['wait',900],['go','ok'],['click'],['show','dl'],['wait',1400]]},
+    {t:'Regarde la <b>dernière</b> extension : photo.jpg<b>.exe</b> est un programme !',
+     say:'Regarde la dernière extension : photo point jpg point exe, c\'est un programme !',
+     scene:{type:'web', cur:[50,80], url:'www.partage-photos.biz', dl:'⬇️ photo.jpg.exe', pages:{a:'<div class="wb-h">📷 Partage photos</div><div class="wb-p">Ta photo est prête !</div>'}},
+     steps:[['show','dl'],['go','dl'],['wait',600],['txt','dl','⬇️ photo.jpg<span class="wb-glow">.exe</span>'],['sayAt','dl','.exe = programme ⚠️','#dc2626'],['wait',1600]]}
+  ],
+  8:[
+    {t:'Un bon mot de passe : <b>12 caractères</b>, majuscules, chiffres et symboles.',
+     scene:{type:'web', cur:[50,85], url:'www.goupil-mail.fr/inscription', pages:{a:'<div class="wb-h">🔑 Choisis ton mot de passe</div><span class="wb-pw" data-k="pw"><span class="v"></span></span><div class="wb-meter" data-k="mt"><i></i></div>'}},
+     steps:[['go','pw'],['click'],['type','pw','panda',120],['sayAt','mt','Trop faible','#dc2626'],['wait',600],['type','pw','Roux',120],['add','mt','m2'],['type','pw','!2026',120],['add','mt','m3'],['type','pw','#Fusee',110],['add','mt','m4'],['sayAt','mt','Très solide 💪','#16a34a'],['wait',1300]]},
+    {t:'Astuce : assemble <b>3 mots</b>, puis ajoute chiffres et symboles.',
+     scene:{type:'web', cur:[50,85], url:'www.goupil-mail.fr/inscription', pages:{a:'<div class="wb-h">🔑 Choisis ton mot de passe</div><div><span class="wb-chip tt-hide" data-k="c1">Fusée</span><span class="wb-chip tt-hide" data-k="c2">Panda</span><span class="wb-chip tt-hide" data-k="c3">Lune</span></div><span class="wb-pw" data-k="pw"><span class="v"></span></span><div class="wb-meter" data-k="mt"><i></i></div>'}},
+     steps:[['show','c1'],['pop','c1'],['wait',350],['show','c2'],['pop','c2'],['wait',350],['show','c3'],['pop','c3'],['wait',500],['go','pw'],['click'],['type','pw','Fusee!Panda#Lune26',90],['add','mt','m4'],['sayAt','mt','Très solide 💪','#16a34a'],['wait',1300]]}
+  ]
+};
 
 /* ---------------------------------------------------------
    6 bis. ÉCHECS SPÉCIAUX (leçons)
@@ -6253,6 +6418,7 @@ function updateProgress(){
   document.getElementById('stepCount').textContent='🗺️ Niveau '+currentLevel+' · '+(STEPS[playIdx].label||'')+' ('+shown+'/'+STEPS.length+')';
 }
 function updateBanner(){
+  { const tb=document.getElementById('seeTuto'); if(tb) tb.style.display=(TUTOS[currentLevel] && currentStep.mode!=='boss') ? '' : 'none'; }
   const b=document.getElementById('banner');
   const boss=currentStep.mode==='boss'||currentStep.mode==='storm';
   const exam=currentStep.kind==='jalon'||currentStep.exam;
@@ -6260,7 +6426,7 @@ function updateBanner(){
   document.getElementById('bEmoji').textContent=currentStep.emoji;
   document.getElementById('bTitle').textContent=(reviewing()?'Révision · ':'')+(currentStep.label||'')+' : '+(currentStep.title||'');
   if(currentStep.kind==='game'){
-    document.getElementById('bSub').innerHTML='<span class="b-goal-label">🎯</span> <span id="arcGoalTxt">'+(currentStep.goal||stripTags(currentStep.intro||''))+'</span>';
+    document.getElementById('bSub').innerHTML='<span class="b-goal-label">🎯</span> <span id="arcGoalTxt"'+(boss?'':' class="obj-live"')+'>'+(currentStep.goal||stripTags(currentStep.intro||''))+'</span>';
     renderQuizDock();
   } else {
     renderJalonObjective(false);
@@ -6270,6 +6436,35 @@ function updateBanner(){
 function stripTags(s){ return String(s).replace(/<[^>]+>/g,''); }
 function refreshLevelBtn(){ const b=document.getElementById('levelBtn'); if(b) b.textContent='🗺️ Niveau '+currentLevel+'/'+LEVELS.length; }
 
+/* ---------------------------------------------------------
+   Tutos animés de niveau : le mini-navigateur Goupil dessiné dans la popup
+   (moteur commun scripts/tuto.js, diapos dans TUTOS juste après LEVELS).
+   Éléments repérés par data-k : addr (barre d'adresse, texte dans addr-q), back, fwd,
+   reload, home, star, menu, tab-new, onglets t1, t2… (croix t1-x), status (adresse
+   d'un lien survolé, en bas à gauche), pages pg-<nom> (une seule visible), panel.
+   --------------------------------------------------------- */
+TT_SCENES.web=function(sc){
+  const T=sc.tabs||[['t1','🦊 Accueil']], anyOn=T.some(x=>x[2]&&x[2].on);
+  const tabs=T.map((t,i)=>{ const o=t[2]||{};
+    return '<span class="wb-tab'+(o.h?' tt-hide':'')+((o.on||(!anyOn&&i===0))?' on':'')+'" data-k="'+t[0]+'">'+t[1]+'<span class="wb-x" data-k="'+t[0]+'-x">✕</span></span>'; }).join('');
+  const favs=sc.favs ? '<div class="wb-favs">⭐ '+sc.favs.map(f=>'<span class="wb-fav'+(f[2]&&f[2].h?' tt-hide':'')+'" data-k="'+f[0]+'">'+f[1]+'</span>').join('')+'</div>' : '';
+  const pages=Object.keys(sc.pages||{}).map((k,i)=>'<div class="wb-page'+((sc.page?k!==sc.page:i>0)?' tt-hide':'')+'" data-k="pg-'+k+'">'+sc.pages[k]+'</div>').join('');
+  return '<div class="wb-app"><div class="wb-tabs">'+tabs+'<span class="wb-tnew" data-k="tab-new">+</span></div>'
+    +'<div class="wb-bar"><span class="wb-b" data-k="back">◀</span><span class="wb-b" data-k="fwd">▶</span><span class="wb-b" data-k="reload">⟳</span><span class="wb-b" data-k="home">🏠</span>'
+    +'<span class="wb-addr" data-k="addr"><span class="wb-lock" data-k="lock">'+(sc.lock||'🔒')+'</span><span class="q" data-k="addr-q">'+(sc.url||'')+'</span></span>'
+    +'<span class="wb-b" data-k="star">☆</span><span class="wb-b" data-k="menu">☰</span></div>'
+    +favs+'<div class="wb-view">'+pages+'</div>'
+    +'<div class="wb-status tt-hide" data-k="status"></div>'
+    +(sc.panel?'<div class="wb-panel tt-hide" data-k="panel">'+sc.panel+'</div>':'')
+    +(sc.dl?'<div class="wb-dl tt-hide" data-k="dl">'+sc.dl+'</div>':'')
+    +'</div>';
+};
+/* tuto animé de niveau (remplace la popup d'intro ; sans tuto : l'ancienne popup) */
+function openLevelTuto(n, cont){
+  const lvl=LEVELS[n-1];
+  openTuto({slides:TUTOS[n], kicker:'Niveau '+n+' · Tuto', title:((lvl.intro&&lvl.intro.emoji)||'')+' '+lvl.title,
+    seenKey:'nv_tuto_l'+n, cont:cont, fallback:()=>{ if(cont) openLevelIntro(n, cont); }});
+}
 function openLevelIntro(n, cont){
   const lvl=LEVELS[n-1], it=lvl.intro;
   const tools=(it.tools||[]).map(t=>'<li><span class="ni-glyph">'+t.g+'</span> '+t.n+'</li>').join('');
@@ -6288,18 +6483,17 @@ function openRoundPopup(){
   const s=currentStep, exam=s.kind==='jalon'||s.exam;
   const boss=s.mode==='boss'||s.mode==='storm';
   const game=s.kind==='game';
-  const list=(s.objectives||[]).map(o=>'<li><span>'+o.t+'</span></li>').join('');
   modal.className='modal'+(exam?' test-modal':'');
   modal.innerHTML='<span class="m-emoji">'+s.emoji+'</span>'
     +'<div class="kicker"'+(boss?' style="color:var(--red-d)"':'')+'>'+(reviewing()?'Entraînement':(boss?(s.mode==='storm'?'⚔️ Mini-boss':'⚔️ Boss final'):s.label))+'</div><h2>'+s.title+'</h2>'
-    +'<div class="howto'+(boss?' boss':(exam?' test':''))+'"><p class="h-head">'+(boss?'⚔️ Le combat :':(exam?'🏆 L\'examen :':'👉 Ta mission :'))+'</p>'
+    +'<div class="howto'+(boss?' boss':(exam?' test':''))+'"><p class="h-head">'+(boss?'⚔️ Le combat :':(exam?'🏆 Le défi :':'👉 Ta mission :'))+'</p>'
     +(s.intro?'<p>'+s.intro+'</p>':'')
-    +(list?'<ul class="tasklist">'+list+'</ul>':'')
+    +objFollowHtml((s.objectives||[]).length)   // pas la liste des objectifs : ils s'affichent un par un en haut
     +'</div>'
     +(s.bossmode?bossModesHtml():'')
     +'<div class="m-actions"><button class="m-btn primary'+(boss?' boss':(exam?' test':''))+'" id="goBtn">'
     +(boss?'À l\'attaque ! ⚔️':(game?(s._launched?'Reprendre 🎮':'GO ! 🎮'):'C\'est parti ! 🚀'))+'</button></div>';
-  modal.dataset.ttsText = s.title + '. ' + (s.intro||'') + ' ' + (s.objectives||[]).map(o=>o.t||'').join(' ');
+  modal.dataset.ttsText = s.title + '. ' + (s.intro||'') + ((s.objectives||[]).length ? ' ' + objFollowText((s.objectives||[]).length) : '');
   openOverlay(); fitModalWidth();
   if(s.bossmode) bindBossModes();
   document.getElementById('goBtn').onclick=()=>{
@@ -6420,7 +6614,7 @@ function loadLevel(n, stepIdx, showIntro){
   progressIdx=Math.max(0, Math.min(saved, STEPS.length-1));
   document.getElementById('lvlTitle').innerHTML='Naviguer sur internet <span class="dot">·</span> '+LEVELS[n-1].subtitle;
   refreshLevelBtn();
-  if(showIntro) openLevelIntro(n, ()=>startStep(progressIdx));
+  if(showIntro) openLevelTuto(n, ()=>startStep(progressIdx));
   else startStep(progressIdx);
 }
 
@@ -6461,7 +6655,7 @@ function openOverlay(){
   overlay.classList.add('open');
   if(window.ttsDecorateModal) ttsDecorateModal(modal);
 }
-function closeOverlay(){
+function closeOverlay(){ if(window.objAfterClose) objAfterClose();
   overlay.classList.remove('open');
   if(window.ttsStopCurrent) ttsStopCurrent();
   if(_ovHome && overlay.parentNode!==_ovHome){ _ovHome.appendChild(overlay); _ovHome=null; }
@@ -6545,6 +6739,7 @@ function onHint(){
 document.getElementById('hintBtn').onclick=onHint;
 document.getElementById('restartBtn').onclick=()=>startStep(playIdx);
 document.getElementById('seeMission').onclick=()=>openRoundPopup();
+document.getElementById('seeTuto').onclick=()=>openLevelTuto(currentLevel, null);
 document.getElementById('stepCount').onclick=()=>openLevelSelector();
 
 /* ---------------------------------------------------------

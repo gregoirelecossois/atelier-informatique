@@ -4,7 +4,7 @@
  * HORS PÉRIMÈTRE (assumé) : contenu web simulé (pages/résultats de recherche fictifs),
  * écrans de victoire/défaite de boss (score dynamique). Voir tts/README.md. */
 import vm from 'node:vm';
-import { extractBalanced } from '../engine.mjs';
+import { extractBalanced, extractTutoTexts, tutoKeys, objFollowText } from '../engine.mjs';
 
 function autoStubContext(){
   const target = {};
@@ -67,12 +67,15 @@ export function extractWanted(html, { ttsKey, ttsNormalize, extractStatic }){
   const wanted = new Map();
   const add = (raw)=>{ if(!raw) return; const k=ttsKey(raw); if(!wanted.has(k)) wanted.set(k, ttsNormalize(raw)); };
 
+  const TUTO_LV = tutoKeys(html);
+  for (const txt of extractTutoTexts(html)) add(txt);   // diapos des tutos animés de niveau
   for (const lvl of LEVELS){
     const it = lvl.intro;
-    if (it && (it.lead || it.teach)) add(lvl.title + '. ' + (it.lead||'') + (it.teach ? ' ' + it.teach : ''));
+    // un niveau qui a un tuto animé n'affiche plus sa popup d'intro (sauf repli)
+    if (!TUTO_LV.has(String(lvl.n)) && it && (it.lead || it.teach)) add(lvl.title + '. ' + (it.lead||'') + (it.teach ? ' ' + it.teach : ''));
     for (const r of (lvl.rounds||[])){
-      const list = (r.objectives||[]).map(o=>o.t||'').join(' ');
-      add((r.title||'') + '. ' + (r.intro||'') + ' ' + list);
+      const n = (r.objectives||[]).length;   // formule de openRoundPopup : intro + « N objectifs : suis-les un par un »
+      add((r.title||'') + '. ' + (r.intro||'') + (n ? ' ' + objFollowText(n) : ''));
       if (r.hint) add(r.hint);                      // astuce des rounds "game" (repli standard)
       for (const o of (r.objectives||[])) if (o.goal && o.goal.hint) add(o.goal.hint);
     }

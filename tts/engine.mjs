@@ -7,6 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import vm from 'node:vm';
 
 export const VOICE = 'fr-FR-DeniseNeural';
 
@@ -48,6 +49,26 @@ export function extractBalanced(src, openIdx){
   }
   return src.slice(openIdx, i);
 }
+
+// Tutos animés (scripts/tuto.js) : objet de données pures `const TUTOS={…}` dans la page.
+// Retourne la liste des textes lus (say, sinon t) — niveaux et missions confondus.
+function readTutos(html){
+  const m = html.match(/const\s+TUTOS\s*=\s*\{/);
+  if (!m) return {};
+  const ob = m.index + m[0].length - 1;
+  const ctx = {}; vm.createContext(ctx);
+  vm.runInContext('var __T = ' + extractBalanced(html, ob) + ';', ctx);
+  return ctx.__T || {};
+}
+export function extractTutoTexts(html){
+  const out = [];
+  for (const slides of Object.values(readTutos(html))) for (const sl of (slides||[])) out.push(sl.say || sl.t);
+  return out;
+}
+// Clés de TUTOS (numéros de niveau, ou identifiants de mission) : leur popup d'intro n'est plus lue.
+// Popup d'une mission à objectifs : même phrase que objFollowText() de scripts/tuto.js.
+export function objFollowText(n){ return n>1 ? n+' objectifs : suis-les un par un, en haut de l\'écran.' : 'Suis l\'objectif affiché en haut de l\'écran.'; }
+export function tutoKeys(html){ return new Set(Object.keys(readTutos(html)).map(String)); }
 
 function resolvePython(){
   for (const c of ['python','py','python3']){

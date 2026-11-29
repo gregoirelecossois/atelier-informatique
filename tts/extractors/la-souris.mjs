@@ -1,5 +1,6 @@
 /* Extracteur de textes lus pour la-souris.html : LEVELS + gameHintLine + phases de boss + échecs. */
 import vm from 'node:vm';
+import { extractTutoTexts, tutoKeys } from '../engine.mjs';
 
 function extractBalanced(html, openIdx){
   let depth=0, i=openIdx, q=null;
@@ -80,9 +81,12 @@ export function extractWanted(html, { ttsKey, ttsNormalize, extractStatic }){
   const wanted = new Map();
   const add = (raw)=>{ if(!raw) return; const k=ttsKey(raw); if(!wanted.has(k)) wanted.set(k, ttsNormalize(raw)); };
 
+  const TUTO_LV = tutoKeys(html);
+  for (const txt of extractTutoTexts(html)) add(txt);   // diapos des tutos animés de niveau
   for (const lvl of LEVELS){
     const it = lvl.intro;
-    if (it && (it.lead || it.teach)) add(lvl.title + '. ' + (it.lead||'') + (it.teach ? ' ' + it.teach : ''));
+    // un niveau qui a un tuto animé n'affiche plus sa popup d'intro (sauf repli)
+    if (!TUTO_LV.has(String(lvl.n)) && it && (it.lead || it.teach)) add(lvl.title + '. ' + (it.lead||'') + (it.teach ? ' ' + it.teach : ''));
     for (const r of (lvl.rounds||[])){
       if (r.title || r.desc) add((r.title||'') + '. ' + (r.desc||''));
     }
