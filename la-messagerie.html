@@ -6474,10 +6474,11 @@ function openRoundPopup(){
     +'<div class="kicker"'+(boss?' style="color:var(--red-d)"':'')+'>'+(reviewing()?'Entraînement':(boss?'⚔️ Boss final':s.label))+'</div><h2>'+s.title+'</h2>'
     +'<div class="howto'+(boss?' boss':(exam?' test':''))+'"><p class="h-head">'+(boss?'⚔️ Le combat :':(exam?'🏆 Le défi :':'👉 Ta mission :'))+'</p>'
     +(s.intro?'<p>'+s.intro+'</p>':'')
+    +objFollowHtml((s.objectives||[]).length)
     +'</div>'
     +'<div class="m-actions"><button class="m-btn primary'+(boss?' boss':(exam?' test':' green'))+'" id="goBtn">'
     +(boss?'À l\'attaque ! ⚔️':(game?(s._launched?'Reprendre 🎮':'GO ! 🎮'):'C\'est parti ! 🚀'))+'</button></div>';
-  modal.dataset.ttsText = s.title + '. ' + (s.intro||'');
+  modal.dataset.ttsText = s.title + '. ' + (s.intro||'') + ((s.objectives||[]).length ? ' ' + objFollowText((s.objectives||[]).length) : '');
   openOverlay(); fitModalWidth();
   document.getElementById('goBtn').onclick=()=>{
     closeOverlay(); audioCtx();

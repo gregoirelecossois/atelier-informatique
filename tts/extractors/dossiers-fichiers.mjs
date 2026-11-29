@@ -1,7 +1,7 @@
 /* Extracteur de textes lus pour dossiers-fichiers.html :
  * LEVELS (intro/objectives.t/goal.hint) + BOSS_PHASES + BOSS_HINTS + échecs + astuces. */
 import vm from 'node:vm';
-import { extractBalanced } from '../engine.mjs';
+import { extractBalanced, objFollowText } from '../engine.mjs';
 
 // kbd + file/folder/homeTree + G (pures, sans DOM) + LEVELS : îlots extraits séparément
 // et concaténés dans l'ordre pour que G/LEVELS puissent s'évaluer (LEVELS appelle
@@ -115,7 +115,8 @@ export function extractWanted(html, { ttsKey, ttsNormalize, extractStatic }){
     if (tuto.length) for (const sl of tuto) add(sl.say || sl.t);
     else if (it && (it.lead || it.teach)) add(lvl.title + '. ' + (it.lead||'') + (it.teach ? ' ' + it.teach : ''));
     for (const r of (lvl.rounds||[])){
-      if (r.title || r.intro || r.desc) add((r.title||'') + '. ' + (r.intro||r.desc||''));
+      const n = (r.objectives||[]).length;   // formule de openRoundPopup
+      if (r.title || r.intro || r.desc) add((r.title||'') + '. ' + (r.intro||r.desc||'') + (n ? ' ' + objFollowText(n) : ''));
       for (const o of (r.objectives||[])){
         if (o.goal && o.goal.hint) add(o.goal.hint);
         else if (o.t) add(o.t);

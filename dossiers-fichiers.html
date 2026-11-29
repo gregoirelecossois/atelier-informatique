@@ -3454,9 +3454,10 @@ function openRoundPopup(skipPre){
     +'<div class="kicker">'+(reviewing()?'Entraînement':s.label)+'</div><h2>'+s.title+'</h2>'
     +'<div class="howto'+(jalon?' test':'')+'"><p class="h-head">'+(jalon?'🏆 Le défi :':'👉 Ta mission :')+'</p>'
     +'<p>'+(s.intro||s.desc||'')+'</p>'
+    +objFollowHtml((s.objectives||[]).length)
     +'</div>'
     +'<div class="m-actions"><button class="m-btn primary'+(jalon?' test':'')+'" id="goBtn">C\'est parti ! 🚀</button></div>';
-  modal.dataset.ttsText = s.title + '. ' + (s.intro||s.desc||'');
+  modal.dataset.ttsText = s.title + '. ' + (s.intro||s.desc||'') + ((s.objectives||[]).length ? ' ' + objFollowText((s.objectives||[]).length) : '');
   openOverlay(); fitModalWidth();
   document.getElementById('goBtn').onclick=()=>{ closeOverlay(); audioCtx(); };
 }

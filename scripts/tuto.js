@@ -506,3 +506,8 @@ async function ttSelText(k, ms){
   c.classList.remove('press'); hold.remove(); ttRing(col); ttSayBubble('drop');
   await ttSleep(400);
 }
+/* popup d'une mission à objectifs (sans tuto) : au lieu de lister tous les objectifs,
+   une seule phrase qui dit de les suivre un par un, en haut de l'écran.
+   Même texte dans tts/engine.mjs (objFollowText) pour que la voix concorde. */
+function objFollowText(n){ return n>1 ? n+' objectifs : suis-les un par un, en haut de l\'écran.' : 'Suis l\'objectif affiché en haut de l\'écran.'; }
+function objFollowHtml(n){ return n ? '<p class="obj-follow">🎯 '+objFollowText(n)+'</p>' : ''; }

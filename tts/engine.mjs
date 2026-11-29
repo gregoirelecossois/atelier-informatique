@@ -66,6 +66,8 @@ export function extractTutoTexts(html){
   return out;
 }
 // Clés de TUTOS (numéros de niveau, ou identifiants de mission) : leur popup d'intro n'est plus lue.
+// Popup d'une mission à objectifs : même phrase que objFollowText() de scripts/tuto.js.
+export function objFollowText(n){ return n>1 ? n+' objectifs : suis-les un par un, en haut de l\'écran.' : 'Suis l\'objectif affiché en haut de l\'écran.'; }
 export function tutoKeys(html){ return new Set(Object.keys(readTutos(html)).map(String)); }
 
 function resolvePython(){

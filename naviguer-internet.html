@@ -6483,18 +6483,17 @@ function openRoundPopup(){
   const s=currentStep, exam=s.kind==='jalon'||s.exam;
   const boss=s.mode==='boss'||s.mode==='storm';
   const game=s.kind==='game';
-  const list=(s.objectives||[]).map(o=>'<li><span>'+o.t+'</span></li>').join('');
   modal.className='modal'+(exam?' test-modal':'');
   modal.innerHTML='<span class="m-emoji">'+s.emoji+'</span>'
     +'<div class="kicker"'+(boss?' style="color:var(--red-d)"':'')+'>'+(reviewing()?'Entraînement':(boss?(s.mode==='storm'?'⚔️ Mini-boss':'⚔️ Boss final'):s.label))+'</div><h2>'+s.title+'</h2>'
     +'<div class="howto'+(boss?' boss':(exam?' test':''))+'"><p class="h-head">'+(boss?'⚔️ Le combat :':(exam?'🏆 Le défi :':'👉 Ta mission :'))+'</p>'
     +(s.intro?'<p>'+s.intro+'</p>':'')
-    +(list?'<ul class="tasklist">'+list+'</ul>':'')
+    +objFollowHtml((s.objectives||[]).length)   // pas la liste des objectifs : ils s'affichent un par un en haut
     +'</div>'
     +(s.bossmode?bossModesHtml():'')
     +'<div class="m-actions"><button class="m-btn primary'+(boss?' boss':(exam?' test':''))+'" id="goBtn">'
     +(boss?'À l\'attaque ! ⚔️':(game?(s._launched?'Reprendre 🎮':'GO ! 🎮'):'C\'est parti ! 🚀'))+'</button></div>';
-  modal.dataset.ttsText = s.title + '. ' + (s.intro||'') + ' ' + (s.objectives||[]).map(o=>o.t||'').join(' ');
+  modal.dataset.ttsText = s.title + '. ' + (s.intro||'') + ((s.objectives||[]).length ? ' ' + objFollowText((s.objectives||[]).length) : '');
   openOverlay(); fitModalWidth();
   if(s.bossmode) bindBossModes();
   document.getElementById('goBtn').onclick=()=>{

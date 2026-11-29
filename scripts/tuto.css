@@ -168,3 +168,5 @@
 .obj-live.attn:not(.done){animation:objAttn .9s ease both, objHalo 2.4s ease-out .9s infinite;}
 .obj-live.nudge:not(.done){animation:objNudge .75s ease both, objHalo 2.4s ease-out .75s infinite;}
 @media (prefers-reduced-motion: reduce){ .obj-live.attn:not(.done),.obj-live.nudge:not(.done){animation:objHalo 2.4s ease-out infinite!important;} }
+/* popup de mission : « N objectifs : suis-les un par un » */
+.obj-follow{margin:8px 0 0;font-weight:800;color:var(--blue-d);}
