@@ -177,6 +177,7 @@
       <span class="etat pousse" id="etat"></span>
       <button class="btn petit" id="bActu" title="Relire la progression des élèves">↻ Actualiser</button>
       <button class="btn petit" id="bCopier" title="Copier le tableau élèves × items, à coller dans un tableur">📋 Copier pour un tableur</button>
+      <button class="btn petit" id="bXlsx" title="Télécharger un classeur Excel de toute la classe : compétences numériques, socle, matières, « Je sais » et correspondances, en couleurs">📊 Exporter en Excel (.xlsx)</button>
     </div>
     <div class="legende" id="legende"></div>
     <div id="msg"></div>
@@ -191,6 +192,7 @@
 <script src="scripts/store.js"></script>
 <script src="scripts/compte.js"></script>
 <script src="scripts/competences.js"></script>
+<script src="scripts/xlsx.js"></script>
 
 <script>
 'use strict';
@@ -524,6 +526,224 @@ function copier(){
 }
 function SCORE_TXT(s){ return s === 'tbm' || s === 'ms' || s === 'mf' || s === 'mi' ? S[s].court : ''; }
 
+/* ---- Export Excel (.xlsx) : toute la classe, 5 feuilles ------------------------------
+   Une feuille par référentiel (élèves en lignes, compétences en colonnes),
+   une pour les « Je sais », et la dernière pour les correspondances « Je sais » →
+   items. Les cases portent le sigle Pronote ET sa couleur. */
+var XL = {
+  tbm: { fond: '#15803d', couleur: '#ffffff' },
+  ms:  { fond: '#4ade80', couleur: '#14532d' },
+  mf:  { fond: '#facc15', couleur: '#713f12' },
+  mi:  { fond: '#ef4444', couleur: '#ffffff' }
+};
+var X_TITRE = { gras: true, taille: 14 };
+var X_INFO = { italique: true, couleur: '#475569' };
+var X_TETE = { gras: true, fond: '#e2e8f0', bordure: true, retour: true, v: 'bottom' };
+var X_TEXTE = { bordure: true, retour: true, v: 'center' };
+var X_CODE = { bordure: true, v: 'center', gras: true };
+var X_CENTRE = { bordure: true, h: 'center', v: 'center' };
+var X_HORS_CASE = { bordure: true, fond: '#f8fafc' };
+
+function caseStatut(st){
+  if(XL[st]) return { v: S[st].court, s: { gras: true, h: 'center', v: 'center', bordure: true, fond: XL[st].fond, couleur: XL[st].couleur } };
+  if(st === 'enc') return { v: 'en cours', s: { italique: true, taille: 8, h: 'center', v: 'center', bordure: true, couleur: '#64748b', retour: true } };
+  return { v: '', s: X_CENTRE };
+}
+/* Hauteur d'une ligne dont le texte se renvoie à la ligne (Excel ne la recalcule pas
+   à l'ouverture) : environ 1,15 caractère par unité de largeur en Calibri 11. */
+function hauteurPour(texte, largeur){
+  var parLigne = largeur * (largeur < 40 ? 0.95 : 1.1);   /* les colonnes étroites perdent plus aux coupures de mots */
+  return Math.max(1, Math.ceil(String(texte).length / parLigne)) * 15 + 3;
+}
+
+/* Feuille de résultats : une ligne par élève, une colonne par compétence.
+     ligne 4  groupe (compétence CRCN, élément du socle, compétence de matière, atelier)
+     ligne 5  code Pronote
+     ligne 6  libellé, écrit à la verticale
+     puis les élèves, et une dernière ligne « Acquis (TBM + MS) » par compétence. */
+var L_ITEM = 8;                 /* largeur d'une colonne de compétence */
+var H_GROUPE = 66, H_LIBELLE = 200;
+function feuilleResultats(nom, titre, info, eleves, groupes, valeur){
+  var items = [];
+  groupes.forEach(function(g){ g.lignes.forEach(function(it){ items.push(it); }); });
+  var D = 2;                    /* colonnes A (nom) et B (prénom) avant les compétences */
+
+  var legende = ['', ''];
+  ['tbm','ms','mf','mi'].forEach(function(s){ legende.push(caseStatut(s)); });
+  legende.push({ v: '← très bonne maîtrise, satisfaisante, fragile, insuffisante · case vide : pas encore travaillé', s: X_INFO });
+
+  var rGroupe = [{ v: '', s: X_TETE }, { v: '', s: X_TETE }];
+  var rCode = [{ v: '', s: X_TETE }, { v: '', s: X_TETE }];
+  var rLib = [{ v: 'Nom', s: X_TETE }, { v: 'Prénom', s: X_TETE }];
+  var fusions = ['A4:A5', 'B4:B5'];
+  var tGroupe = { gras: true, taille: 8, fond: '#cbd5e1', bordure: true, retour: true, h: 'center', v: 'center' };
+  var tCode = { gras: true, taille: 9, fond: '#e2e8f0', bordure: true, h: 'center', v: 'center' };
+  var tLib = { taille: 8, fond: '#f1f5f9', bordure: true, retour: true, rotation: 90, h: 'center', v: 'bottom' };
+  var tHorsCode = { italique: true, taille: 9, couleur: '#94a3b8', fond: '#f8fafc', bordure: true, h: 'center', v: 'center' };
+  var tHorsLib = { italique: true, taille: 8, couleur: '#94a3b8', fond: '#f8fafc', bordure: true, retour: true, rotation: 90, h: 'center', v: 'bottom' };
+
+  groupes.forEach(function(g){
+    var debut = rGroupe.length, n = g.lignes.length;
+    /* Le titre doit tenir dans la case fusionnée (8 pt, 5 lignes) ; sinon on l'abrège :
+       il figure en entier dans la feuille Correspondances. */
+    var place = Math.floor(n * L_ITEM * 1.5) * 5, t = g.titre;
+    if(t.length > place) t = t.slice(0, Math.max(1, place - 1)).replace(/\s+\S*$/, '') + '…';
+    g.lignes.forEach(function(it, k){
+      rGroupe.push({ v: k === 0 ? t : '', s: tGroupe });
+      rCode.push({ v: it.code, s: it.hors ? tHorsCode : tCode });
+      rLib.push({ v: it.hors ? it.texte + ' (non travaillé dans l\'atelier)' : it.texte, s: it.hors ? tHorsLib : tLib });
+    });
+    if(n > 1) fusions.push(Xlsx.colonne(debut) + '4:' + Xlsx.colonne(debut + n - 1) + '4');
+  });
+
+  var lignes = [[{ v: titre, s: X_TITRE }], [{ v: info, s: X_INFO }], legende, rGroupe, rCode, rLib];
+  var acquis = items.map(function(){ return 0; });
+  eleves.forEach(function(e){
+    lignes.push([{ v: e.nom, s: X_CODE }, { v: e.prenom, s: X_TEXTE }].concat(items.map(function(it, k){
+      if(it.hors) return { v: '', s: X_HORS_CASE };
+      var st = valeur(e, it);
+      if(st === 'tbm' || st === 'ms') acquis[k]++;
+      return caseStatut(st);
+    })));
+  });
+  var tTotal = { gras: true, fond: '#e2e8f0', bordure: true, h: 'center', v: 'center', taille: 9 };
+  lignes.push([{ v: 'Acquis (TBM + MS)', s: { gras: true, fond: '#e2e8f0', bordure: true } }, { v: '', s: tTotal }]
+    .concat(items.map(function(it, k){ return it.hors ? { v: '—', s: tHorsCode } : { v: acquis[k] + '/' + eleves.length, s: tTotal }; })));
+  var dernier = lignes.length;
+  fusions.push('A' + dernier + ':B' + dernier);
+
+  return { nom: nom, lignes: lignes, colonnes: [20, 14].concat(items.map(function(){ return L_ITEM; })),
+           hauteurs: { 3: H_GROUPE, 5: H_LIBELLE }, fusions: fusions,
+           figer: { col: D, lig: 6 }, repeter: { lignes: '4:6', colonnes: 'A:B' }, paysage: true, ajuster: false };
+}
+
+/* « N1, N2, N4 » / « fin de chaque niveau » / « évalué par vous » : d'où vient un « Je sais ». */
+function sourceCourte(j){
+  if(j.type === 'connexion') return 'connexion';
+  if(j.type === 'manuel') return 'professeur';
+  if(j.type === 'lepc') return 'Le PC';
+  if(j.mode === 'meilleur') return 'N' + j.src[0] + ' à N' + j.src[j.src.length - 1];
+  return j.src.map(function(n){ return 'N' + n; }).join(', ');
+}
+function sourceLongue(j){
+  if(j.type === 'connexion') return 'Première connexion de l\'élève à son compte (MS dès qu\'elle a eu lieu)';
+  if(j.type === 'manuel') return 'Évaluation du professeur, dans la fiche de l\'élève';
+  if(j.type === 'lepc') return 'Chapitres de l\'application Le PC (3 étoiles TBM, 2 MS, 1 MF)';
+  var a = C.atelier(j.at);
+  var noms = j.src.map(function(n){ return 'N' + n + ' ' + (a.niveaux[n - 1] || ''); }).join(' ; ');
+  return j.mode === 'meilleur' ? 'Fin de chaque niveau (meilleure couleur obtenue) : ' + noms : noms;
+}
+
+/* Rattachement d'un code : la compétence ou l'élément du référentiel qui le contient. */
+var RATTACHE = null;
+function rattachement(code){
+  if(!RATTACHE){
+    RATTACHE = {};
+    ['crcn', 'socle', 'mat'].forEach(function(o){
+      C.referentiel(o, 4).forEach(function(g){
+        g.items.forEach(function(it){ RATTACHE[it.code] = { ref: o, groupe: g.titre + (g.sous ? ' (' + g.sous + ')' : '') }; });
+      });
+    });
+  }
+  return RATTACHE[code] || { ref: '', groupe: '' };
+}
+
+function feuilleCorrespondances(){
+  var NOMS_REF = { crcn: 'Compétences numériques (CRCN)', socle: 'Socle commun', mat: 'Matières' };
+  var regle = { retour: true, v: 'top' };
+  var lignes = [[{ v: 'Comment les « Je sais » sont reliés aux compétences', s: X_TITRE }], []];
+  var hauteurs = {}, fusions = [];
+  function texte(t, s){
+    var r = lignes.length;
+    lignes.push([{ v: t, s: s || regle }]);
+    fusions.push('A' + (r + 1) + ':G' + (r + 1));
+    hauteurs[r] = hauteurPour(t, 150);
+  }
+  texte('Comment se calculent les couleurs', { gras: true, taille: 12 });
+  texte('1. Chaque niveau joué reçoit une couleur d\'après les traces du jeu. Fini sans aide ni erreur : TBM. Fini avec l\'aide « Plus facile » ou au moins une erreur : MF. ' +
+    'Commencé avec aide ou erreur sans être fini : MI. Naviguer sur internet et Messagerie : 3 étoiles à chaque mission TBM, aucune mission à 1 étoile MS, une mission à 1 étoile MF. ' +
+    'Boss (Gruk, K0RT3X, CORRUPTUS, INFOX) : selon la difficulté de la victoire, facile MF, moyenne MS, difficile ou extrême TBM. ' +
+    'Un niveau débloqué par le professeur mais jamais joué ne compte pas.');
+  texte('2. Un « Je sais » prend la couleur de son niveau le plus faible quand tous ses niveaux sont finis. Si une partie seulement est finie : MF au mieux (MI si un niveau a été commencé avec aide ou erreur). ' +
+    'Exception : « enregistrer mon devoir au bon endroit » se refait à la fin de chaque niveau de traitement de texte et prend la meilleure couleur obtenue.');
+  texte('3. Un item (compétence numérique, socle, matière) fait la moyenne des « Je sais » qui le nourrissent : TBM 4, MS 3, MF 2, MI 1. ' +
+    '3,5 et plus : TBM ; de 2,5 à 3,5 : MS ; de 1,75 à 2,5 : MF ; en dessous : MI. Les « Je sais » pas encore travaillés ne comptent pas dans la moyenne.');
+  texte('Au cycle 3 (6e), les items CRCN des niveaux 4 et 5 ne sont pas positionnés. Les items en gris dans les feuilles de résultats ne sont nourris par aucun atelier : ils restent à évaluer en classe.');
+  lignes.push([]);
+  texte('Légende', { gras: true, taille: 12 });
+  ['tbm', 'ms', 'mf', 'mi'].forEach(function(s){
+    lignes.push([caseStatut(s), { v: S[s].prof + ' — page élève : « ' + S[s].eleve + ' »' }]);
+  });
+  lignes.push([{ v: 'en cours', s: caseStatut('enc').s }, { v: 'Commencé, rien à évaluer encore (ne compte pas)' }]);
+  lignes.push([{ v: '', s: X_CENTRE }, { v: 'Pas encore travaillé' }]);
+  lignes.push([]);
+
+  var debut = lignes.length;
+  lignes.push(['Atelier', '« Je sais… »', 'Validé par', 'Référentiel', 'Code Pronote', 'Compétence', 'Rattachement'].map(function(t){
+    return { v: t, s: X_TETE };
+  }));
+  (window.ATELIERS || []).concat([C.AUTRE]).forEach(function(a){
+    C.JE_SAIS.filter(function(j){ return j.at === a.id; }).forEach(function(j){
+      [].concat(j.c || [], j.s || [], j.m || []).forEach(function(code){
+        var rt = rattachement(code), lib = C.libelle(code), src = sourceLongue(j);
+        hauteurs[lignes.length] = Math.max(hauteurPour(a.nom, 16), hauteurPour('Je sais ' + j.t, 30), hauteurPour(src, 34),
+          hauteurPour(NOMS_REF[rt.ref] || '', 18), hauteurPour(lib, 60), hauteurPour(rt.groupe, 40));
+        lignes.push([
+          { v: a.nom, s: X_TEXTE }, { v: 'Je sais ' + j.t, s: X_TEXTE }, { v: src, s: X_TEXTE },
+          { v: NOMS_REF[rt.ref] || '', s: X_TEXTE }, { v: code, s: X_CODE }, { v: lib, s: X_TEXTE }, { v: rt.groupe, s: X_TEXTE }
+        ]);
+      });
+    });
+  });
+  return { nom: 'Correspondances', lignes: lignes, colonnes: [16, 30, 34, 18, 12, 60, 40], hauteurs: hauteurs,
+           fusions: fusions, filtre: 'A' + (debut + 1) + ':G' + lignes.length, paysage: true };
+}
+
+function exporterXlsx(){
+  if(etat.enCours){ dire('ko', 'Lecture des élèves en cours : attendez la fin avant d\'exporter.'); return; }
+  var tous = elevesDeClasse();
+  var eleves = tous.filter(function(e){ return etat.prog[e.id]; })
+    .sort(function(a, b){ return a.nom.localeCompare(b.nom) || a.prenom.localeCompare(b.prenom); });
+  if(!eleves.length){ dire('ko', 'Aucun élève lu dans cette classe : rien à exporter.'); return; }
+  var cl = etat.classes.filter(function(c){ return c.id === etat.classe; })[0] || { nom: 'classe' };
+  var cyc = cycleCourant();
+  var date = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  var info = 'Classe ' + cl.nom + ' · cycle ' + cyc + ' · ' + eleves.length + ' élève' + (eleves.length > 1 ? 's' : '') +
+    (eleves.length < tous.length ? ' (' + (tous.length - eleves.length) + ' illisible(s), absent(s) du fichier)' : '') +
+    ' · exporté le ' + date;
+
+  function refGroupes(onglet){
+    return C.referentiel(onglet, cyc).map(function(g){
+      return { titre: g.titre, sous: g.sous, lignes: g.items.map(function(it){
+        return { code: it.code, texte: it.texte, hors: !it.couvert };
+      }) };
+    });
+  }
+  function parItem(e, it){ var r = evalDe(e).items[it.code]; return r ? r.st : 'nt'; }
+  var feuilles = [
+    feuilleResultats('Compétences numériques', 'Compétences numériques (CRCN)', info, eleves, refGroupes('crcn'), parItem),
+    feuilleResultats('Socle commun', 'Socle commun — domaines', info, eleves, refGroupes('socle'), parItem),
+    feuilleResultats('Matières', 'Compétences par matière', info, eleves, refGroupes('mat'), parItem),
+    feuilleResultats('Je sais', '« Je sais… » de l\'atelier', info, eleves,
+      (window.ATELIERS || []).concat([C.AUTRE]).map(function(a){
+        return { titre: a.nom, sous: '', lignes: C.JE_SAIS.filter(function(j){ return j.at === a.id; }).map(function(j){
+          return { code: sourceCourte(j), texte: 'Je sais ' + j.t, id: j.id };
+        }) };
+      }).filter(function(g){ return g.lignes.length; }),
+      function(e, it){ return evalDe(e).js[it.id].st; }),
+    feuilleCorrespondances()
+  ];
+  var nomFichier = 'Competences-' + String(cl.nom).replace(/[^\w\-]+/g, '-').replace(/^-+|-+$/g, '') +
+    '-' + new Date().toISOString().slice(0, 10) + '.xlsx';
+  try{
+    Xlsx.telecharger(feuilles, nomFichier);
+    dire('ok', 'Fichier <b>' + esc(nomFichier) + '</b> téléchargé (' + eleves.length + ' élèves, 5 feuilles).');
+    setTimeout(function(){ dire(); }, 5000);
+  }catch(err){
+    dire('ko', 'Export impossible : ' + esc(err.message));
+  }
+}
+
 /* ---- Connexion ----------------------------------------------------------------- */
 var demarre = false;
 function montrerPorte(message){
@@ -562,6 +782,7 @@ $('#bActu').onclick = function(){
   chargerTableau().then(function(){ return chargerClasse(true); }).catch(function(e){ dire('ko', esc(e.message)); });
 };
 $('#bCopier').onclick = copier;
+$('#bXlsx').onclick = exporterXlsx;
 
 $('#porte').addEventListener('submit', function(ev){
   ev.preventDefault();
