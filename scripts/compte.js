@@ -87,12 +87,54 @@ function css(){
   '.atl-regles li.ok::before{content:"✓ ";}',
   '.atl-vu{display:flex;align-items:center;gap:7px;margin:-6px 0 14px;font-size:.8rem;',
     'font-weight:700;color:#5d6f83;cursor:pointer;user-select:none;}',
-  '.atl-vu input{width:auto;margin:0;}'
+  '.atl-vu input{width:auto;margin:0;}',
+
+  /* L'œil dans le champ mot de passe : un clic montre ce qu'on tape, un autre le
+     recache. Le champ garde le focus, l'élève continue à taper sans recliquer. */
+  '.atl-mdp{position:relative;margin:0 0 14px;}',
+  '.atl-box .atl-mdp input{margin:0;padding-right:48px;}',
+  '.atl-oeil{position:absolute;top:50%;right:6px;transform:translateY(-50%);width:36px;height:36px;',
+    'display:flex;align-items:center;justify-content:center;border:none;border-radius:9px;background:transparent;',
+    'color:#7b8b9d;cursor:pointer;padding:0;}',
+  '.atl-oeil:hover{background:#eef3f9;color:#2563eb;}',
+  '.atl-oeil[aria-pressed=true]{color:#2563eb;}',
+  '.atl-oeil:focus-visible{outline:2px solid #2563eb;outline-offset:1px;}'
   ].join('');
   (document.head||document.documentElement).appendChild(s);
 }
 
 function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+/* Pose un bouton « œil » dans un champ mot de passe déjà inséré dans la fenêtre. */
+var SVG_OEIL = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" '+
+  'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
+  '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';
+function oeil(inp){
+  if(!inp) return;
+  var boite = document.createElement('span'), b = document.createElement('button');
+  boite.className = 'atl-mdp';
+  inp.parentNode.insertBefore(boite, inp);
+  boite.appendChild(inp);
+  b.type = 'button';
+  b.className = 'atl-oeil';
+  function peindreOeil(){
+    var vu = inp.type === 'text';
+    b.setAttribute('aria-pressed', vu ? 'true' : 'false');
+    b.setAttribute('aria-label', vu ? 'Cacher le mot de passe' : 'Afficher le mot de passe');
+    b.title = vu ? 'Cacher le mot de passe' : 'Afficher le mot de passe';
+    /* Œil barré quand le mot de passe est visible : le clic suivant le recachera. */
+    b.innerHTML = SVG_OEIL + (vu ? '<path d="M3 3l18 18"/>' : '') + '</svg>';
+  }
+  /* mousedown sans effet par défaut : le champ ne perd pas le focus ni la position du curseur. */
+  b.addEventListener('mousedown', function(ev){ ev.preventDefault(); });
+  b.addEventListener('click', function(){
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+    peindreOeil();
+    if(document.activeElement !== b) inp.focus();
+  });
+  peindreOeil();
+  boite.appendChild(b);
+}
 
 /* ---------------------------------------------------------------------------
    2. La pastille
@@ -305,6 +347,8 @@ function vueMotDePasse(premiere){
       btn = back.querySelector('[data-a=ok]'),
       err = back.querySelector('#atlErr');
 
+  oeil(anc);
+
   function erreur(msg){ err.innerHTML = '<div class="atl-err">' + esc(msg) + '</div>'; }
 
   function cocher(){
@@ -411,6 +455,8 @@ function vueConnexion(){
 
   var id = back.querySelector('#atlId'), mdp = back.querySelector('#atlMdp'),
       btn = back.querySelector('[data-a=ok]'), err = back.querySelector('#atlErr');
+
+  oeil(mdp);
 
   function erreur(msg){ err.innerHTML = '<div class="atl-err">' + esc(msg) + '</div>'; }
 

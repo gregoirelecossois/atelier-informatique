@@ -72,6 +72,15 @@
   .porte input{width:100%;border:2px solid var(--trait);border-radius:11px;padding:10px 12px;
         font-family:inherit;font-size:1rem;font-weight:700;color:var(--encre);background:#fbfdff}
   .porte input:focus{outline:none;border-color:var(--bleu);background:#fff}
+  /* L'œil : un clic montre le mot de passe tapé, un autre le recache. */
+  .porte .mdp{position:relative}
+  .porte .mdp input{padding-right:48px}
+  .porte .oeil{position:absolute;top:50%;right:6px;transform:translateY(-50%);width:36px;height:36px;
+        display:flex;align-items:center;justify-content:center;border:none;border-radius:9px;
+        background:transparent;color:var(--gris);cursor:pointer;padding:0}
+  .porte .oeil:hover{background:#eef3f9;color:var(--bleu)}
+  .porte .oeil[aria-pressed=true]{color:var(--bleu)}
+  .porte .oeil:focus-visible{outline:2px solid var(--bleu);outline-offset:1px}
   .porte .btn{width:100%;justify-content:center;margin-top:18px;padding:11px 15px;font-size:.95rem}
 
   /* ---- la liste des travaux ---- */
@@ -217,7 +226,10 @@
     <label for="pId">Identifiant</label>
     <input id="pId" name="identifiant" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="g.nom">
     <label for="pMdp">Mot de passe</label>
-    <input id="pMdp" name="motdepasse" type="password" autocomplete="current-password">
+    <div class="mdp">
+      <input id="pMdp" name="motdepasse" type="password" autocomplete="current-password">
+      <button type="button" class="oeil" id="pOeil" aria-pressed="false" aria-label="Afficher le mot de passe" title="Afficher le mot de passe"></button>
+    </div>
     <button class="btn primaire" type="submit" id="pEntrer">Se connecter</button>
   </form>
 
@@ -914,6 +926,27 @@ function entrer(){
   minuteur = setInterval(function(){ if(!document.hidden) charger(); }, RYTHME);
 }
 
+/* L'œil du mot de passe. Œil barré quand le mot de passe est visible. */
+function peindreOeil(){
+  var vu = $('#pMdp').type === 'text', b = $('#pOeil'),
+      t = vu ? 'Cacher le mot de passe' : 'Afficher le mot de passe';
+  b.setAttribute('aria-pressed', vu ? 'true' : 'false');
+  b.setAttribute('aria-label', t); b.title = t;
+  b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" ' +
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>' +
+    (vu ? '<path d="M3 3l18 18"/>' : '') + '</svg>';
+}
+/* mousedown sans effet par défaut : le champ garde le focus et le curseur. */
+$('#pOeil').addEventListener('mousedown', function(ev){ ev.preventDefault(); });
+$('#pOeil').addEventListener('click', function(){
+  var m = $('#pMdp');
+  m.type = m.type === 'password' ? 'text' : 'password';
+  peindreOeil();
+  if(document.activeElement !== this) m.focus();
+});
+peindreOeil();
+
 $('#porte').addEventListener('submit', function(ev){
   ev.preventDefault();
   var id = $('#pId').value.trim(), mdp = $('#pMdp').value;
@@ -921,6 +954,7 @@ $('#porte').addEventListener('submit', function(ev){
   var b = $('#pEntrer'); b.disabled = true; b.textContent = 'Connexion…';
   Store.connexion(id, mdp).then(function(){
     $('#pMdp').value = '';
+    $('#pMdp').type = 'password'; peindreOeil();
     entrer();
   }).catch(function(e){
     $('#porteMsg').innerHTML = '<div class="msg ko">' + esc(e.message || 'Connexion impossible.') + '</div>';
