@@ -864,10 +864,15 @@ affiche la liste complète.
   de démarrer si la contrainte ne s'applique pas) et `comptes` porte un `check` qui
   n'autorise l'absence d'établissement que pour le rôle `admin`.
 - **Périmètre des clés** : le serveur n'accepte que les clés de jeu (`ms_`, `kb_`,
-  `tt_`, `df_`, `nv_`, `ml_`, `pc_`, `badges_`, `a11y_`). Tout le reste est refusé.
+  `tt_`, `df_`, `nv_`, `ml_`, `pc_`, `badges_`, `a11y_`, `comp_`). Tout le reste est refusé.
   Cette liste est **jumelle** de `PREFIXES` dans `scripts/store.js` : les deux bougent
   ensemble, sinon le client refuse d'envoyer une clé que le serveur accepte — ou le
   serveur rejette tout un envoi pour une seule clé inconnue.
+- **Clés réservées au professeur** (`PREFIXES_PROF`, aujourd'hui `comp_`) : les
+  évaluations posées à la main dans le suivi des compétences (`comp_manuel`, MakeCode).
+  Seul `PUT /api/prof/eleve/:id/progression` les écrit ; `PUT /api/progression` (l'élève)
+  les **écarte en silence** — un refus bloquerait tout le paquet, et avec lui la
+  progression que l'élève vient de gagner.
 
 ### Le mot de passe des élèves
 

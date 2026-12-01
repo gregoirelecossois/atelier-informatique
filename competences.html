@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mes compétences — Atelier informatique</title>
+
+<!-- Polices servies EN LOCAL (cf. assets/fonts/README.md) : jamais le CDN Google. -->
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+
+<style>
+  :root{
+    --ink:#22303f; --muted:#5a6b7b; --blue:#2563eb; --blue-d:#1d4ed8;
+    --paper:#ffffff; --line:#d7e0ea; --shell:#e9eff7;
+    --tbm:#15803d; --ms:#4ade80; --mf:#facc15; --mi:#ef4444; --enc:#cbd5e1; --nt:#e2e8f0;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:"Nunito",system-ui,"Fluent Emoji",sans-serif;color:var(--ink);min-height:100vh;
+    background:radial-gradient(900px 500px at 80% -10%, #dbe7ff 0%, transparent 60%),
+               radial-gradient(800px 500px at -10% 110%, #fff0d6 0%, transparent 55%), var(--shell)}
+  .wrap{max-width:980px;margin:0 auto;padding:28px 16px 70px}
+  h1,h2,h3{font-family:"Fredoka","Fluent Emoji",sans-serif;margin:0}
+
+  .haut{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  .retour{text-decoration:none;font-weight:800;color:var(--blue-d);background:#fff;border:2px solid var(--line);
+    border-radius:999px;padding:7px 14px;font-size:.9rem}
+  .retour:hover{border-color:#9fb6cd}
+  .qui{margin-left:auto;font-weight:800;color:var(--muted);font-size:.9rem}
+
+  header.hero{text-align:center;margin:6px 0 22px}
+  header.hero h1{font-size:clamp(1.8rem,4.5vw,2.6rem);font-weight:700}
+  header.hero p{color:var(--muted);font-weight:600;font-size:1.05rem;margin:8px auto 0;max-width:600px}
+
+  .bilan{background:var(--paper);border:2px solid var(--line);border-radius:20px;padding:16px 18px;margin-bottom:12px}
+  .bilan .chiffres{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px;font-weight:800;font-size:.92rem}
+  .bilan .chiffres span{display:inline-flex;align-items:center;gap:7px}
+  .piste{display:flex;height:16px;border-radius:999px;overflow:hidden;background:var(--nt)}
+  .piste i{display:block;height:100%}
+  .pt{width:13px;height:13px;border-radius:50%;flex:none;display:inline-block;border:2px solid rgba(0,0,0,.06)}
+
+  .legende{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;color:var(--muted);
+    font-size:.82rem;font-weight:700;margin:0 0 22px}
+  .legende span{display:inline-flex;align-items:center;gap:6px}
+
+  .at{background:var(--paper);border:2px solid var(--line);border-radius:22px;padding:16px 18px 10px;margin-bottom:16px;
+    box-shadow:0 10px 24px -20px rgba(34,48,63,.5)}
+  .at-tete{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+  .at-tete .ic{font-size:1.7rem;line-height:1}
+  .at-tete h2{font-size:1.25rem;font-weight:600}
+  .at-tete .nb{margin-left:auto;font-weight:800;font-size:.85rem;color:var(--muted)}
+  .at-tete a{font-weight:800;font-size:.85rem;color:var(--blue-d);text-decoration:none}
+  .at-tete a:hover{text-decoration:underline}
+
+  details.js{border-top:1px solid #edf1f6}
+  details.js summary{list-style:none;display:flex;align-items:center;gap:11px;padding:10px 2px;cursor:pointer}
+  details.js summary::-webkit-details-marker{display:none}
+  details.js summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:8px}
+  details.js .phrase{font-weight:700;flex:1;min-width:0}
+  details.js .phrase b{font-weight:800}
+  .etiq{flex:none;font-weight:800;font-size:.76rem;border-radius:999px;padding:3px 10px;white-space:nowrap}
+  details.js .fl{flex:none;color:#9fb0c4;transition:transform .15s}
+  details.js[open] .fl{transform:rotate(90deg)}
+  .det{padding:0 4px 12px 26px;font-size:.88rem;color:var(--muted);font-weight:600;line-height:1.5}
+  .det ul{margin:0 0 6px;padding:0;list-style:none}
+  .det li{display:flex;align-items:center;gap:8px}
+  .det li .pt{width:10px;height:10px}
+  .det .cn{margin-top:4px;font-size:.82rem}
+  .det .cn b{color:var(--ink)}
+
+  .vide{text-align:center;color:var(--muted);font-weight:700;padding:50px 10px}
+  footer{text-align:center;margin-top:36px;color:var(--muted);font-weight:600;font-size:.88rem}
+
+  @font-face{font-family:"OpenDyslexic";src:url("assets/fonts/opendyslexic-400.woff2") format("woff2");font-weight:400;font-display:swap;}
+  @font-face{font-family:"OpenDyslexic";src:url("assets/fonts/opendyslexic-700.woff2") format("woff2");font-weight:700;font-display:swap;}
+  html.dys, html.dys *{font-family:"OpenDyslexic","Fluent Emoji",sans-serif !important;}
+  html.dys{font-size:85%}
+  @media (max-width:560px){ .at{padding:14px 13px 8px} .det{padding-left:8px} .at-tete .nb{margin-left:0;width:100%} }
+</style>
+<script src="scripts/ateliers.js"></script>
+<script src="scripts/config.js"></script>
+<script src="scripts/store.js"></script>
+<!-- Repli : sans scripts/store.js, la page lit quand même la progression du poste. -->
+<script>window.Store=window.Store||{_m:{},get:function(k){try{return localStorage.getItem(k)}catch(e){return k in this._m?this._m[k]:null}},set:function(k,v){try{localStorage.setItem(k,String(v))}catch(e){this._m[k]=String(v)}},del:function(k){try{localStorage.removeItem(k)}catch(e){delete this._m[k]}},wipe:function(){},snapshot:function(){var o={};try{Object.keys(localStorage).forEach(function(k){o[k]=localStorage.getItem(k)})}catch(e){}return o},enLigne:function(){return false},eleve:function(){return null},etat:function(){return"local"},surEtat:function(){}};</script>
+<script>try{if(Store.get('a11y_dys')==='1')document.documentElement.classList.add('dys');}catch(e){}</script>
+<script src="scripts/competences.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="haut">
+    <a class="retour" href="index.html">← Accueil</a>
+    <!-- data-atl-compte : scripts/compte.js pose sa pastille ICI plutôt qu'en flottant
+         en haut à gauche, où elle recouvrait le lien de retour. -->
+    <span class="qui" data-atl-compte></span>
+  </div>
+
+  <header class="hero">
+    <h1>🎯 Mes compétences</h1>
+    <p>Chaque phrase « Je sais… » s'allume quand tu réussis les niveaux qui vont avec. Clique sur une phrase pour voir ce qu'il te reste à faire.</p>
+  </header>
+
+  <section class="bilan" id="bilan"></section>
+  <div class="legende" id="legende"></div>
+  <main id="liste"><div class="vide">Chargement…</div></main>
+
+  <footer>Ces compétences sont celles du programme du collège : ton professeur les retrouve dans Pronote.</footer>
+</div>
+
+<script src="scripts/compte.js"></script>
+<script>
+(function(){
+'use strict';
+var C = window.COMPETENCES, S = C.STATUTS;
+
+function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+/* Ce que l'élève lit pour un niveau : des mots, pas des sigles. */
+var NIVEAU = {
+  tbm:'réussi sans aide ⭐', ms:'réussi', mf:'réussi avec de l\'aide', mi:'commencé : à retravailler',
+  enc:'en cours', nt:'pas encore fait', saute:'passé par ton professeur'
+};
+
+function pastille(st){ return '<span class="pt" style="background:' + S[st].coul + '"></span>'; }
+function etiquette(st){
+  var noir = st === 'mf' || st === 'ms' || st === 'enc' || st === 'nt';
+  return '<span class="etiq" style="background:' + S[st].coul + ';color:' + (noir ? '#22303f' : '#fff') + '">' + S[st].eleve + '</span>';
+}
+
+function detail(j, r){
+  var h = '';
+  if(j.type === 'connexion'){
+    h += '<p>Validé dès que tu te connectes à ton compte avec le mot de passe que tu as choisi.</p>';
+  }else if(j.type === 'manuel'){
+    h += '<p>Ton professeur valide cette compétence quand il a regardé ton programme dans MakeCode.</p>';
+  }else{
+    var lignes = (r.detail || []).map(function(x){
+      var st = x.st === 'saute' ? 'nt' : x.st;
+      return '<li>' + pastille(st) + (j.type === 'lepc' ? 'Chapitre « ' + esc(x.nom) + ' »'
+        : 'Niveau ' + x.n + ' « ' + esc(x.nom) + ' »') + ' : ' + NIVEAU[x.st] + '</li>';
+    });
+    if(j.mode === 'meilleur') h += '<p>Tu ranges ton devoir à la fin de chaque niveau : ton meilleur rangement compte.</p>';
+    h += '<ul>' + lignes.join('') + '</ul>';
+  }
+  var cn = C.competencesDe(j).map(function(c){ return '<b>' + esc(c.nom) + '</b>'; });
+  if(cn.length) h += '<div class="cn">Compétence numérique : ' + cn.join(' · ') + '</div>';
+  return h;
+}
+
+function peindre(){
+  var d = Store.snapshot ? Store.snapshot() : {};
+  var el = Store.eleve ? Store.eleve() : null;
+  var ev = C.evaluer(d, { connecte: !!el });
+
+  /* Bilan : combien de « Je sais » dans chaque couleur. En cours et pas commencé se
+     lisent ensemble : pour l'élève, ni l'un ni l'autre n'est encore validé. */
+  var compte = { tbm:0, ms:0, mf:0, mi:0, nt:0 };
+  C.JE_SAIS.forEach(function(j){ var s = ev.js[j.id].st; compte[s === 'enc' ? 'nt' : s]++; });
+  var total = C.JE_SAIS.length;
+  var valides = compte.tbm + compte.ms;
+  document.getElementById('bilan').innerHTML =
+    '<h2 style="font-size:1.15rem">' + valides + ' compétence' + (valides > 1 ? 's' : '') + ' acquise' + (valides > 1 ? 's' : '') +
+      ' sur ' + total + '</h2>' +
+    '<div class="piste" style="margin-top:10px" role="img" aria-label="' + valides + ' acquises sur ' + total + '">' +
+      ['tbm','ms','mf','mi'].map(function(s){
+        return compte[s] ? '<i style="width:' + (compte[s] * 100 / total) + '%;background:' + S[s].coul + '"></i>' : '';
+      }).join('') + '</div>' +
+    '<div class="chiffres">' + ['tbm','ms','mf','mi','nt'].map(function(s){
+      return '<span>' + pastille(s) + compte[s] + ' ' + S[s].eleve.toLowerCase() + '</span>';
+    }).join('') + '</div>';
+
+  document.getElementById('legende').innerHTML = ['tbm','ms','mf','mi','nt'].map(function(s){
+    return '<span>' + pastille(s) + S[s].eleve + '</span>';
+  }).join('');
+
+  var groupes = (window.ATELIERS || []).concat([C.AUTRE]);
+  document.getElementById('liste').innerHTML = groupes.map(function(a){
+    var js = C.JE_SAIS.filter(function(j){ return j.at === a.id; });
+    if(!js.length) return '';
+    var ok = js.filter(function(j){ var s = ev.js[j.id].st; return s === 'tbm' || s === 'ms'; }).length;
+    return '<section class="at" style="border-top:5px solid ' + a.hue + '">' +
+      '<div class="at-tete"><span class="ic">' + a.ic + '</span><h2>' + esc(a.nom) + '</h2>' +
+        (a.fichier ? '<a href="' + a.fichier + '">Ouvrir l\'atelier →</a>' : '') +
+        '<span class="nb">' + ok + ' / ' + js.length + ' acquises</span></div>' +
+      js.map(function(j){
+        var r = ev.js[j.id];
+        return '<details class="js"><summary>' + pastille(r.st) +
+          '<span class="phrase">Je sais <b>' + esc(j.t) + '</b></span>' + etiquette(r.st) +
+          '<span class="fl" aria-hidden="true">▸</span></summary>' +
+          '<div class="det">' + detail(j, r) + '</div></details>';
+      }).join('') + '</section>';
+  }).join('');
+}
+
+peindre();
+/* store.js complète la progression quand le serveur répond : on repeint alors. */
+document.addEventListener('store:maj', peindre);
+if(Store.surEtat) Store.surEtat(function(){ peindre(); });
+})();
+</script>
+</body>
+</html>

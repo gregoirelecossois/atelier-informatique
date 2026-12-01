@@ -105,8 +105,12 @@ const ORIGINES = String(process.env.ORIGINES || '')
    que le serveur accepte, et inversement le serveur rejetterait tout un envoi pour
    une seule clé inconnue.
    `pc_` appartient à l'application « Le PC » (dépôt gregoirelecossois/le-pc), qui
-   partage les mêmes comptes : même domaine de publication, donc même session. */
-const PREFIXES = ['ms_', 'kb_', 'tt_', 'df_', 'nv_', 'ml_', 'pc_', 'badges_', 'a11y_'];
+   partage les mêmes comptes : même domaine de publication, donc même session.
+   `comp_` porte les évaluations posées À LA MAIN par le professeur dans le suivi des
+   compétences (MakeCode) : l'élève les lit, mais ne peut pas les écrire (cf.
+   ecrireProgression). */
+const PREFIXES = ['ms_', 'kb_', 'tt_', 'df_', 'nv_', 'ml_', 'pc_', 'badges_', 'a11y_', 'comp_'];
+const PREFIXES_PROF = ['comp_'];
 const CLE_OK = /^[a-z0-9_]{1,64}$/;
 
 const SESSION_MS = 12 * 60 * 60 * 1000;   /* une journée de classe, largement */
@@ -383,7 +387,16 @@ async function changerMonMdp(req) {
 
 async function ecrireProgression(req) {
   const s = await session(req);
-  return appliquerProgression(s.id, await lireCorps(req));
+  const corps = await lireCorps(req);
+  /* Les clés réservées au professeur sont ÉCARTÉES, pas refusées : un refus bloquerait
+     tout le paquet, et avec lui la progression que l'élève vient de gagner. Un élève
+     ne peut donc ni se poser une évaluation, ni effacer celle de son professeur. */
+  const reserve = (k) => PREFIXES_PROF.some((p) => String(k).startsWith(p));
+  if (corps.majs && typeof corps.majs === 'object') {
+    for (const k of Object.keys(corps.majs)) if (reserve(k)) delete corps.majs[k];
+  }
+  if (Array.isArray(corps.suppressions)) corps.suppressions = corps.suppressions.filter((k) => !reserve(k));
+  return appliquerProgression(s.id, corps);
 }
 
 /* Le même chemin d'écriture sert à l'élève qui joue et à l'enseignant qui débloque un
