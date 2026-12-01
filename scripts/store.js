@@ -62,8 +62,10 @@ var CLOUD = !!API;
 /* Les clés qui appartiennent à l'élève et le suivent de poste en poste. Tout le reste
    (clés d'un autre script, essais divers) reste strictement local au navigateur.
    ⚠ Liste jumelle de PREFIXES dans api/server.js : les deux doivent bouger ensemble.
-   `pc_` appartient à l'application « Le PC », qui charge ce même fichier. */
-var PREFIXES = ['ms_','kb_','tt_','df_','nv_','ml_','pc_','badges_','a11y_'];
+   `pc_` appartient à l'application « Le PC », qui charge ce même fichier.
+   `comp_` : évaluations posées par le professeur (suivi des compétences). L'élève les
+   reçoit pour les afficher ; le serveur écarte toute écriture qui viendrait de lui. */
+var PREFIXES = ['ms_','kb_','tt_','df_','nv_','ml_','pc_','badges_','a11y_','comp_'];
 function aMoi(k){
   for(var i=0;i<PREFIXES.length;i++) if(k.indexOf(PREFIXES[i])===0) return true;
   return false;

@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Compétences des classes — Atelier informatique</title>
+
+<!-- Page enseignant. Comme prof.html, elle n'a rien de secret : tout vient de l'API,
+     qui vérifie le rôle « prof » à chaque requête. Les couleurs se CALCULENT ici, avec
+     scripts/competences.js, à partir de la progression brute de chaque élève : le
+     serveur ne connaît ni les référentiels ni les règles de couleur. -->
+
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+
+<style>
+  :root{
+    --fond:#eef2f7; --carte:#fff; --trait:#dde5ee; --encre:#22303f; --gris:#6b7d91;
+    --bleu:#2563eb; --vert:#16a34a; --orange:#e0a416; --rouge:#dc2626;
+    --tbm:#15803d; --ms:#4ade80; --mf:#facc15; --mi:#ef4444; --enc:#cbd5e1; --nt:#e2e8f0;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--fond);color:var(--encre);
+       font-family:"Nunito",system-ui,"Fluent Emoji",sans-serif;font-size:15px;}
+  h1,h2,h3{font-family:"Fredoka","Fluent Emoji",sans-serif;font-weight:600;margin:0;}
+  button{font-family:inherit;cursor:pointer}
+
+  .barre{position:sticky;top:0;z-index:20;background:var(--carte);border-bottom:2px solid var(--trait);
+         padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+  .barre h1{font-size:1.25rem}
+  .barre .creneau{margin-right:auto}
+  .barre .qui{color:var(--gris);font-size:.85rem;font-weight:700}
+  .barre .etab{font-family:Fredoka,system-ui,sans-serif;font-size:.95rem;font-weight:600;
+    color:var(--bleu);background:#eaf2ff;border-radius:999px;padding:3px 12px;white-space:nowrap}
+  .btn{border:2px solid var(--trait);background:#fff;color:var(--encre);border-radius:999px;text-decoration:none;
+       padding:8px 15px;font-weight:800;font-size:.85rem;display:inline-flex;align-items:center;gap:6px}
+  .btn:hover{border-color:#9fb6cd}
+  .btn.primaire{background:var(--bleu);border-color:var(--bleu);color:#fff}
+  .btn.petit{padding:5px 11px;font-size:.78rem}
+  .btn[disabled]{opacity:.5;cursor:default}
+
+  .zone{max-width:1500px;margin:0 auto;padding:18px 20px 60px}
+  .ligne{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+  .puce{border:2px solid var(--trait);background:#fff;border-radius:999px;padding:6px 13px;
+        font-weight:800;font-size:.82rem;color:var(--gris)}
+  .puce.on{background:var(--encre);border-color:var(--encre);color:#fff}
+  .puce small{opacity:.7;font-weight:700}
+  .onglets{display:flex;gap:4px;background:#e2e9f1;border-radius:14px;padding:4px;flex-wrap:wrap}
+  .onglets button{border:0;background:transparent;border-radius:10px;padding:8px 14px;font-weight:800;
+        font-size:.86rem;color:var(--gris)}
+  .onglets button.on{background:#fff;color:var(--encre);box-shadow:0 2px 6px rgba(15,25,38,.12)}
+  select{border:2px solid var(--trait);border-radius:999px;padding:7px 13px;font-family:inherit;
+        font-weight:700;font-size:.85rem;color:var(--encre);background:#fff}
+  .pousse{margin-left:auto}
+  .etat{color:var(--gris);font-size:.82rem;font-weight:700}
+
+  .legende{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.8rem;font-weight:700;color:var(--gris);margin:4px 0 16px}
+  .legende span{display:inline-flex;align-items:center;gap:6px}
+  .pt{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none;border:1px solid rgba(0,0,0,.08)}
+
+  /* ---- référentiel ---- */
+  .groupe{background:var(--carte);border:2px solid var(--trait);border-radius:16px;margin-bottom:12px;overflow:hidden}
+  .groupe > h3{font-size:1rem;padding:11px 16px 2px}
+  .groupe > .sous{color:var(--gris);font-size:.76rem;font-weight:800;padding:0 16px 8px;text-transform:uppercase;letter-spacing:.03em}
+  .item{border-top:1px solid #edf1f6}
+  .item > .tete{display:grid;grid-template-columns:86px 1fr 220px 92px;gap:12px;align-items:center;
+        padding:9px 16px;cursor:pointer;width:100%;text-align:left;border:0;background:none;color:inherit;font:inherit}
+  .item > .tete:hover{background:#f7fafd}
+  .item > .tete:focus-visible{outline:3px solid var(--bleu);outline-offset:-3px}
+  .code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;font-weight:700;color:#3c4d61}
+  .txt{font-size:.88rem;font-weight:700;line-height:1.35}
+  .barre-rep{display:flex;height:14px;border-radius:999px;overflow:hidden;background:var(--nt)}
+  .barre-rep i{display:block;height:100%}
+  .nbacq{font-size:.78rem;font-weight:800;color:var(--gris);text-align:right}
+  .item.hors .txt{color:#94a3b8;font-weight:600}
+  .item.hors .code{color:#a5b4c4}
+  .tag{display:inline-block;font-size:.7rem;font-weight:800;color:#64748b;background:#f1f5f9;border-radius:999px;
+       padding:1px 8px;margin-left:6px;vertical-align:1px}
+  .item .ouvre{padding:4px 16px 14px 114px;font-size:.82rem}
+  .item .ouvre .src{color:var(--gris);font-weight:700;margin-bottom:8px;line-height:1.5}
+  .puces-el{display:flex;flex-wrap:wrap;gap:5px}
+  .el{border:0;border-radius:999px;padding:4px 10px;font-weight:800;font-size:.78rem;color:#22303f}
+  .el:hover{filter:brightness(.95);box-shadow:0 0 0 2px rgba(15,25,38,.15)}
+
+  /* ---- grille par élève ---- */
+  .grille-wrap{background:var(--carte);border:2px solid var(--trait);border-radius:16px;overflow:auto}
+  table.gr{border-collapse:separate;border-spacing:0;font-size:.8rem}
+  table.gr th,table.gr td{padding:0}
+  table.gr thead th{position:sticky;top:0;background:#fff;z-index:2;font-weight:800;color:var(--gris);
+        border-bottom:2px solid var(--trait);padding:6px 2px;font-size:.95rem}
+  table.gr thead th.at{border-left:2px solid var(--trait)}
+  table.gr th.nom{position:sticky;left:0;background:#fff;z-index:3;text-align:left;padding:4px 12px;white-space:nowrap;font-size:.85rem}
+  table.gr tbody th.nom button{border:0;background:none;font:inherit;font-weight:800;color:var(--encre);padding:0;text-align:left}
+  table.gr tbody th.nom button:hover{color:var(--bleu);text-decoration:underline}
+  table.gr td{width:20px;height:24px;text-align:center}
+  table.gr td.at{border-left:2px solid var(--trait)}
+  table.gr td span{display:inline-block;width:15px;height:15px;border-radius:4px;vertical-align:middle}
+  table.gr tbody tr:hover th.nom, table.gr tbody tr:hover td{background:#f5f8fc}
+
+  .vide{text-align:center;color:var(--gris);padding:60px 20px;font-weight:700}
+  .msg{border-radius:12px;padding:10px 13px;font-size:.84rem;font-weight:700;margin:0 0 14px;line-height:1.4}
+  .msg.ok{background:#eaf7ef;color:#15803d}
+  .msg.ko{background:#fef2f2;color:#b91c1c}
+  .note{color:var(--gris);font-size:.8rem;margin:10px 2px 0;line-height:1.45}
+
+  /* ---- fiche élève ---- */
+  .fond{position:fixed;inset:0;background:rgba(20,30,42,.6);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}
+  .boite{background:#fff;border-radius:20px;width:min(860px,100%);max-height:92dvh;overflow:auto;padding:20px 22px;
+         box-shadow:0 24px 60px rgba(15,25,38,.35)}
+  .boite h2{font-size:1.3rem}
+  .boite .id{color:var(--gris);font-size:.84rem;font-weight:700;margin:2px 0 14px}
+  .boite h3{font-size:.98rem;margin:16px 0 6px}
+  .fl{display:flex;align-items:flex-start;gap:9px;padding:5px 0;border-top:1px solid #f0f3f7;font-size:.86rem;font-weight:700}
+  .fl .pt{margin-top:4px}
+  .fl .code{flex:none;width:78px}
+  .fl .st{margin-left:auto;flex:none;font-size:.74rem;font-weight:800;color:var(--gris);white-space:nowrap}
+  .manuel{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
+  .manuel button{border:2px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;font-weight:800;font-size:.8rem}
+  .manuel button.on{box-shadow:0 0 0 3px rgba(37,99,235,.25);border-color:var(--bleu)}
+
+  /* ---- porte ---- */
+  .porte{max-width:400px;margin:8vh auto 0;background:var(--carte);border:2px solid var(--trait);border-radius:20px;padding:26px}
+  .porte h2{font-size:1.35rem;margin-bottom:4px}
+  .porte p{color:var(--gris);font-size:.88rem;font-weight:700;margin:0 0 14px}
+  .porte label{display:block;font-weight:800;font-size:.78rem;margin:12px 0 4px}
+  .porte input{width:100%;border:2px solid var(--trait);border-radius:11px;padding:10px 12px;font-family:inherit;font-size:1rem;font-weight:700}
+  .porte .btn{width:100%;justify-content:center;margin-top:18px;padding:11px 15px}
+
+  a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+  @media (max-width:760px){
+    .zone{padding:14px 16px 50px}
+    .item > .tete{grid-template-columns:70px 1fr;gap:4px 10px}
+    .item > .tete .barre-rep{grid-column:1 / -1}
+    .item > .tete .nbacq{grid-column:1 / -1;text-align:left}
+    .item .ouvre{padding-left:16px}
+    .pousse{margin-left:0}
+  }
+</style>
+</head>
+<body>
+
+<div class="barre">
+  <h1>🎯 Compétences des classes</h1>
+  <span class="etab" id="etab" hidden></span>
+  <span class="creneau" data-atl-compte></span>
+  <span class="qui" id="qui"></span>
+  <a class="btn" href="prof.html">📊 Suivi des élèves</a>
+  <button class="btn" id="bQuitter" hidden>Déconnexion</button>
+</div>
+
+<div class="zone">
+  <form class="porte" id="porte" hidden novalidate>
+    <h2>Compétences des classes</h2>
+    <p>Connecte-toi avec ton identifiant d'enseignant de l'Atelier informatique.</p>
+    <div id="porteMsg"></div>
+    <label for="pId">Identifiant</label>
+    <input id="pId" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="g.nom">
+    <label for="pMdp">Mot de passe</label>
+    <input id="pMdp" type="password" autocomplete="current-password">
+    <button class="btn primaire" type="submit" id="pEntrer">Se connecter</button>
+  </form>
+
+  <div id="vue" hidden>
+    <div class="ligne" id="classes"></div>
+    <div class="ligne">
+      <div class="onglets" id="onglets" role="tablist">
+        <button data-o="crcn" role="tab">Compétences numériques</button>
+        <button data-o="socle" role="tab">Socle commun</button>
+        <button data-o="mat" role="tab">Matières</button>
+        <button data-o="eleves" role="tab">Par élève</button>
+      </div>
+      <select id="cycle" title="Au cycle 3, les items CRCN des niveaux 4 et 5 ne sont pas positionnés">
+        <option value="auto">Cycle : selon la classe</option>
+        <option value="4">Cycle 4 (5e, 4e, 3e)</option>
+        <option value="3">Cycle 3 (6e)</option>
+      </select>
+      <span class="etat pousse" id="etat"></span>
+      <button class="btn petit" id="bActu" title="Relire la progression des élèves">↻ Actualiser</button>
+      <button class="btn petit" id="bCopier" title="Copier le tableau élèves × items, à coller dans un tableur">📋 Copier pour un tableur</button>
+    </div>
+    <div class="legende" id="legende"></div>
+    <div id="msg"></div>
+    <div id="contenu"></div>
+  </div>
+
+  <div id="vide" class="vide">Chargement…</div>
+</div>
+
+<script src="scripts/ateliers.js"></script>
+<script src="scripts/config.js"></script>
+<script src="scripts/store.js"></script>
+<script src="scripts/compte.js"></script>
+<script src="scripts/competences.js"></script>
+
+<script>
+'use strict';
+
+var C = window.COMPETENCES, S = C.STATUTS;
+var etat = {
+  eleves: [], classes: [], classe: null, onglet: 'crcn', cycle: 'auto',
+  prog: {},        /* id élève → progression brute (clé → valeur) */
+  eval: {},        /* id élève → résultat de C.evaluer */
+  ouverts: {},     /* items dépliés */
+  enCours: false
+};
+var PARALLELE = 6;   /* requêtes de progression simultanées : assez pour aller vite,
+                        pas assez pour saturer le petit serveur partagé */
+
+function $(s){ return document.querySelector(s); }
+function esc(s){ return String(s == null ? '' : s)
+  .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function pt(st){ return '<span class="pt" style="background:' + S[st].coul + '"></span>'; }
+function dire(type, html){ $('#msg').innerHTML = html ? '<div class="msg ' + type + '">' + html + '</div>' : ''; }
+
+function api(methode, chemin, corps){
+  var cfg = window.ATELIER_CONFIG || {};
+  var s = null; try{ s = JSON.parse(localStorage.getItem('atl_session') || 'null'); }catch(e){}
+  var init = { method: methode, headers: {}, cache: 'no-store' };
+  if(s && s.jeton) init.headers['Authorization'] = 'Bearer ' + s.jeton;
+  if(corps !== undefined){ init.headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(corps); }
+  return fetch(String(cfg.api || '').replace(/\/+$/,'') + chemin, init).then(function(r){
+    return r.text().then(function(t){
+      var j = {}; try{ j = t ? JSON.parse(t) : {}; }catch(e){}
+      if(!r.ok){ var e2 = new Error(j.erreur || ('HTTP ' + r.status)); e2.statut = r.status; throw e2; }
+      return j;
+    });
+  });
+}
+
+/* ---- Données --------------------------------------------------------------- */
+function elevesDeClasse(){
+  return etat.eleves.filter(function(e){ return e.classe_id === etat.classe; });
+}
+function cycleCourant(){
+  if(etat.cycle !== 'auto') return +etat.cycle;
+  var cl = etat.classes.filter(function(c){ return c.id === etat.classe; })[0];
+  return cl && /^\s*6/.test(cl.nom) ? 3 : 4;
+}
+
+function chargerTableau(){
+  return api('GET', '/api/prof/tableau').then(function(r){
+    etat.eleves = (r.eleves || []).filter(function(e){ return e.role === 'eleve' && e.actif; });
+    etat.classes = (r.classes || []).filter(function(c){
+      return etat.eleves.some(function(e){ return e.classe_id === c.id; });
+    });
+    if(r.etablissement){ $('#etab').textContent = r.etablissement; $('#etab').hidden = false; }
+    etat.eleves.forEach(function(e){ e.nom = e.nom || ''; e.prenom = e.prenom || ''; });
+    var voulu = +decodeURIComponent(location.hash.replace(/^#/, '')) || null;
+    if(!etat.classes.some(function(c){ return c.id === etat.classe; })){
+      etat.classe = etat.classes.some(function(c){ return c.id === voulu; }) ? voulu
+                  : (etat.classes[0] ? etat.classes[0].id : null);
+    }
+  });
+}
+
+/* Progression de chaque élève de la classe, PARALLELE à la fois. Le tableau de bord
+   général ne renvoie que des résumés ; ici il faut les clés brutes (aides, erreurs,
+   étoiles, trophées de boss), d'où une lecture par élève — et seulement pour la
+   classe affichée. */
+function chargerClasse(forcer){
+  var liste = elevesDeClasse().filter(function(e){ return forcer || !etat.prog[e.id]; });
+  if(!liste.length){ peindre(); return Promise.resolve(); }
+  etat.enCours = true;
+  var faits = 0, total = liste.length, i = 0, erreurs = 0;
+  $('#etat').textContent = 'Lecture des élèves… 0/' + total;
+  function suivant(){
+    if(i >= liste.length) return Promise.resolve();
+    var e = liste[i++];
+    return api('GET', '/api/prof/eleve/' + e.id).then(function(r){
+      etat.prog[e.id] = r.progression || {};
+      delete etat.eval[e.id];
+    }).catch(function(){ erreurs++; }).then(function(){
+      faits++; $('#etat').textContent = 'Lecture des élèves… ' + faits + '/' + total;
+      return suivant();
+    });
+  }
+  var lots = []; for(var k = 0; k < Math.min(PARALLELE, liste.length); k++) lots.push(suivant());
+  return Promise.all(lots).then(function(){
+    etat.enCours = false;
+    $('#etat').textContent = erreurs ? erreurs + ' élève(s) illisible(s)' : 'À jour à ' +
+      new Date().toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' });
+    peindre();
+  });
+}
+
+function evalDe(e){
+  if(!etat.eval[e.id]) etat.eval[e.id] = C.evaluer(etat.prog[e.id] || {}, { connecte: !!e.derniere_connexion });
+  return etat.eval[e.id];
+}
+
+/* ---- Peinture ---------------------------------------------------------------- */
+function peindreClasses(){
+  $('#classes').innerHTML = etat.classes.map(function(c){
+    var n = etat.eleves.filter(function(e){ return e.classe_id === c.id; }).length;
+    return '<button class="puce' + (c.id === etat.classe ? ' on' : '') + '" data-c="' + c.id + '">' +
+      esc(c.nom) + ' <small>' + n + '</small></button>';
+  }).join('') || '<span class="etat">Aucune classe avec des élèves.</span>';
+  $('#classes').querySelectorAll('button').forEach(function(b){
+    b.onclick = function(){
+      etat.classe = +b.getAttribute('data-c'); etat.ouverts = {};
+      history.replaceState(null, '', '#' + etat.classe);
+      peindreClasses(); peindre(); chargerClasse();
+    };
+  });
+  $('#onglets').querySelectorAll('button').forEach(function(b){
+    b.classList.toggle('on', b.getAttribute('data-o') === etat.onglet);
+    b.setAttribute('aria-selected', b.getAttribute('data-o') === etat.onglet ? 'true' : 'false');
+  });
+}
+
+function peindreLegende(){
+  $('#legende').innerHTML = C.ORDRE.filter(function(s){ return s !== 'enc'; }).map(function(s){
+    return '<span>' + pt(s) + S[s].prof + (S[s].court.length > 1 ? ' (' + S[s].court + ')' : '') + '</span>';
+  }).join('') + '<span>' + pt('enc') + 'en cours, rien à évaluer encore</span>';
+}
+
+function nomCourt(e){ return e.prenom + ' ' + (e.nom || '').charAt(0) + '.'; }
+
+function repartition(code, eleves){
+  var r = { tbm:0, ms:0, mf:0, mi:0, enc:0, nt:0 };
+  eleves.forEach(function(e){ var it = evalDe(e).items[code]; r[it ? it.st : 'nt']++; });
+  return r;
+}
+
+function sourcesTexte(code){
+  return C.sourcesDe(code).map(function(j){
+    var a = C.atelier(j.at);
+    var ou = j.src ? (j.mode === 'meilleur' ? 'fin de chaque niveau'
+      : j.src.map(function(n){ return 'N' + n; }).join(', ')) : (j.type === 'manuel' ? 'évalué par vous' : '');
+    return a.ic + ' ' + esc(a.nom) + (ou ? ' ' + ou : '') + ' — « Je sais ' + esc(j.t) + ' »';
+  }).join('<br>');
+}
+
+function peindreReferentiel(eleves){
+  var groupes = C.referentiel(etat.onglet, cycleCourant());
+  var n = eleves.length;
+  return groupes.map(function(g){
+    return '<section class="groupe"><h3>' + esc(g.titre) + '</h3>' +
+      (g.sous ? '<div class="sous">' + esc(g.sous) + '</div>' : '') +
+      g.items.map(function(it){
+        if(!it.couvert){
+          return '<div class="item hors"><div class="tete" style="cursor:default"><span class="code">' + esc(it.code) +
+            '</span><span class="txt">' + esc(it.texte) + '<span class="tag">non travaillé dans l\'atelier</span></span>' +
+            '<span class="barre-rep"></span><span class="nbacq">—</span></div></div>';
+        }
+        var r = repartition(it.code, eleves);
+        var acq = r.tbm + r.ms;
+        var barre = ['tbm','ms','mf','mi','enc'].map(function(s){
+          return r[s] ? '<i style="width:' + (r[s] * 100 / n) + '%;background:' + S[s].coul + '"></i>' : '';
+        }).join('');
+        var titre = ['tbm','ms','mf','mi','enc','nt'].map(function(s){ return S[s].court + ' ' + r[s]; }).join(' · ');
+        var ouvert = !!etat.ouverts[it.code];
+        var h = '<div class="item"><button class="tete" data-code="' + esc(it.code) + '" aria-expanded="' + ouvert + '">' +
+          '<span class="code">' + esc(it.code) + '</span><span class="txt">' + esc(it.texte) + '</span>' +
+          '<span class="barre-rep" title="' + esc(titre) + '">' + barre + '</span>' +
+          '<span class="nbacq">' + acq + '/' + n + ' acquis</span></button>';
+        if(ouvert){
+          var tries = eleves.slice().sort(function(a, b){
+            var sa = evalDe(a).items[it.code], sb = evalDe(b).items[it.code];
+            return (S[sb.st].rang - S[sa.st].rang) || (sa.st === 'enc' ? -1 : 0) || a.nom.localeCompare(b.nom);
+          });
+          h += '<div class="ouvre"><div class="src">Nourri par :<br>' + sourcesTexte(it.code) + '</div><div class="puces-el">' +
+            tries.map(function(e){
+              var st = evalDe(e).items[it.code].st;
+              return '<button class="el" data-el="' + e.id + '" title="' + esc(S[st].prof) + '" style="background:' +
+                S[st].fond + ';box-shadow:inset 0 0 0 2px ' + S[st].coul + '">' + esc(nomCourt(e)) + '</button>';
+            }).join('') + '</div></div>';
+        }
+        return h + '</div>';
+      }).join('') + '</section>';
+  }).join('') +
+  '<p class="note">Un item prend la moyenne des « Je sais » qui le nourrissent (TBM 4, MS 3, MF 2, MI 1) : ' +
+  '3,5 et plus → TBM, 2,5 → MS, 1,75 → MF, en dessous → MI. Les « Je sais » encore jamais travaillés ne comptent pas.' +
+  (etat.onglet === 'crcn' ? ' Les items gris ne sont nourris par aucun atelier : ils restent à évaluer en classe.' : '') + '</p>';
+}
+
+function peindreGrille(eleves){
+  var groupes = (window.ATELIERS || []).concat([C.AUTRE]).map(function(a){
+    return { a: a, js: C.JE_SAIS.filter(function(j){ return j.at === a.id; }) };
+  }).filter(function(g){ return g.js.length; });
+  var tete = '<tr><th class="nom">Élève</th>' + groupes.map(function(g){
+    return '<th class="at" colspan="' + g.js.length + '" title="' + esc(g.a.nom) + '">' + g.a.ic + '</th>';
+  }).join('') + '</tr>';
+  var lignes = eleves.slice().sort(function(a, b){ return a.nom.localeCompare(b.nom); }).map(function(e){
+    var ev = evalDe(e);
+    return '<tr><th class="nom"><button data-el="' + e.id + '">' + esc(e.prenom + ' ' + e.nom) + '</button></th>' +
+      groupes.map(function(g){
+        return g.js.map(function(j, k){
+          var st = ev.js[j.id].st;
+          return '<td' + (k === 0 ? ' class="at"' : '') + ' title="' + esc('Je sais ' + j.t + ' — ' + S[st].prof) + '">' +
+            '<span style="background:' + S[st].coul + '"></span></td>';
+        }).join('');
+      }).join('') + '</tr>';
+  }).join('');
+  return '<div class="grille-wrap"><table class="gr"><thead>' + tete + '</thead><tbody>' + lignes + '</tbody></table></div>' +
+    '<p class="note">Une case par « Je sais… », dans l\'ordre des niveaux de chaque atelier. Survolez une case pour la lire, ' +
+    'cliquez sur un nom pour la fiche de l\'élève.</p>';
+}
+
+function peindre(){
+  peindreClasses();
+  var eleves = elevesDeClasse();
+  if(!etat.classe || !eleves.length){ $('#contenu').innerHTML = '<div class="vide">Aucun élève dans cette classe.</div>'; return; }
+  var prets = eleves.filter(function(e){ return etat.prog[e.id]; });
+  if(!prets.length){ $('#contenu').innerHTML = '<div class="vide">Lecture de la progression des élèves…</div>'; return; }
+  $('#contenu').innerHTML = etat.onglet === 'eleves' ? peindreGrille(prets) : peindreReferentiel(prets);
+
+  $('#contenu').querySelectorAll('.item > button.tete').forEach(function(b){
+    b.onclick = function(){
+      var c = b.getAttribute('data-code');
+      if(etat.ouverts[c]) delete etat.ouverts[c]; else etat.ouverts[c] = true;
+      peindre();
+    };
+  });
+  $('#contenu').querySelectorAll('[data-el]').forEach(function(b){
+    b.onclick = function(ev){ ev.stopPropagation(); ficheEleve(+b.getAttribute('data-el')); };
+  });
+}
+
+/* ---- Fiche élève --------------------------------------------------------------- */
+function ficheEleve(id){
+  var e = etat.eleves.filter(function(x){ return x.id === id; })[0]; if(!e) return;
+  var ev = evalDe(e), cyc = cycleCourant();
+  var ong = etat.onglet === 'eleves' ? 'crcn' : etat.onglet;
+  var mc = C.JE_SAIS.filter(function(j){ return j.type === 'manuel'; })[0];
+  var stMc = ev.js[mc.id].st;
+
+  var items = C.referentiel(ong, cyc).map(function(g){
+    var lignes = g.items.filter(function(it){ return it.couvert; }).map(function(it){
+      var st = ev.items[it.code].st;
+      return '<div class="fl">' + pt(st) + '<span class="code">' + esc(it.code) + '</span><span>' + esc(it.texte) +
+        '</span><span class="st">' + S[st].court + '</span></div>';
+    }).join('');
+    return lignes ? '<h3>' + esc(g.titre) + '</h3>' + lignes : '';
+  }).join('');
+
+  var jeSais = (window.ATELIERS || []).concat([C.AUTRE]).map(function(a){
+    var js = C.JE_SAIS.filter(function(j){ return j.at === a.id; });
+    return '<h3>' + a.ic + ' ' + esc(a.nom) + '</h3>' + js.map(function(j){
+      var r = ev.js[j.id];
+      var niv = (r.detail || []).map(function(x){ return (x.n ? 'N' + x.n : x.nom) + ' ' + (x.st === 'saute' ? 'placé' : S[x.st].court); }).join(' · ');
+      return '<div class="fl">' + pt(r.st) + '<span>Je sais ' + esc(j.t) + '</span><span class="st">' +
+        esc(niv || S[r.st].prof) + '</span></div>';
+    }).join('');
+  }).join('');
+
+  var titres = { crcn:'Compétences numériques', socle:'Socle commun', mat:'Matières' };
+  var f = document.createElement('div');
+  f.className = 'fond';
+  f.innerHTML = '<div class="boite" role="dialog" aria-modal="true" aria-labelledby="fT">' +
+    '<h2 id="fT">' + esc(e.prenom + ' ' + e.nom) + '</h2>' +
+    '<div class="id">' + esc(e.classe || '') + ' · cycle ' + cyc + '</div>' +
+    '<h3>💻 MakeCode — évaluation par le professeur</h3>' +
+    '<div class="note" style="margin:0">Nourrit 3.4 Programmer, D1.3, D4 et la technologie. À poser quand vous avez vu un programme de l\'élève.</div>' +
+    '<div class="manuel" id="fMc">' + ['tbm','ms','mf','mi'].map(function(s){
+      return '<button data-s="' + s + '"' + (stMc === s ? ' class="on"' : '') + ' style="background:' + S[s].fond + '">' +
+        pt(s) + ' ' + S[s].prof + '</button>';
+    }).join('') + '<button data-s=""' + (stMc === 'nt' ? ' class="on"' : '') + '>Non évalué</button></div>' +
+    '<div id="fMsg"></div>' +
+    '<h2 style="font-size:1.1rem;margin-top:18px">' + titres[ong] + '</h2>' + items +
+    '<h2 style="font-size:1.1rem;margin-top:18px">« Je sais… » de l\'élève</h2>' + jeSais +
+    '<div style="display:flex;justify-content:flex-end;margin-top:16px"><button class="btn" id="fFermer">Fermer</button></div></div>';
+  document.body.appendChild(f);
+  function fermer(){ f.remove(); document.removeEventListener('keydown', echap); }
+  function echap(ev2){ if(ev2.key === 'Escape') fermer(); }
+  document.addEventListener('keydown', echap);
+  f.addEventListener('click', function(ev2){ if(ev2.target === f) fermer(); });
+  f.querySelector('#fFermer').onclick = fermer;
+  /* Le focus sur la fiche elle-même, pas sur « Fermer » : ce bouton est tout en bas,
+     et le navigateur ferait défiler la fiche jusqu'à lui. */
+  var boite = f.querySelector('.boite'); boite.tabIndex = -1; boite.focus();
+
+  f.querySelectorAll('#fMc button').forEach(function(b){
+    b.onclick = function(){
+      var s = b.getAttribute('data-s');
+      var manuel = {}; try{ manuel = JSON.parse((etat.prog[id] || {}).comp_manuel || '{}') || {}; }catch(x){}
+      if(s) manuel[mc.id] = s; else delete manuel[mc.id];
+      var corps = Object.keys(manuel).length ? { majs: { comp_manuel: JSON.stringify(manuel) } }
+                                             : { suppressions: ['comp_manuel'] };
+      f.querySelectorAll('#fMc button').forEach(function(x){ x.disabled = true; });
+      api('PUT', '/api/prof/eleve/' + id + '/progression', corps).then(function(){
+        if(corps.majs) etat.prog[id].comp_manuel = corps.majs.comp_manuel; else delete etat.prog[id].comp_manuel;
+        delete etat.eval[id];
+        fermer(); peindre(); ficheEleve(id);
+      }).catch(function(err){
+        f.querySelectorAll('#fMc button').forEach(function(x){ x.disabled = false; });
+        f.querySelector('#fMsg').innerHTML = '<div class="msg ko">' + esc(/hors périmètre/.test(err.message)
+          ? 'Le serveur ne connaît pas encore cette évaluation : l\'API doit être mise à jour.' : err.message) + '</div>';
+      });
+    };
+  });
+}
+
+/* ---- Copie pour un tableur ----------------------------------------------------- */
+function copier(){
+  var eleves = elevesDeClasse().filter(function(e){ return etat.prog[e.id]; })
+    .sort(function(a, b){ return a.nom.localeCompare(b.nom); });
+  var lignes;
+  if(etat.onglet === 'eleves'){
+    lignes = [['Nom', 'Prénom'].concat(C.JE_SAIS.map(function(j){ return 'Je sais ' + j.t; }))].concat(
+      eleves.map(function(e){
+        var ev = evalDe(e);
+        return [e.nom, e.prenom].concat(C.JE_SAIS.map(function(j){ var s = ev.js[j.id].st; return SCORE_TXT(s); }));
+      }));
+  }else{
+    var codes = [];
+    C.referentiel(etat.onglet, cycleCourant()).forEach(function(g){
+      g.items.forEach(function(it){ if(it.couvert) codes.push(it); });
+    });
+    lignes = [['Nom', 'Prénom'].concat(codes.map(function(it){ return it.code + ' ' + it.texte; }))].concat(
+      eleves.map(function(e){
+        var ev = evalDe(e);
+        return [e.nom, e.prenom].concat(codes.map(function(it){ return SCORE_TXT(ev.items[it.code].st); }));
+      }));
+  }
+  var tsv = lignes.map(function(l){ return l.map(function(c){ return String(c).replace(/[\t\n]/g, ' '); }).join('\t'); }).join('\n');
+  function ok(){ dire('ok', 'Tableau copié (' + eleves.length + ' élèves) : collez-le dans un tableur.'); setTimeout(function(){ dire(); }, 4000); }
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(tsv).then(ok, secours); else secours();
+  function secours(){
+    var t = document.createElement('textarea'); t.value = tsv; document.body.appendChild(t); t.select();
+    try{ document.execCommand('copy'); ok(); }catch(e){ dire('ko', 'Copie impossible dans ce navigateur.'); }
+    t.remove();
+  }
+}
+function SCORE_TXT(s){ return s === 'tbm' || s === 'ms' || s === 'mf' || s === 'mi' ? S[s].court : ''; }
+
+/* ---- Connexion ----------------------------------------------------------------- */
+var demarre = false;
+function montrerPorte(message){
+  $('#vide').hidden = true; $('#vue').hidden = true; $('#porte').hidden = false;
+  $('#bQuitter').hidden = true; $('#qui').textContent = '';
+  $('#porteMsg').innerHTML = message ? '<div class="msg ko">' + esc(message) + '</div>' : '';
+  $('#pId').focus();
+}
+function entrer(){
+  var el = Store.eleve();
+  if(!el) return montrerPorte();
+  if(el.role !== 'prof') return montrerPorte(el.role === 'admin'
+    ? 'Le compte administrateur ne voit pas les élèves. Connecte-toi avec ton compte enseignant.'
+    : 'Cette page est réservée aux enseignants.');
+  if(demarre) return;
+  demarre = true;
+  $('#porte').hidden = true; $('#vide').hidden = false; $('#vide').textContent = 'Chargement…';
+  $('#qui').textContent = el.prenom + ' ' + el.nom; $('#bQuitter').hidden = false;
+  peindreLegende();
+  chargerTableau().then(function(){
+    $('#vide').hidden = true; $('#vue').hidden = false;
+    peindre();
+    return chargerClasse();
+  }).catch(function(e){
+    if(e.statut === 401){ demarre = false; return montrerPorte('Ta session a expiré. Reconnecte-toi.'); }
+    $('#vide').textContent = 'Lecture impossible : ' + e.message;
+  });
+}
+
+$('#onglets').querySelectorAll('button').forEach(function(b){
+  b.onclick = function(){ etat.onglet = b.getAttribute('data-o'); etat.ouverts = {}; peindre(); };
+});
+$('#cycle').onchange = function(){ etat.cycle = this.value; peindre(); };
+$('#bActu').onclick = function(){
+  if(etat.enCours) return;
+  chargerTableau().then(function(){ return chargerClasse(true); }).catch(function(e){ dire('ko', esc(e.message)); });
+};
+$('#bCopier').onclick = copier;
+
+$('#porte').addEventListener('submit', function(ev){
+  ev.preventDefault();
+  var id = $('#pId').value.trim(), mdp = $('#pMdp').value;
+  if(!id || !mdp){ $('#porteMsg').innerHTML = '<div class="msg ko">Écris ton identifiant et ton mot de passe.</div>'; return; }
+  var b = $('#pEntrer'); b.disabled = true; b.textContent = 'Connexion…';
+  Store.connexion(id, mdp).then(function(){ $('#pMdp').value = ''; entrer(); })
+    .catch(function(e){ $('#porteMsg').innerHTML = '<div class="msg ko">' + esc(e.message || 'Connexion impossible.') + '</div>'; })
+    .then(function(){ b.disabled = false; b.textContent = 'Se connecter'; });
+});
+$('#bQuitter').addEventListener('click', function(){
+  Store.deconnexion().then(function(){ location.reload(); }, function(){ location.reload(); });
+});
+
+if(!Store.enLigne()){
+  $('#vide').textContent = 'Aucun serveur configuré (scripts/config.js) : le suivi des compétences demande une API.';
+}else{
+  var vu = false;
+  Store.surEtat(function(e){
+    if(e === 'expire' && demarre){ demarre = false; montrerPorte('Ta session a expiré. Reconnecte-toi.'); return; }
+    if(vu) return;
+    if(e === 'ok' || e === 'invite' || e === 'expire'){ vu = true; setTimeout(entrer, 0); }
+  });
+  setTimeout(function(){ if(!vu){ vu = true; entrer(); } }, 5000);
+}
+</script>
+</body>
+</html>

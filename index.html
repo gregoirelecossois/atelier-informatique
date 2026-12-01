@@ -47,6 +47,11 @@
   }
   h1 .pop{color:var(--blue);}
   .sub{font-size:1.18rem;color:var(--muted);margin:0 auto;max-width:560px;font-weight:600;}
+  .comp-lien{display:inline-flex;align-items:center;gap:8px;margin-top:18px;text-decoration:none;
+    font-weight:800;font-size:1rem;color:var(--blue-d);background:#fff;border:2px solid var(--line);
+    border-radius:999px;padding:9px 18px;box-shadow:0 6px 16px -10px rgba(34,48,63,.5);transition:border-color .15s,transform .15s}
+  .comp-lien:hover{border-color:var(--blue);transform:translateY(-2px)}
+  .comp-lien:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 
   .grid{
     display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
@@ -144,6 +149,7 @@
       <span class="eyebrow">Atelier informatique</span>
       <h1><span class="pop">283</span> jeux pour apprendre à maîtriser son ordinateur.</h1>
       <p class="sub">Entraîne-toi à ton rythme. Tu peux recommencer autant de fois que tu veux !</p>
+      <a class="comp-lien" href="competences.html">🎯 Mes compétences</a>
     </header>
 
     <main class="grid">
