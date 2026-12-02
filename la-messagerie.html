@@ -945,6 +945,11 @@
   .n-aq-det .n-lure p{font-size:17px;}
   .n-aq-empty{color:#ccfbf1;font-weight:800;font-size:18px;}
   .n-aq-back{position:absolute;right:44px;bottom:26px;}
+  .n-aq-home{position:absolute;left:44px;bottom:26px;}
+  .n-aq-next{position:absolute;right:44px;bottom:26px;}
+  .n-aq-new{color:#fde047;}
+  .n-aqc.fresh{position:relative;border-color:#fde047;animation:nGlowT 1.2s ease-in-out infinite;}
+  .n-aqc.fresh:after{content:"NOUVEAU";position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:#fbbf24;color:#111;font:900 10px "Nunito";padding:2px 8px;border-radius:99px;}
 
   /* ===== la Furie ===== */
   .n-rain{position:absolute;left:0;right:0;top:0;height:240px;pointer-events:none;opacity:.55;
@@ -5781,7 +5786,14 @@ function nmpBilan(Y, stars, newCards, freed){
   nmpTts(nmp$('nLetter'),nmpSayLetter(L[0],L[1]));
   nmp$('nRe').onclick=()=>{ beep('click'); nmpGazette(Y.d); };
   nmp$('nHome2').onclick=()=>{ beep('click'); nmpHub(); };
-  nmp$('nNext').onclick=()=>{ beep('click'); if(last) nmpFurie(); else nmpGazette(Y.d+1); };
+  nmp$('nNext').onclick=()=>{
+    beep('click');
+    const go=()=>{ if(last) nmpFurie(); else nmpGazette(Y.d+1); };
+    /* entre deux journées, on passe par l'Aquarium (s'il contient déjà au moins une carte) */
+    const any=NMP_LURE_IDS.some(k=>nmpState().cards[k]);
+    if(any) nmpAqua(nmpHub,{fresh:newCards, label:last?'Vers la Furie ⛈️':NMP_DAYS[Y.d+1].jour+' ›', next:go});
+    else go();
+  };
 }
 
 /* ---- 14.15 L'Aquarium des leurres ---- */
@@ -5793,21 +5805,30 @@ function nmpCard(k,isNew){
   const l=NMP_LURES[k];
   return '<div class="n-lure r'+l.r+(isNew?' new':'')+'"><div class="n-lr">'+NMP_RN[l.r]+'</div><div class="n-lp">'+nmpLureSvg(l.ic,NMP_RC[l.r],110)+'</div><h4>'+l.n+'</h4><p>'+nmpNb(l.p)+'</p></div>';
 }
-function nmpAqua(back){
+/* opt (facultatif) : passage entre deux journées → fresh = cartes gagnées aujourd'hui,
+   label + next = le bouton pour continuer vers la Gazette suivante */
+function nmpAqua(back,opt){
+  opt=opt||{}; const fresh=opt.fresh||[];
   const s=nmpState();
   const got=NMP_LURE_IDS.filter(k=>s.cards[k]).length;
   const cells=NMP_LURE_IDS.map(k=>{ const l=NMP_LURES[k], on=!!s.cards[k];
-    return '<button class="n-aqc r'+l.r+(on?'':' lock')+'" data-k="'+k+'">'+nmpLureSvg(on?l.ic:'?',on?NMP_RC[l.r]:'#1e293b',74)+'<span>'+(on?l.n:'???')+'</span></button>'; }).join('');
+    return '<button class="n-aqc r'+l.r+(on?'':' lock')+(fresh.includes(k)?' fresh':'')+'" data-k="'+k+'">'+nmpLureSvg(on?l.ic:'?',on?NMP_RC[l.r]:'#1e293b',74)+'<span>'+(on?l.n:'???')+'</span></button>'; }).join('');
   nmpShow('<div class="n-aq-bg">'+nmpBubbles(18)+'</div>'
-    +'<div class="n-aq-h"><h1>L\'Aquarium des leurres</h1><p>Chaque arnaque déjouée rejoint ta collection · <b>'+got+' / '+NMP_LURE_IDS.length+'</b></p></div>'
+    +'<div class="n-aq-h"><h1>L\'Aquarium des leurres</h1><p>Chaque arnaque déjouée rejoint ta collection · <b>'+got+' / '+NMP_LURE_IDS.length+'</b>'
+    +(opt.next?(fresh.length?' · <span class="n-aq-new">+'+fresh.length+' nouvelle'+(fresh.length>1?'s':'')+' carte'+(fresh.length>1?'s':'')+' aujourd\'hui !</span>':' · Pas de nouvelle carte aujourd\'hui.'):'')+'</p></div>'
     +'<div class="n-aq-grid">'+cells+'</div><div class="n-aq-det" id="nAqDet"><p class="n-aq-empty">👈 Clique sur une carte pour la regarder.</p></div>'
-    +'<button class="n-btn2 n-aq-back" id="nAqBack">‹ Retour</button>');
+    +(opt.next?'<button class="n-btn2 n-aq-home" id="nAqBack">‹ La saison</button><button class="n-go n-aq-next" id="nAqNext">'+opt.label+'</button>'
+      :'<button class="n-btn2 n-aq-back" id="nAqBack">‹ Retour</button>'));
   N.root.querySelectorAll('.n-aqc').forEach(b=>b.onclick=()=>{
     beep('click'); N.root.querySelectorAll('.n-aqc').forEach(x=>x.classList.remove('sel')); b.classList.add('sel');
     const k=b.dataset.k, l=NMP_LURES[k];
     nmp$('nAqDet').innerHTML=s.cards[k]?nmpCard(k):'<div class="n-lure lock"><div class="n-lr">'+NMP_RN[l.r]+'</div><div class="n-lp">'+nmpLureSvg('?','#1e293b',110)+'</div><h4>???</h4><p>Pas encore déjoué. Coupe ce piège pendant une journée pour gagner la carte.</p></div>';
   });
   nmp$('nAqBack').onclick=()=>{ beep('click'); (back||nmpHub)(); };
+  if(opt.next){
+    nmp$('nAqNext').onclick=()=>{ beep('click'); opt.next(); };
+    const first=N.root.querySelector('.n-aqc.fresh'); if(first){ first.click(); beep('coin'); }
+  }
 }
 
 /* ---- 14.16 LA FURIE DU PHISHER (le boss) ----
