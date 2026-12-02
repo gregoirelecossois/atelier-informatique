@@ -5620,16 +5620,16 @@ function ixNextPhase(){
   IX.phase++; IX.gen++; IX.busy=true; IX.deadline=null;
   IX.hVerdict=IX.hSosie=IX.hFile=IX.hForge=IX.hTimeout=null;
   const line=IX_LINES[IX.phase-2]||'GRRRR !';
-  const ar=document.getElementById('ixArena'); if(ar) ar.classList.add('rage');
+  /* Passage de phase = récompense d'une BONNE réponse : pas de tremblement,
+     pas de lueur rouge ni d'alarme (réservés aux erreurs, voir ixHurt). */
   ixSetFace(IX.phase>=4?'🤬':'😠');
-  banner('👾 « '+line+' »','bad'); beep('alarm'); screenShake();
+  banner('✅ Bien joué ! Phase '+IX.phase+'/5','good');
+  after(800, function(){ if(IX&&!IX.over) banner('👾 « '+line+' »'); });
   ixMusic(1+(IX.phase-1)*.07);
   ixTipSet(IX_TIPS[IX.phase-1]);
   ixHud();
   after(1700, function(){
     if(!IX||IX.over) return;
-    const a2=document.getElementById('ixArena');
-    if(a2&&IX.phase<5) a2.classList.remove('rage');
     IX.busy=false;
     ixStartPhase();
   });
