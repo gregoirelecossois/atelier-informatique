@@ -946,6 +946,69 @@
   .ix-zone .fg-out{min-height:42px;font-size:1rem;background:#fff;}
   .ix-zone .kw-zone{max-width:520px;}
   .ix-zone .kw-block{padding:7px 13px;font-size:.86rem;}
+  /* --- INFOX modes Normal / Héroïque : 1 scoop + 2 ou 3 résultats de recherche --- */
+  .ixs-wrap{width:min(960px,98%);display:flex;flex-direction:column;gap:5px;align-items:center;margin:auto;}
+  .ixs-wrap .ixv-scoop{padding:5px 12px;max-width:780px;}
+  .ixs-wrap .ixv-t{font-size:.98rem;}
+  .ixs-k{font-weight:900;font-size:.62rem;letter-spacing:.05em;color:#e11d48;text-transform:uppercase;}
+  /* arène plus compacte : 2 ou 3 sites doivent tenir sur un écran de 720 px de haut */
+  .ix-arena.sites{padding:6px 12px;gap:4px;}
+  .ix-arena.sites .ix-sprite{font-size:2rem;}
+  .ix-arena.sites .ix-timer{height:6px;}
+  .ix-arena.sites .ix-zone{justify-content:flex-start;padding:4px 0;}
+  .ix-arena.sites .pz-tip{margin:0;font-size:.74rem;}
+  .ixs-sites{width:100%;display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));}
+  .ixs-sites.n2{max-width:780px;}
+  .ixs-site{position:relative;background:#fff;border-radius:11px;text-align:left;color:var(--ink);display:flex;flex-direction:column;border:3px solid transparent;transition:border-color .3s;}
+  .ixs-url{display:flex;align-items:center;gap:5px;background:#eef2f7;border-radius:8px 8px 0 0;padding:4px 8px;font-weight:800;font-size:.66rem;color:#334155;word-break:break-all;}
+  .ixs-nolock{color:#b91c1c;font-size:.62rem;font-weight:900;flex:none;}
+  .ixs-body{padding:4px 9px 6px;display:flex;flex-direction:column;gap:1px;flex:1;}
+  .ixs-name{font-family:"Fredoka","Fluent Emoji",sans-serif;font-weight:600;font-size:.86rem;}
+  .ixs-title{font-weight:900;font-size:.78rem;color:#1d4ed8;text-decoration:underline;text-underline-offset:2px;}
+  .ixs-by{font-size:.64rem;font-weight:700;color:#8d9cab;}
+  .ixs-q{font-weight:700;font-size:.78rem;line-height:1.24;color:#1e3a5f;}
+  .ixs-site.shout .ixs-name,.ixs-site.shout .ixs-title{color:#c026d3;}
+  .ixs-site.shout .ixs-q{color:#b91c1c;}
+  .ixs-ad{margin-top:auto;background:repeating-linear-gradient(45deg,#fde047,#fde047 8px,#facc15 8px,#facc15 16px);color:#7c2d12;font-weight:900;font-size:.64rem;text-align:center;border-radius:7px;padding:3px;}
+  .ixs-badge{display:none;position:absolute;top:-11px;right:8px;font-weight:900;font-size:.66rem;border-radius:99px;padding:2px 9px;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3);}
+  .ixs-site.ok{border-color:#16a34a;} .ixs-site.ko{border-color:#ef4444;}
+  .ixs-site.ok .ixs-badge{display:block;background:#16a34a;} .ixs-site.ko .ixs-badge{display:block;background:#ef4444;}
+  .ixs-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
+  .ix-zone .ixs-btns .ap-btn{padding:7px 16px;font-size:.92rem;}
+  .ap-btn.unk{background:#64748b;}
+  .ixs-btns.done .ap-btn{opacity:.4;} .ixs-btns.done .ap-btn.pick{opacity:1;outline:4px solid #fde047;outline-offset:2px;}
+  /* popups centrales « Bien vu ! » / « Raté ! » */
+  .ixp{position:absolute;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:rgba(10,15,30,.45);animation:ixpInK .2s ease;pointer-events:none;}
+  .ixp.out{animation:ixpOutK .28s ease forwards;}
+  @keyframes ixpInK{from{opacity:0;}} @keyframes ixpOutK{to{opacity:0;}}
+  .ixp-card{border-radius:24px;padding:20px 42px;color:#fff;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.45);animation:ixpPopK .5s cubic-bezier(.2,1.6,.4,1);}
+  .ixp.good .ixp-card{background:linear-gradient(135deg,#16a34a,#22c55e);}
+  .ixp.bad .ixp-card{background:linear-gradient(135deg,#b91c1c,#ef4444);animation:ixpPopK .5s cubic-bezier(.2,1.6,.4,1),ixpWobK .5s .5s;}
+  .ixp-big{font-family:"Fredoka","Fluent Emoji",sans-serif;font-weight:700;font-size:2.5rem;line-height:1.1;}
+  .ixp-small{font-weight:800;font-size:1.02rem;margin-top:6px;}
+  @keyframes ixpPopK{0%{transform:scale(.3) rotate(-6deg);opacity:0;}100%{transform:scale(1) rotate(0);opacity:1;}}
+  @keyframes ixpWobK{25%{transform:rotate(-3deg);}75%{transform:rotate(3deg);}}
+  .ixp-spark{position:absolute;left:50%;top:50%;font-style:normal;font-size:1.4rem;animation:ixpSparkK .9s ease-out forwards;}
+  @keyframes ixpSparkK{0%{transform:translate(-50%,-50%) rotate(var(--a)) translateY(0);opacity:1;}100%{transform:translate(-50%,-50%) rotate(var(--a)) translateY(-180px);opacity:0;}}
+  /* tuto des indices (après une erreur) */
+  .ixt-dim{position:absolute;inset:0;z-index:60;background:rgba(8,12,24,.62);animation:ixpInK .3s ease;}
+  .ixt-k{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#fde047;color:#713f12;font-weight:900;border-radius:99px;padding:4px 15px;font-size:.9rem;white-space:nowrap;}
+  .ixt-spot{position:relative;z-index:62;border-radius:7px;outline:4px solid #fde047;outline-offset:2px;animation:ixtSpotK 1s ease-in-out infinite;}
+  .ixs-name.ixt-spot,.ixs-title.ixt-spot,.ixs-by.ixt-spot,.ixs-q.ixt-spot{background:#fff;}
+  .ixs-url.ixt-spot{background:#eef2f7;}
+  .ixs-key.ixt-spot{background:#fef08a;}
+  @keyframes ixtSpotK{0%,100%{box-shadow:0 0 0 0 rgba(253,224,71,.7);}50%{box-shadow:0 0 0 10px rgba(253,224,71,0);}}
+  .ixt-bub{position:absolute;z-index:70;max-width:290px;background:#fff;color:var(--ink);border-radius:14px;padding:8px 10px 8px 13px;text-align:left;box-shadow:0 8px 24px rgba(0,0,0,.4);display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px;animation:ixtBubK .35s cubic-bezier(.2,1.5,.4,1);}
+  @keyframes ixtBubK{from{transform:scale(.6);opacity:0;}}
+  .ixt-bub.below::before,.ixt-bub.above::after{content:"";position:absolute;left:calc(var(--ax) - 9px);border:9px solid transparent;}
+  .ixt-bub.below::before{top:-18px;border-bottom-color:#fff;}
+  .ixt-bub.above::after{bottom:-18px;border-top-color:#fff;}
+  .ixt-dots{width:100%;display:flex;gap:4px;} .ixt-dots i{width:16px;height:5px;border-radius:99px;background:#e2e8f0;} .ixt-dots i.on{background:#f59e0b;}
+  .ixt-txt{flex:1;font-weight:800;font-size:.98rem;line-height:1.3;}
+  .ixt-next{border:none;background:#2563eb;color:#fff;font-weight:900;border-radius:99px;width:34px;height:34px;cursor:pointer;flex:none;}
+  .ixt-final{left:50%;top:50%;transform:translate(-50%,-50%);max-width:440px;width:90%;flex-direction:column;align-items:stretch;text-align:center;padding:14px 18px;animation:none;}
+  .ixt-final .ixt-txt{font-size:1.12rem;} .ixt-ans{font-weight:900;color:#1e3a5f;}
+  .ixt-go{border:none;border-radius:14px;padding:11px 18px;font-family:"Fredoka","Fluent Emoji",sans-serif;font-weight:600;font-size:1.05rem;color:#fff;background:var(--red);cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25);}
 </style>
 <style>
   /* ===== Bascule police OpenDyslexic (accessibilité lecture/dyslexie) ===== */
@@ -1109,6 +1172,7 @@
 <script src="scripts/badges.js"></script>
 <script src="scripts/compte.js"></script>
 <script src="scripts/tuto.js"></script>
+<script src="scripts/infox-scoops.js"></script>
 
 <script>
 /* =========================================================
@@ -4055,11 +4119,11 @@ function pzFraudPage(f){
   }};
 }
 function nvBossMode(){ const m=store.get('nv_bossmode'); return PZ_MODES[m]?m:'normal'; }
-function bossModesHtml(){
+function bossModesHtml(subs){
   const cur=nvBossMode();
   return '<p style="font-weight:800;margin:10px 0 0">Choisis ta difficulté :</p><div class="pz-modes">'
     +Object.keys(PZ_MODES).map(function(k){ const m=PZ_MODES[k];
-      return '<button class="pz-mode'+(k===cur?' sel':'')+'" data-pzmode="'+k+'">'+m.emoji+' '+m.label+'<small>'+m.sub+'</small></button>';
+      return '<button class="pz-mode'+(k===cur?' sel':'')+'" data-pzmode="'+k+'">'+m.emoji+' '+m.label+'<small>'+((subs&&subs[k])||m.sub)+'</small></button>';
     }).join('')+'</div>';
 }
 function bindBossModes(){
@@ -5484,11 +5548,17 @@ function fabriqueRun(done){
 }
 
 /* ===== BOSS FINAL : INFOX 👾 (medley spiralaire, 5 phases) ===== */
+/* fmt 'preuve' : 1 scoop + 1 preuve déjà choisie, VRAI/FAUX (l'ancien mode Normal).
+   fmt 'sites'  : 1 scoop + 2 ou 3 résultats de recherche à juger, VRAI/FAUX/ON NE PEUT PAS SAVOIR,
+                  popup centrale + tuto des indices après une erreur (scripts/infox-scoops.js).
+   vtime : chrono des scoops de la phase 2 (0 = pas de chrono). */
 const IX_MODES={
-  tranquille:{hearts:4, spd:.78, pop:1, tmul:1.4},
-  normal:    {hearts:3, spd:1,   pop:2, tmul:1},
-  heroique:  {hearts:2, spd:1.3, pop:3, tmul:.72}
+  tranquille:{hearts:3, spd:1,   pop:2, tmul:1,   fmt:'preuve', vtime:16000},
+  normal:    {hearts:3, spd:1,   pop:2, tmul:1,   fmt:'sites',  vtime:0},
+  heroique:  {hearts:2, spd:1.3, pop:3, tmul:.72, fmt:'sites',  vtime:30000}
 };
+/* sous-titres du choix de difficulté, propres à INFOX */
+const IX_MODE_SUBS={tranquille:'1 preuve · VRAI ou FAUX', normal:'Compare 2 sites', heroique:'Enquête sur 3 sites'};
 const IXPROOF={
   musee:   {src:'🚀 www.musee-espace.fr', q:'« Le musée ne ferme PAS : une nouvelle salle Mars ouvrira en 2027 ! »'},
   panda:   {src:'🐼 www.zanimo.fr/panda', q:'« Poids : jusqu\'à 100 kilos. »'},
@@ -5527,6 +5597,7 @@ const IX_TIPS=[
   'Bloque .exe, .bat, doubles extensions.',
   'Forge la clé Ultra 💪 !'
 ];
+const IX_ADVICE_SITES='Ne crois que les sites fiables.';
 const IX_ADVICE=[
   'Lis la preuve, puis tranche.',
   'Vise toujours la vraie croix.',
@@ -5555,7 +5626,7 @@ window.onTtsEnd=function(){
   if(ixAudio) ixAudio.volume=.5;
 };
 function ixArenaHtml(){
-  return '<div class="pz-arena ix-arena" id="ixArena">'
+  return '<div class="pz-arena ix-arena'+(IX.md.fmt==='sites'?' sites':'')+'" id="ixArena">'
     +'<button class="pz-fs-btn" id="pzFsBtn" title="Plein écran">⛶</button>'
     +'<div class="ix-top">'
     +'<div class="pz-sprite ix-sprite" id="ixSprite">👾<span class="pz-face" id="ixFace">😈</span></div>'
@@ -5565,7 +5636,7 @@ function ixArenaHtml(){
     +'<div class="pz-hearts" id="ixHearts"></div>'
     +'</div></div>'
     +'<div class="ix-zone" id="ixZoneEl"></div>'
-    +'<p class="pz-tip" id="ixTip">💡 '+IX_TIPS[0]+'</p>'
+    +'<p class="pz-tip" id="ixTip">💡 '+ixTipFor(1)+'</p>'
     +'</div>';
 }
 function ixZone(html){ const z=document.getElementById('ixZoneEl'); if(z) z.innerHTML=html; }
@@ -5626,7 +5697,7 @@ function ixNextPhase(){
   banner('✅ Bien joué ! Phase '+IX.phase+'/5','good');
   after(800, function(){ if(IX&&!IX.over) banner('👾 « '+line+' »'); });
   ixMusic(1+(IX.phase-1)*.07);
-  ixTipSet(IX_TIPS[IX.phase-1]);
+  ixTipSet(ixTipFor(IX.phase));
   ixHud();
   after(1700, function(){
     if(!IX||IX.over) return;
@@ -5636,8 +5707,12 @@ function ixNextPhase(){
 }
 function ixStartPhase(){
   if(!IX||IX.over) return;
-  if(IX.phase===1){ ixPhaseVerdicts(IX_P1, false); banner('📁 Lis la PREUVE, puis tranche !','good'); }
-  else if(IX.phase===2){ ixPhaseVerdicts(IX_P2, true); ixStormLoop(); }
+  const sites=IX.md.fmt==='sites';
+  if(IX.phase===1){
+    if(sites){ ixPhaseSites(false); banner('🔎 Vérifie les sources, puis tranche !','good'); }
+    else { ixPhaseVerdicts(IX_P1, false); banner('📁 Lis la PREUVE, puis tranche !','good'); }
+  }
+  else if(IX.phase===2){ if(sites) ixPhaseSites(true); else ixPhaseVerdicts(IX_P2, true); ixStormLoop(); }
   else if(IX.phase===3) ixPhaseSosies();
   else if(IX.phase===4) ixPhaseBombard();
   else ixPhaseFinale();
@@ -5663,7 +5738,7 @@ function ixPhaseVerdicts(ids, timed){
     cur=CLAIMS.find(function(c){ return c.id===id; });
     lock=false;
     ixZone(ixVerdictHtml(cur, timed));
-    if(timed){ IX.tTotal=Math.round(11000*IX.md.tmul); IX.deadline=Date.now()+IX.tTotal; }
+    if(timed){ IX.tTotal=IX.md.vtime||11000; IX.deadline=Date.now()+IX.tTotal; }
   }
   IX.hTimeout=function(){
     if(!IX||IX.over||IX.gen!==g||lock||!cur) return;
@@ -5671,10 +5746,10 @@ function ixPhaseVerdicts(ids, timed){
     if(!ixHurt('⏱ Trop lent !')) return;
     show();
   };
-  IX.hVerdict=function(saysTrue, el){
+  IX.hVerdict=function(ans, el){
     if(!IX||IX.over||IX.gen!==g||lock||!cur) return;
     lock=true; IX.deadline=null;
-    if(saysTrue===cur.truth){
+    if((ans==='vrai')===cur.truth){
       banner(cur.truth?'✅ Info confirmée !':'🎯 Rumeur démentie !','good');
       ixDamage(el);
       if(IX&&!IX.over&&IX.gen===g) after(650, show);
@@ -5692,6 +5767,173 @@ function ixStormLoop(){
     if(!IX||IX.over||IX.busy||IX.gen!==g) return;
     if(B.popups.length<3) spawnPopup(ixPopupDef());
   });
+}
+/* ----- Modes Normal / Héroïque : 1 scoop + 2 ou 3 résultats de recherche (scripts/infox-scoops.js) ----- */
+function ixTipFor(ph){
+  if(IX && IX.md.fmt==='sites' && ph<=2)
+    return IX.md.key==='heroique' ? 'Qui peux-tu croire ? Un cadenas ou un beau nom ne suffisent pas.' : 'Qui peux-tu croire ? Seulement les sites fiables.';
+  return IX_TIPS[ph-1];
+}
+function ixDraw(){
+  if(!IX.pool || !IX.pool.length) IX.pool=shuffle(((window.IX_BANK||{})[IX.md.key]||[]).slice());
+  return IX.pool.shift();
+}
+function ixSiteHtml(x){
+  const q=x.q.replace(/\[\[(.+?)\]\]/g,'<span class="ixs-key">$1</span>');
+  return '<div class="ixs-site'+(x.sh?' shout':'')+'" data-ok="'+(x.ok?1:0)+'">'
+    +'<div class="ixs-url">'+(x.nl?'<b class="ixs-nolock">⚠️ Non sécurisé</b><span>http://'+x.u+'</span>':'<span>🔒</span><span>'+x.u+'</span>')+'</div>'
+    +'<div class="ixs-body"><div class="ixs-name">'+x.n+'</div><div class="ixs-title">'+x.ti+'</div>'
+    +'<div class="ixs-by">'+x.by+'</div><div class="ixs-q">'+q+'</div>'
+    +(x.ad?'<div class="ixs-ad">'+x.ad+'</div>':'')+'</div>'
+    +'<span class="ixs-badge">'+(x.ok?'✅ Fiable':'⚠️ Pas fiable')+'</span></div>';
+}
+function ixScoopHtml(sc, timed){
+  const parts=(1000+Math.floor(Math.random()*60000)).toLocaleString('fr-FR');
+  return '<div class="ixs-wrap">'
+    +'<div class="ixv-scoop"><div class="ixv-t">'+sc.t+'</div>'
+    +'<div class="ixv-m"><b class="ixs-k">📢 Scoop d\'INFOX</b> · '+(sc.m||'Scoopz · auteur : anonyme · 📢 '+parts+' partages')+'</div></div>'
+    +(timed?'<div class="ix-timer" id="ixTimerWrap"><i id="ixTimer" style="width:100%"></i></div>':'')
+    +'<div class="ixs-sites n'+sc.s.length+'">'+sc.s.map(ixSiteHtml).join('')+'</div>'
+    +'<div class="ixs-btns" id="ixsBtns"><button class="ap-btn yes" data-act="arc" data-arg="v:vrai">✅ VRAI</button>'
+    +'<button class="ap-btn no" data-act="arc" data-arg="v:faux">❌ FAUX</button>'
+    +'<button class="ap-btn unk" data-act="arc" data-arg="v:inconnu">🤷 ON NE PEUT PAS SAVOIR</button></div>'
+    +'</div>';
+}
+/* affiche un scoop en haut de la zone (le tuto a pu la faire défiler) */
+function ixShowScoop(sc, timed){
+  ixZone(ixScoopHtml(sc, timed));
+  const z=document.getElementById('ixZoneEl'); if(z) z.scrollTop=0;
+}
+function ixMarkSite(i){
+  const s=document.querySelectorAll('#ixZoneEl .ixs-site')[i];
+  if(s) s.classList.add(s.getAttribute('data-ok')==='1'?'ok':'ko');
+}
+function ixMarkAll(){ document.querySelectorAll('#ixZoneEl .ixs-site').forEach(function(s,i){ ixMarkSite(i); }); }
+function ixMarkPick(el){
+  const b=document.getElementById('ixsBtns'); if(b) b.classList.add('done');
+  const btn=el&&el.closest?el.closest('.ap-btn'):null; if(btn) btn.classList.add('pick');
+}
+/* popup centrale, puis then() */
+function ixPop(kind, big, small, ms, then){
+  const ar=document.getElementById('ixArena'); if(!ar){ if(then) then(); return; }
+  const p=document.createElement('div'); p.className='ixp '+kind;
+  p.innerHTML='<div class="ixp-card"><div class="ixp-big">'+big+'</div><div class="ixp-small">'+small+'</div></div>';
+  if(kind==='good'){ for(let k=0;k<14;k++){ const c=document.createElement('i'); c.className='ixp-spark';
+    c.style.setProperty('--a',(k*360/14)+'deg'); c.textContent=['⭐','✨','💥'][k%3]; p.appendChild(c); } }
+  ar.appendChild(p);
+  setTimeout(function(){ p.classList.add('out'); setTimeout(function(){ try{p.remove();}catch(e){} if(then) then(); },280); }, ms);
+}
+/* bonne réponse : popup « Bien vu ! », puis 1 PV en moins, puis next() */
+function ixHit(el, next){
+  if(!IX||IX.over) return;
+  const g=IX.gen, me=IX;   /* me : ce combat-ci (pas un combat relancé entre-temps) */
+  IX.busy=true; IX.deadline=null;
+  beep('ding');
+  ixPop('good','🎯 Bien vu !','INFOX perd 1 PV 👾💥',1300,function(){
+    if(IX!==me||IX.over||IX.gen!==g) return;
+    ixMarkAll();
+    IX.busy=false;
+    ixDamage(el);
+    if(next && IX && !IX.over && IX.gen===g) after(700, next);
+  });
+}
+/* erreur : un cœur en moins (tremblement + rouge), popup « Raté ! », tuto des indices, puis next().
+   Le combat (pop-ups, attaques, chrono) est en pause jusqu'à la fin du tuto. */
+function ixMiss(big, sc, next){
+  if(!IX||IX.over) return;
+  const g=IX.gen, me=IX;
+  IX.busy=true; IX.deadline=null;
+  IX.hearts--;
+  beep('alarm'); screenShake(); redFlash();
+  ixFaceFlash('😂'); ixHud();
+  const last=IX.hearts<=0;
+  ixPop('bad', big||'💔 Raté !', last?'Plus de cœur… Regardons pourquoi.':'Tu perds un cœur. Regardons pourquoi…', 1700, function(){
+    if(IX!==me||IX.over) return;
+    ixTuto(sc, function(){
+      if(IX!==me||IX.over) return;
+      if(last){ ixDefeat(); return; }
+      IX.busy=false;
+      if(IX.gen===g) next();
+    });
+  });
+}
+function ixTuto(sc, done){
+  const ar=document.getElementById('ixArena');
+  if(!IX||IX.over||!ar){ return; }
+  const tok=IX.tutoTok=(IX.tutoTok||0)+1;
+  B.popups=[]; renderPopups();
+  const dim=document.createElement('div'); dim.className='ixt-dim';
+  dim.innerHTML='<div class="ixt-k">🔎 Regardons les indices</div>'; ar.appendChild(dim);
+  const steps=sc.tu; let i=0, t=null;
+  function alive(){ return IX && !IX.over && IX.tutoTok===tok && document.body.contains(dim); }
+  function clear(){ ar.querySelectorAll('.ixt-spot').forEach(function(e){ e.classList.remove('ixt-spot'); }); ar.querySelectorAll('.ixt-bub').forEach(function(b){ b.remove(); }); }
+  function dots(){ return '<div class="ixt-dots">'+steps.map(function(x,k){ return '<i class="'+(k<=i?'on':'')+'"></i>'; }).join('')+'</div>'; }
+  function finish(){ if(!alive()) return; clearTimeout(t); clear(); dim.remove(); IX.tutoTok++; done(); }
+  function step(){
+    if(!alive()) return;
+    clearTimeout(t); clear();
+    const st=steps[i];
+    const b=document.createElement('div');
+    if(st[0]===null){
+      ixMarkAll();
+      b.className='ixt-bub ixt-final';
+      b.innerHTML=dots()+'<div class="ixt-txt">'+st[2]+'</div>'
+        +'<div class="ixt-ans">Bonne réponse : '+({vrai:'✅ VRAI',faux:'❌ FAUX',inconnu:'🤷 ON NE PEUT PAS SAVOIR'})[sc.r]+'</div>'
+        +'<button class="ixt-go">⚔️ Je reprends le combat</button>';
+      ar.appendChild(b);
+      b.querySelector('.ixt-go').onclick=function(e){ e.stopPropagation(); beep('click'); finish(); };
+      return;
+    }
+    const site=document.querySelectorAll('#ixZoneEl .ixs-site')[st[0]];
+    const sel={url:'.ixs-url',name:'.ixs-name',title:'.ixs-title',by:'.ixs-by',q:'.ixs-q',key:'.ixs-key',ad:'.ixs-ad'}[st[1]];
+    const el=site && site.querySelector(sel);
+    if(!el){ i++; step(); return; }
+    ixMarkSite(st[0]);
+    try{ el.scrollIntoView({block:'nearest'}); }catch(e){}
+    el.classList.add('ixt-spot');
+    b.className='ixt-bub';
+    b.innerHTML=dots()+'<div class="ixt-txt">'+(site.getAttribute('data-ok')==='1'?'✅ ':'⚠️ ')+st[2]+'</div><button class="ixt-next" title="Suivant">▶</button>';
+    ar.appendChild(b);
+    b.querySelector('.ixt-next').onclick=function(e){ e.stopPropagation(); i++; step(); };
+    /* placement de la bulle sous l'élément (ou au-dessus s'il n'y a pas la place) — en px de l'arène,
+       qui peut être mise à l'échelle en plein écran */
+    const ra=ar.getBoundingClientRect(), re=el.getBoundingClientRect();
+    const k=ra.width/(ar.offsetWidth||ra.width)||1;
+    const W=ar.offsetWidth, H=ar.offsetHeight, bw=b.offsetWidth, bh=b.offsetHeight;
+    const ex=(re.left-ra.left)/k, ey=(re.top-ra.top)/k, ew=re.width/k, eh=re.height/k;
+    let x=Math.max(8, Math.min(ex+ew/2-bw/2, W-bw-8));
+    let y=ey+eh+14, below=true;
+    if(y+bh>H-6){ y=ey-bh-14; below=false; }
+    b.style.left=x+'px'; b.style.top=Math.max(6,y)+'px';
+    b.classList.add(below?'below':'above');
+    b.style.setProperty('--ax', Math.max(14, Math.min(bw-14, ex+ew/2-x))+'px');
+    t=setTimeout(function(){ i++; step(); }, 3000);
+  }
+  setTimeout(step, 650);
+}
+function ixPhaseSites(timed){
+  const g=IX.gen;
+  let cur=null, lock=false;
+  function show(){
+    if(!IX||IX.over||IX.gen!==g) return;
+    cur=ixDraw(); lock=false;
+    const t=timed && IX.md.vtime>0;
+    ixShowScoop(cur, t);
+    if(t){ IX.tTotal=IX.md.vtime; IX.deadline=Date.now()+IX.tTotal; }
+  }
+  IX.hTimeout=function(){
+    if(!IX||IX.over||IX.gen!==g||lock||!cur) return;
+    lock=true; ixMarkPick(null);
+    ixMiss('⏱ Trop lent !', cur, show);
+  };
+  IX.hVerdict=function(ans, el){
+    if(!IX||IX.over||IX.gen!==g||lock||!cur) return;
+    lock=true; IX.deadline=null;
+    ixMarkPick(el);
+    if(ans===cur.r) ixHit(el, show);
+    else ixMiss(null, cur, show);
+  };
+  show();
 }
 function ixPhaseSosies(){
   const g=IX.gen, need=IX.cut[2]-IX.cut[1];
@@ -5811,11 +6053,24 @@ function ixPhaseFinale(){
   function drawFinal(){
     if(!IX||IX.over||IX.gen!==g) return;
     stepB=true;
+    if(IX.md.fmt==='sites'){
+      /* dernier verdict au format « sites » : un scoop de plus, tuto si erreur */
+      let sc=null;
+      const showF=function(){ if(!IX||IX.over||IX.gen!==g) return; sc=ixDraw(); locked=false; ixShowScoop(sc, false); };
+      IX.hVerdict=function(ans, el){
+        if(!IX||IX.over||IX.gen!==g||locked||!sc) return;
+        locked=true; ixMarkPick(el);
+        if(ans===sc.r) ixHit(el, null); else ixMiss(null, sc, showF);
+      };
+      showF();
+      banner('🗞️ Un DERNIER verdict !','bad');
+      return;
+    }
     const c=CLAIMS.find(function(x){ return x.id===IX_FINAL; });
     ixZone(ixVerdictHtml(c, false));
-    IX.hVerdict=function(saysTrue, el){
+    IX.hVerdict=function(ans, el){
       if(!IX||IX.over||IX.gen!==g||locked) return;
-      if(saysTrue===c.truth){ locked=true; banner('🏁 DERNIER COUP !','good'); ixDamage(el); }
+      if((ans==='vrai')===c.truth){ locked=true; banner('🏁 DERNIER COUP !','good'); ixDamage(el); }
       else { ixHurt(c.truth?'C\'était VRAI !':'C\'était FAUX !'); }
     };
     banner('🗞️ Un DERNIER verdict !','bad');
@@ -5870,7 +6125,7 @@ function ixVictory(){
 function ixDefeat(){
   if(!IX||IX.over) return;
   IX.over=true; _missionDone=true;
-  const advice=IX_ADVICE[IX.phase-1]||IX_ADVICE[0];
+  const advice=(IX.md.fmt==='sites'&&IX.phase<=2)?IX_ADVICE_SITES:(IX_ADVICE[IX.phase-1]||IX_ADVICE[0]);
   clearTimers(); ixMusicStop(); pzFsTeardown();
   B.popups=[]; renderPopups();
   beep('alarm'); screenShake(); redFlash();
@@ -5888,9 +6143,11 @@ function ixDefeat(){
 function infoxBossRun(){
   const k=nvBossMode();
   const md=Object.assign({key:k, label:PZ_MODES[k].label}, IX_MODES[k]);
+  /* si la banque de scoops n'a pas pu être chargée, on retombe sur le format « preuve » */
+  if(md.fmt==='sites' && !(window.IX_BANK && IX_BANK[k] && IX_BANK[k].length)) md.fmt='preuve';
   IX={md:md, gen:0, phase:1, hp:22, max:22, cut:[5,9,15,20,22], hearts:md.hearts, maxHearts:md.hearts,
       face:'😈', over:false, busy:false, charging:false, boost:false, deadline:null, tTotal:1,
-      hVerdict:null, hSosie:null, hFile:null, hForge:null, hTimeout:null};
+      hVerdict:null, hSosie:null, hFile:null, hForge:null, hTimeout:null, pool:null, tutoTok:0};
   ARC.screenHtml=ixArenaHtml();
   renderViewport();
   ixHud(); pzFsSetup(); ixMusic(1);
@@ -5926,7 +6183,7 @@ function infoxBossRun(){
   });
   ARC.onAction=function(arg, el){
     if(!IX||IX.over||IX.busy) return;
-    if(arg.indexOf('v:')===0 && IX.hVerdict) IX.hVerdict(arg.slice(2)==='vrai', el);
+    if(arg.indexOf('v:')===0 && IX.hVerdict) IX.hVerdict(arg.slice(2), el);
     else if(arg.indexOf('s:')===0 && IX.hSosie) IX.hSosie(arg.slice(2)==='sur', el);
     else if(arg.indexOf('w:')===0 && IX.hFile) IX.hFile(arg.slice(2), el);
     else if(arg.indexOf('f:')===0 && IX.hForge) IX.hForge(arg.slice(2), el);
@@ -6253,9 +6510,10 @@ const LEVELS=[
       seed:{tabs:['goupil.jeu']},
       run:function(done){ fabriqueRun(done); }},
     {kind:'game',exam:true,mode:'boss',bossmode:true,label:'Boss final',emoji:'👾',title:'INFOX, le semeur de rumeurs',
-      intro:'5 phases, tout ce que tu as appris. Lis la preuve, tranche, survis !',
+      intro:'5 phases, tout ce que tu as appris. Vérifie les sources, tranche, survis !',
       goal:'Vide les PV d\'INFOX !',
-      hint:'Preuve avant verdict · croix ✕ · adresses sosies · bloque les .exe · forge Ultra.',
+      hint:'Sources fiables avant verdict · croix ✕ · adresses sosies · bloque les .exe · forge Ultra.',
+      modeSubs:IX_MODE_SUBS,
       seed:{tabs:['goupil.jeu']},
       run:function(){ infoxBossRun(); }}
   ]}
@@ -6490,7 +6748,7 @@ function openRoundPopup(){
     +(s.intro?'<p>'+s.intro+'</p>':'')
     +objFollowHtml((s.objectives||[]).length)   // pas la liste des objectifs : ils s'affichent un par un en haut
     +'</div>'
-    +(s.bossmode?bossModesHtml():'')
+    +(s.bossmode?bossModesHtml(s.modeSubs):'')
     +'<div class="m-actions"><button class="m-btn primary'+(boss?' boss':(exam?' test':''))+'" id="goBtn">'
     +(boss?'À l\'attaque ! ⚔️':(game?(s._launched?'Reprendre 🎮':'GO ! 🎮'):'C\'est parti ! 🚀'))+'</button></div>';
   modal.dataset.ttsText = s.title + '. ' + (s.intro||'') + ((s.objectives||[]).length ? ' ' + objFollowText((s.objectives||[]).length) : '');
