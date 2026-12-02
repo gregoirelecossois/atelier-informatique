@@ -710,6 +710,30 @@
   .n-seau .n-se{font-weight:800;color:#86efac;}
   .n-seau small{width:100%;color:#fde68a;font-weight:700;font-size:13px;}
   .n-hub-btns{position:absolute;right:40px;bottom:38px;display:flex;gap:14px;align-items:center;}
+  /* choix du mode (Facile / Moyen / Difficile) */
+  .n-modes{display:flex;gap:10px;margin-top:12px;}
+  .nmp .n-md{flex:1;background:rgba(255,255,255,.72);border:3px solid transparent;border-radius:14px;padding:6px 10px 7px;text-align:left;color:#0f172a;
+    box-shadow:0 5px 0 rgba(2,6,23,.3);transition:transform .15s;}
+  .nmp .n-md:hover{transform:translateY(-2px);}
+  .nmp .n-md.sel{background:#fff;border-color:#fbbf24;}
+  .n-md b{display:block;font:600 19px "Fredoka","Fluent Emoji",sans-serif;}
+  .n-md small{display:block;font:700 12.5px/1.3 "Nunito";color:#475569;}
+  .n-md:not(.sel) b{color:#475569;}
+  /* les bouées (erreurs permises dans une journée) */
+  .n-bu{display:inline-block;transition:filter .3s,opacity .3s;}
+  .n-bu.off{filter:grayscale(1);opacity:.35;}
+  .n-lives{gap:1px;}
+  .n-lives .n-bu{font-size:21px;line-height:1;}
+  .n-gz-rule .n-bu{font-size:19px;vertical-align:-3px;}
+  .n-lives span:last-child{margin-left:5px;}
+  .n-gz-rule{position:absolute;left:50%;transform:translateX(-50%);bottom:34px;z-index:3;background:rgba(2,6,23,.78);color:#fff;border-radius:99px;
+    padding:8px 18px;font-weight:800;font-size:15px;white-space:nowrap;}
+  .n-bil-bg.n-lost-bg{background:linear-gradient(#7f1d1d,#1c0a0a);}
+  .n-lostc{background:#fee2e2;}
+  .n-lostc .n-sig{text-align:right;}
+  .n-gift{background:#fef3c7;border-radius:12px;padding:8px 12px;font-weight:800;margin:-6px 0 14px;}
+  #nfOkP.n-hurt{animation:nHurt .7s;}
+  @keyframes nHurt{0%,100%{background:rgba(255,255,255,.12);}30%{background:#dc2626;}}
 
   /* ===== la Gazette ===== */
   .n-gz-bg,.n-bil-bg,.n-aq-bg{position:absolute;inset:0;}
@@ -881,6 +905,7 @@
   .n-verdict h3{margin:0 46px 6px 0;font:600 24px "Fredoka","Fluent Emoji",sans-serif;}
   .n-verdict p{margin:0 0 6px;font-weight:700;font-size:16px;line-height:1.35;}
   .n-verdict .n-vs{opacity:.88;font-size:14.5px;}
+  .n-verdict .n-lifel{font-weight:900;color:#fde68a;margin:2px 0 0;}
   .n-verdict .n-next{margin-top:6px;background:#fff;color:#111;font:600 19px "Fredoka",sans-serif;padding:10px 18px;border-radius:12px;float:right;}
   .n-callbox{position:absolute;left:868px;top:64px;width:310px;height:520px;border-radius:40px;z-index:12;display:none;
     background:linear-gradient(#1e3a8a,#0f172a);color:#fff;text-align:center;padding:56px 22px;box-shadow:0 24px 50px rgba(0,0,0,.55);}
@@ -4722,7 +4747,9 @@ const NMP_LURE_IDS=Object.keys(NMP_LURES);
    Liens : [[texte affiché|vraie adresse]]  ·  bouton : {{texte|vraie adresse}}
    « |ok » à la fin : lien honnête. Une pièce jointe : att:{n, s}.
    why : 4 raisons proposées quand on coupe (1 = vraie raison).
-   ko  : ce que raconte le poisson s'il s'est fait avoir (lettre du lendemain). */
+   ko  : ce que raconte le poisson s'il s'est fait avoir (lettre du lendemain).
+   ez / hd : champs remplacés en mode Facile (textes courts, indices évidents)
+             ou Difficile (pièges plus rusés). only:'hard' : message du mode Difficile seulement. */
 const NMP_DAYS=[
 /* ================= LUNDI ================= */
 { jour:'Lundi', theme:'Trop beau pour être vrai', ic:'🎁',
@@ -4735,7 +4762,15 @@ const NMP_DAYS=[
   tipFirst:'Lis le message et le carnet. Normal ? « Il peut mordre ». Ça cloche ? « Je coupe la ligne ». Un doute ? « Vérifier ».',
   first:'d1a',
   pool:[
-  {id:'d1a',f:'kevin',scam:1,lure:'robux',app:'dm',net:'insta',from:'roblox.cadeaux.officiel',name:'Roblox Cadeaux 🎁',when:'17:42',
+  {id:'d1a',
+   ez:{body:'🎁 Tu as gagné <b>10 000 Robux</b> ! Clique vite 👉 [[robux-gratuits.com|robux-gratuits.com/connexion]]'},
+   hd:{app:'mail',fromN:'Roblox',fromA:'events@roblox-rewards.com',col:'#111827',btn:'#111827',subj:'Ton bonus anniversaire t\'attend',
+     say:'800 Robux de bonus ? Trop bien !',
+     ctx:[['Il joue à','Roblox, tous les soirs (Kevin_2012)'],['Roblox écrit depuis','no-reply@roblox.com']],
+     body:'<p>Bonjour Kevin_2012,</p><p>Pour fêter les 20 ans de Roblox, les joueurs actifs reçoivent un bonus de <b>800 Robux</b>.</p><p>Valide-le depuis ton compte avant dimanche :</p>{{Récupérer mon bonus|roblox.com.rewards-event.net/login}}<p class="n-small">Roblox Corporation</p>',
+     why:[['🔗 Le lien finit par rewards-event.net',1],['📧 L\'adresse n\'est pas celle de Roblox',1],['👤 Le mail connaît son pseudo',0],['🎂 Ça parle d\'un anniversaire',0]],
+     ok:'Même avec son vrai pseudo : l\'adresse et le lien ne sont pas ceux de Roblox. Le faux site vole les comptes.'},
+   f:'kevin',scam:1,lure:'robux',app:'dm',net:'insta',from:'roblox.cadeaux.officiel',name:'Roblox Cadeaux 🎁',when:'17:42',
    say:'10 000 Robux ?! C\'est mon jour de chance !',
    ctx:[['Il joue à','Roblox, tous les soirs'],['Les concours','N\'en fait jamais']],
    body:'🎁 Bravo ! Tu fais partie des 100 gagnants de <b>10 000 Robux</b> ! Pour les recevoir, connecte-toi avec ton compte Roblox ici 👉 [[robux-gratuits.com/connexion|robux-gratuits.com/connexion]]',
@@ -4743,7 +4778,13 @@ const NMP_DAYS=[
    ver:['Kévin demande à son grand frère','« Des Robux gratuits ? C\'est le piège le plus connu ! »'],
    ok:'On ne gagne pas à un jeu auquel on n\'a pas joué. Et le lien mène vers un faux site qui vole les comptes.',
    ko:'J\'ai tapé mon mot de passe… Le lendemain, on m\'avait volé mon compte Roblox et tous mes objets 😭'},
-  {id:'d1b',f:'lou',scam:1,lure:'influ',app:'dm',net:'insta',from:'lea.makeup.officiel',name:'Léa Makeup ✨',when:'19:05',
+  {id:'d1b',
+   ez:{body:'Tu as gagné mon concours 🎉 Paie juste <b>2,99 €</b> de frais de port 👉 [[lea-cadeaux.shop|lea-cadeaux.shop/livraison]]'},
+   hd:{from:'leamakeup_',name:'Léa Makeup',
+     body:'Coucou Lou ! 💄 Merci d\'avoir participé à mon concours de la rentrée : tu fais partie des 10 gagnantes ! Pour recevoir ton coffret, confirme ton adresse sur le formulaire de mon partenaire 👉 [[leamakeup.fr/gagnantes|lea-makeup-gagnantes.shop/adresse]] Bisous ✨',
+     why:[['👤 Le compte est leamakeup_, pas @leamakeup',1],['🔗 Le lien mène vers un autre site',1],['🎉 Lou a vraiment joué au concours',0],['💄 Ça parle de maquillage',0]],
+     ok:'Un faux compte presque identique, et un lien qui mène ailleurs. Le formulaire finit toujours par demander une carte bancaire.'},
+   f:'lou',scam:1,lure:'influ',app:'dm',net:'insta',from:'lea.makeup.officiel',name:'Léa Makeup ✨',when:'19:05',
    say:'J\'ai gagné le concours de Léa ?! Trop bien !',
    ctx:[['Ce mois-ci','A joué au concours de Léa Makeup'],['Le vrai compte de Léa','@leamakeup (1,2 M d\'abonnés)']],
    body:'Coucou ! 🎉 Tu as gagné mon concours ! Ton coffret maquillage t\'attend 💄 Il reste juste les frais de port : <b>2,99 €</b> ici 👉 [[lea-cadeaux.shop/livraison|lea-cadeaux.shop/livraison]]',
@@ -4751,7 +4792,17 @@ const NMP_DAYS=[
    ver:['Lou va sur le vrai compte @leamakeup','« Attention aux faux comptes ! Je ne demande jamais de frais de port. »'],
    ok:'Le nom ressemble, mais ce n\'est pas le vrai compte. Et un vrai cadeau ne se paie pas.',
    ko:'J\'ai payé 2,99 €… puis 49 € ont été prélevés sur la carte de mes parents. Je n\'ai jamais reçu de coffret.'},
-  {id:'d1c',f:'merou',scam:1,lure:'prince',app:'mail',fromN:'Prince Youssef Al-Fayeed',fromA:'prince.youssef@royal-office-mail.com',col:'#a16207',when:'08:31',
+  {id:'d1c',
+   ez:{body:'<p>Je suis un prince. Je vous donne <b>900 000 €</b> !</p><p>Envoyez-moi juste <b>300 €</b> de frais.</p>'},
+   hd:{fromN:'Maître Bernard Lefort',fromA:'etude.lefort@notaires-succession.org',col:'#334155',subj:'Succession de M. Albert Mérou',
+     say:'Un héritage ? Je ne savais pas que j\'avais de la famille…',
+     ctx:[['Sa famille','Ne connaît aucun Albert Mérou'],['Un vrai notaire','Reçoit à son étude, ne fait jamais payer par mail']],
+     body:'<p>Monsieur,</p><p>Notre étude est chargée de la succession de M. Albert Mérou, décédé sans héritier direct. Vous êtes désigné bénéficiaire d\'un montant de <b>186 000 €</b>.</p><p>Pour ouvrir le dossier, merci de régler les frais d\'enregistrement (<b>480 €</b>) et de nous envoyer une copie de votre pièce d\'identité.</p><p>Maître B. Lefort</p>',
+     why:[['💶 Il faut payer avant de toucher l\'argent',1],['👴 Il ne connaît aucun Albert Mérou',1],['⚖️ Le message vient d\'un notaire',0],['📝 Le message est poli',0]],
+     ver:['M. Mérou appelle la Chambre des notaires','« Aucun Maître Lefort chez nous. C\'est une arnaque à l\'héritage. »'],
+     ok:'L\'héritage tombé du ciel, c\'est le prince déguisé en notaire. Un vrai notaire ne fait jamais payer d\'avance par mail.',
+     ko:'J\'ai payé 480 € et envoyé ma carte d\'identité. Maintenant, quelqu\'un prend des crédits à mon nom !'},
+   f:'merou',scam:1,lure:'prince',app:'mail',fromN:'Prince Youssef Al-Fayeed',fromA:'prince.youssef@royal-office-mail.com',col:'#a16207',when:'08:31',
    subj:'CONFIDENTIEL : une proposition pour vous',
    say:'900 000 € pour moi ? Je pourrais refaire toute la maison !',
    ctx:[['Il connaît','Aucun prince'],['Son argent','Ses petites économies de retraité']],
@@ -4760,7 +4811,15 @@ const NMP_DAYS=[
    ver:['M. Mérou en parle à sa voisine','« Le prince ? Il a écrit à tout l\'immeuble ! »'],
    ok:'Personne ne donne des millions à un inconnu. Les « frais » à payer d\'abord, c\'est le piège.',
    ko:'J\'ai envoyé 300 € de frais. Puis 500 €. Puis 1 000 €… Je n\'ai jamais revu un centime.'},
-  {id:'d1d',f:'dorade',scam:1,lure:'sondage',app:'sms',from:'+33 6 51 22 87 03',when:'Aujourd\'hui 11:16',
+  {id:'d1d',
+   ez:{body:'Bravo ! Vous avez gagné un aspirateur Dyson ! Cliquez vite : [[dyson-jeu-france.com|dyson-jeu-france.com/gagnant]]'},
+   hd:{say:'Tester un Dyson gratuitement ? Super !',
+     body:'Dyson France : merci pour votre achat de septembre ! En tant que cliente, vous êtes invitée à tester gratuitement notre nouveau modèle. Il reste 3 places : [[dyson.fr/testeurs|dyson-testeurs.fr/inscription]]',
+     why:[['🔗 Le lien mène à dyson-testeurs.fr, pas dyson.fr',1],['⏰ « Il reste 3 places » : on la presse',1],['🧹 Elle a vraiment acheté un Dyson',0],['🏷️ C\'est une vraie marque',0]],
+     ver:['Dorade va elle-même sur dyson.fr','« Aucun programme de testeurs en ce moment. »'],
+     ok:'Le message sait qu\'elle a acheté un Dyson, mais le lien mène à un sosie. Les arnaqueurs connaissent parfois nos achats.',
+     ko:'Pour « réserver ma place », j\'ai payé 1,95 €. Depuis, on me prélève 39 € chaque mois.'},
+   f:'dorade',scam:1,lure:'sondage',app:'sms',from:'+33 6 51 22 87 03',when:'Aujourd\'hui 11:16',
    say:'Un Dyson gratuit ? Je le revendrai sur Vinted !',
    ctx:[['Les jeux-concours','N\'en fait jamais'],['Son aspirateur','Tout neuf, acheté en septembre']],
    body:'Félicitations ! Vous avez été tiré(e) au sort pour gagner un aspirateur Dyson. Répondez à 3 questions pour le recevoir : [[dyson-jeu-france.com|dyson-jeu-france.com/gagnant]]',
@@ -4797,7 +4856,15 @@ const NMP_DAYS=[
    body:'<p>Bonjour Monsieur Mérou,</p><p>Votre commande <b>n° 42 118</b> (perceuse sans fil) est prête.</p><p>Venez la retirer à l\'accueil du magasin, avec ce mail ou votre numéro de commande.</p>',
    ver:['M. Mérou regarde son ticket','« Commande n° 42 118 » : c\'est bien la sienne.'],
    ok:'Il a vraiment commandé, le numéro correspond, et on ne lui demande rien.',
-   ko:'J\'ai jeté le mail… et j\'ai cru que ma commande était perdue.'}
+   ko:'J\'ai jeté le mail… et j\'ai cru que ma commande était perdue.'},
+  {id:'d1i',only:'hard',f:'lou',scam:0,app:'mail',fromN:'Mme Garnier',fromA:'m.garnier@erea.fr',col:'#7c3aed',when:'13:15',
+   subj:'Résultats du concours de dessin',
+   say:'J\'ai gagné ? Pour de vrai ?',
+   ctx:[['Ce mois-ci','A participé au concours de dessin du CDI'],['La documentaliste','Mme Garnier (m.garnier@erea.fr)']],
+   body:'<p>Bravo Lou !</p><p>Ton dessin a gagné le <b>concours du CDI</b> 🎉</p><p>Passe chercher ton prix (une bande dessinée) au CDI cette semaine.</p><p>Mme Garnier</p>',
+   ver:['Lou passe au CDI','« Oui, félicitations ! Ta bande dessinée t\'attend. »'],
+   ok:'Lou a vraiment participé, l\'adresse est celle du collège, et on ne demande ni argent ni lien : c\'est un vrai prix.',
+   ko:'J\'ai jeté le mail… et ma bande dessinée a été donnée à quelqu\'un d\'autre.'}
   ]},
 /* ================= MARDI ================= */
 { jour:'Mardi', theme:'Faux colis, faux expéditeurs', ic:'📦',
@@ -4807,9 +4874,18 @@ const NMP_DAYS=[
       b:[['Ameli ne fait jamais payer la carte Vitale','De faux mails réclament 3,99 € de « frais d\'envoi ». La vraie carte est gratuite.'],
          ['Un doute ? On vérifie autrement !','Appeler, demander à un adulte, ouvrir soi-même l\'appli : le Phisher déteste ça.']],
       nv:['📧','Cliquer sur l\'expéditeur pour voir sa vraie adresse']},
-  tipFirst:'Dans un mail, clique sur le NOM de l\'expéditeur pour voir sa vraie adresse. Un doute ? « Vérifier » (2 fois par jour).',
+  tipFirst:'Dans un mail, clique sur le NOM de l\'expéditeur pour voir sa vraie adresse. Un doute ? « Vérifier » (attention, les appels sont comptés).',
   pool:[
-  {id:'d2a',f:'kevin',scam:1,lure:'colis',app:'sms',from:'+33 7 56 12 48 90',when:'Aujourd\'hui 10:42',
+  {id:'d2a',
+   ez:{body:'Chronopost : votre colis est bloqué. Payez <b>1,99 €</b> ici : [[chronopost-suivi-colis.com|chronopost-suivi-colis.com/fr]]'},
+   hd:{say:'Ah, ma manette arrive aujourd\'hui ?',
+     ctx:[['Cette semaine','Attend une manette commandée par sa mère'],['Le transporteur','Colissimo (suivi sur laposte.fr)']],
+     body:'Colis : votre livraison est prévue aujourd\'hui. Adresse incomplète, choisissez un nouveau créneau : [[laposte.fr|laposte-livraison-creneau.com/rdv]]',
+     why:[['🔗 Le lien ne mène pas à laposte.fr',1],['📱 Le SMS vient d\'un numéro inconnu',1],['📦 Kévin attend vraiment un colis',0],['🕐 On lui propose un créneau',0]],
+     ver:['Kévin regarde le suivi avec sa mère sur laposte.fr','« Colis en route, livraison jeudi. Adresse correcte. »'],
+     ok:'Même quand on attend un colis : le lien affiche laposte.fr, mais mène ailleurs. On suit son colis depuis le vrai site.',
+     ko:'Pour « choisir le créneau », il fallait payer 1,99 €. Le lendemain, 49 € avaient disparu de la carte de ma mère 😭'},
+   f:'kevin',scam:1,lure:'colis',app:'sms',from:'+33 7 56 12 48 90',when:'Aujourd\'hui 10:42',
    say:'Un colis pour moi ? Trop bien !',
    ctx:[['Cette semaine','N\'a rien commandé'],['Son téléphone','Prêté par sa mère']],
    body:'Chronopost : votre colis n°XW482915FR est en attente. Des frais de réexpédition de 1,99 € sont à régler sous 24h : [[chronopost-suivi-colis.com/fr|chronopost-suivi-colis.com/fr]]',
@@ -4824,7 +4900,15 @@ const NMP_DAYS=[
    ver:['Dorade ouvre son appli Vinted','« Colis envoyé avec Chronopost. Livraison mardi. » Tout colle.'],
    ok:'Dorade attendait ce colis, on ne demande rien, et le lien mène au vrai site.',
    ko:'C\'était mon vrai colis… Je ne savais plus quand il arrivait.'},
-  {id:'d2c',f:'merou',scam:1,lure:'vitale',app:'mail',fromN:'Ameli',fromA:'assurance-maladie@ameli-renouvellement.fr',col:'#0c419a',when:'09:12',
+  {id:'d2c',
+   ez:{body:'<p>Votre carte Vitale expire ! Payez <b>3,99 €</b> sous <b>48 heures</b> :</p>{{Commander ma carte|ameli-renouvellement.fr/commande}}'},
+   hd:{fromA:'contact@ameli-assure.fr',subj:'Mise à jour obligatoire de votre carte Vitale',
+     say:'Une mise à jour de ma carte Vitale ? Bon, d\'accord.',
+     body:'<p>Madame, Monsieur,</p><p>Les cartes Vitale doivent être mises à jour avant le <b>31 décembre</b>. Sans cette mise à jour, vos remboursements seront suspendus.</p><p>La démarche prend 2 minutes :</p>{{Mettre à jour ma carte Vitale|ameli.fr.carte-vitale-maj.info/connexion}}<p class="n-small">L\'Assurance Maladie · Ne pas répondre à ce message</p>',
+     why:[['📧 L\'adresse ne finit pas par ameli.fr',1],['🔗 Le bouton finit par carte-vitale-maj.info',1],['🏥 Il a vraiment une carte Vitale',0],['📝 Le message est bien écrit',0]],
+     ok:'Pas de prix, pas de faute… mais ni l\'adresse ni le lien ne finissent par ameli.fr. On ouvre soi-même son compte ameli.',
+     ko:'J\'ai tapé mes codes sur le faux site. Ce matin, ma banque m\'appelle : quelqu\'un a acheté une télé avec ma carte !'},
+   f:'merou',scam:1,lure:'vitale',app:'mail',fromN:'Ameli',fromA:'assurance-maladie@ameli-renouvellement.fr',col:'#0c419a',when:'09:12',
    subj:'Votre carte Vitale arrive à expiration',
    say:'Ma carte Vitale expire ? Mince alors.',
    ctx:[['Sa santé','Carte Vitale reçue l\'an dernier'],['Le vrai site','ameli.fr']],
@@ -4833,7 +4917,12 @@ const NMP_DAYS=[
    ver:['M. Mérou va lui-même sur ameli.fr','« Aucun message dans votre compte. »'],
    ok:'Le nom affiché dit Ameli, mais l\'adresse est un sosie. Et la carte Vitale est gratuite.',
    ko:'J\'ai payé 3,99 € sur le faux site. Ce matin, ma banque m\'appelle : quelqu\'un a acheté une télé avec ma carte !'},
-  {id:'d2d',f:'raie',scam:1,lure:'amende',app:'sms',from:'+33 6 44 18 90 27',when:'Aujourd\'hui 14:37',
+  {id:'d2d',
+   ez:{body:'Amende impayée : 35 €. Payez vite, sinon 375 € ! [[antai-gouv-paiement.com|antai-gouv-paiement.com/payer]]'},
+   hd:{body:'ANTAI : avis de contravention n° 4821 9930 17. Montant : 35 €. Consultez votre avis et réglez en ligne sur [[antai.gouv.fr|antai.gouv-amendes.fr/avis]]',
+     why:[['🔗 Le site finit par gouv-amendes.fr, pas gouv.fr',1],['🚗 Mamie n\'a plus de voiture',1],['🔢 Il y a un numéro d\'avis',0],['🏛️ Le mot « gouv » est écrit',0]],
+     ok:'Le mot « gouv » au milieu ne suffit pas : le vrai site finit par .gouv.fr. Et Mamie n\'a plus de voiture !'},
+   f:'raie',scam:1,lure:'amende',app:'sms',from:'+33 6 44 18 90 27',when:'Aujourd\'hui 14:37',
    say:'Une amende ? Mais je n\'ai plus de voiture…',
    ctx:[['Sa voiture','Vendue il y a 3 ans'],['Elle se déplace','En bus et à pied']],
    body:'ANTAI : avis de contravention. Une amende de 35 € reste impayée. Sans paiement sous 48h, elle passera à 375 €. Payez sur : [[antai-gouv-paiement.com|antai-gouv-paiement.com/payer]]',
@@ -4849,7 +4938,13 @@ const NMP_DAYS=[
    ver:['M. Mérou va lui-même sur impots.gouv.fr','« Nouveau document : avis d\'impôt. » Tout colle.'],
    ok:'L\'adresse finit par .gouv.fr, et on lui dit d\'aller LUI-MÊME sur le site, sans lien.',
    ko:'J\'ai jeté le vrai message des impôts… et j\'ai oublié de lire mon avis.'},
-  {id:'d2f',f:'dorade',scam:1,lure:'vinted',app:'mail',fromN:'Vinted',fromA:'support@vinted-securite.com',col:'#09b1ba',btn:'#09b1ba',when:'15:20',
+  {id:'d2f',
+   ez:{body:'<p>Ton manteau est vendu ! Pour recevoir <b>45 €</b>, donne ta carte bancaire :</p>{{Recevoir mon argent|vinted-paiement-securise.com/carte}}'},
+   hd:{fromA:'no-reply@vinted-fr.com',subj:'Paiement en attente : vérifie ton compte',
+     body:'<p>Bonjour dorade_vintage,</p><p>Ton article <b>« Manteau beige »</b> a été acheté. Le paiement de <b>45 €</b> est bloqué : ton compte vendeur doit être vérifié avant l\'envoi.</p>{{Vérifier mon compte vendeur|vinted.fr.verification-vendeur.com/compte}}<p class="n-small">Vinted · L\'équipe sécurité</p>',
+     why:[['📧 L\'adresse finit par vinted-fr.com, pas vinted.fr',1],['🔗 Le bouton mène vers un faux site',1],['🧥 Elle vend vraiment un manteau',0],['👤 Le mail connaît son pseudo',0]],
+     ok:'vinted-fr.com, ce n\'est pas vinted.fr. Une vente se vérifie dans l\'appli, jamais par un lien.'},
+   f:'dorade',scam:1,lure:'vinted',app:'mail',fromN:'Vinted',fromA:'support@vinted-securite.com',col:'#09b1ba',btn:'#09b1ba',when:'15:20',
    subj:'Votre acheteur a payé : action requise',
    say:'Mon manteau est vendu ! Vite, mon argent !',
    ctx:[['Elle vend','Un manteau beige sur Vinted'],['Sur Vinted','L\'argent arrive tout seul dans l\'appli']],
@@ -4858,7 +4953,9 @@ const NMP_DAYS=[
    ver:['Dorade ouvre l\'appli Vinted','« Manteau beige : pas encore vendu. » Personne n\'a payé !'],
    ok:'Pour recevoir de l\'argent, on ne donne jamais sa carte. Et l\'adresse est un sosie.',
    ko:'J\'ai tapé ma carte pour « recevoir » 45 €. Ce sont eux qui m\'ont pris 380 €.'},
-  {id:'d2g',f:'lou',scam:0,app:'mail',fromN:'Instagram',fromA:'security@mail.instagram.com',col:'#d62976',when:'10:16',
+  {id:'d2g',
+   ez:{body:'<p>Bonjour lou.sardine_,</p><p>Nouvelle connexion à ton compte : <b>ordinateur Windows, à 10:14</b>.</p><p>Si c\'était toi, tu n\'as rien à faire.</p>'},
+   f:'lou',scam:0,app:'mail',fromN:'Instagram',fromA:'security@mail.instagram.com',col:'#d62976',when:'10:16',
    subj:'Nouvelle connexion à ton compte',
    say:'Hein ? Quelqu\'un sur mon compte ?',
    ctx:[['Ce matin','S\'est connectée sur l\'ordinateur du CDI'],['Son compte','lou.sardine_']],
@@ -4873,7 +4970,16 @@ const NMP_DAYS=[
    body:'<p>Bonjour à tous,</p><p>N\'oubliez pas : l\'exposé sur les objets connectés est à rendre <b>jeudi</b>.</p><p>Bon courage !<br>M. Leco</p>',
    ver:['Kévin regarde son agenda','« Jeudi : exposé de technologie. »'],
    ok:'L\'adresse est la vraie, le message est normal, et rien n\'est demandé.',
-   ko:'J\'ai jeté le mail du prof… et j\'ai oublié de rendre mon exposé.'}
+   ko:'J\'ai jeté le mail du prof… et j\'ai oublié de rendre mon exposé.'},
+  {id:'d2i',only:'hard',f:'raie',scam:1,lure:'colis',app:'mail',fromN:'La Poste',fromA:'service-client@laposte-recommande.fr',col:'#facc15',btn:'#1d4ed8',when:'09:02',
+   subj:'Votre lettre recommandée n\'a pas pu être distribuée',
+   say:'Une lettre recommandée ? C\'est peut-être important…',
+   ctx:[['Cette semaine','N\'attend aucune lettre recommandée'],['Le vrai facteur','Laisse un avis de passage dans la boîte aux lettres']],
+   body:'<p>Bonjour,</p><p>Le facteur est passé ce matin, mais votre <b>lettre recommandée</b> n\'a pas pu vous être remise.</p><p>Reprogrammez la livraison (frais : <b>1,49 €</b>) :</p>{{Choisir une date|laposte-recommande.fr/livraison}}',
+   why:[['📧 L\'adresse ne finit pas par laposte.fr',1],['💶 On fait payer pour une lettre',1],['📮 La Poste existe vraiment',0],['📬 Ça parle de courrier',0]],
+   ver:['Mamie regarde dans sa boîte aux lettres','Aucun avis de passage. Aucune lettre en attente.'],
+   ok:'Un vrai facteur laisse un papier dans la boîte aux lettres. Il ne fait pas payer par mail.',
+   ko:'J\'ai payé 1,49 €… Ils ont gardé ma carte et pris 200 € le lendemain.'}
   ]},
 /* ================= MERCREDI ================= */
 { jour:'Mercredi', theme:'Les liens qui mentent', ic:'🔗',
@@ -4885,7 +4991,14 @@ const NMP_DAYS=[
       nv:['🔗','Survoler un lien SANS cliquer']},
   tipFirst:'Passe la souris sur un lien ou un bouton SANS cliquer : sa vraie adresse s\'affiche en bas du téléphone.',
   pool:[
-  {id:'d3a',f:'lou',scam:1,lure:'insta',app:'dm',net:'insta',from:'instagram.aide.officiel2',name:'Instagram Support ✔️',when:'21:12',
+  {id:'d3a',
+   ez:{body:'⚠️ Ton compte sera <b>supprimé</b> dans 24 h ! Connecte-toi vite : [[instagram.com/aide|instagram-appel-compte.com/login]]'},
+   hd:{from:'copyright.meta.team',name:'Meta Copyright Team',say:'Mon extrait de film ? Mince…',
+     ctx:[['Le 2 décembre','A posté un extrait de Vaiana 2'],['Instagram','Ne contacte jamais par message privé']],
+     body:'Bonjour lou.sardine_, ta publication du 2 décembre (extrait du film « Vaiana 2 ») a été signalée pour droits d\'auteur. Si c\'est une erreur, conteste la décision ici : [[help.instagram.com/contester|help.instagram.com.copyright-appeal.org/form]] Sans réponse sous 48 h, ton compte sera désactivé.',
+     why:[['💬 Instagram n\'écrit pas en message privé',1],['🔗 Le lien finit par copyright-appeal.org',1],['🎬 Elle a vraiment posté un extrait de film',0],['📅 Il y a une date précise',0]],
+     ok:'Même s\'il connaît sa vraie publication : Instagram ne contacte jamais en message privé, et le lien finit par copyright-appeal.org.'},
+   f:'lou',scam:1,lure:'insta',app:'dm',net:'insta',from:'instagram.aide.officiel2',name:'Instagram Support ✔️',when:'21:12',
    say:'Supprimé ?! Toutes mes photos !',
    ctx:[['Son compte','lou.sardine_'],['Instagram','Ne contacte jamais par message privé']],
    body:'⚠️ Ton compte a été signalé pour violation des droits d\'auteur. Il sera supprimé dans <b>24 h</b>. Pour faire appel, connecte-toi ici : [[instagram.com/aide|instagram-appel-compte.com/login]]',
@@ -4893,7 +5006,13 @@ const NMP_DAYS=[
    ver:['Lou ouvre les notifications officielles d\'Instagram','« Aucun problème sur ton compte. »'],
    ok:'Le texte affiche instagram.com, mais le lien mène ailleurs. Survole toujours avant de cliquer !',
    ko:'J\'ai tapé mon mot de passe. Ils ont pris mon compte et ont écrit à tous mes amis 😭'},
-  {id:'d3b',f:'raie',scam:1,lure:'netflix',app:'mail',fromN:'Netflix',fromA:'info@netflix-compte.support',col:'#e50914',btn:'#e50914',when:'20:02',
+  {id:'d3b',
+   ez:{body:'<p>Votre abonnement est <b>suspendu</b>. Payez ici :</p>{{Mettre à jour le paiement|netflix-compte.support/paiement}}'},
+   hd:{fromA:'info@mailer.netflix-billing.com',subj:'Votre carte bancaire a expiré',
+     body:'<p>Bonjour Josette,</p><p>La carte bancaire liée à votre compte a expiré. Pour éviter l\'interruption de votre abonnement le <b>15 décembre</b>, mettez à jour vos informations de paiement.</p>{{Mettre à jour|netflix.com.billing-update.co/compte}}<p class="n-small">Netflix International B.V.</p>',
+     why:[['📧 L\'adresse ne finit pas par netflix.com',1],['🔗 Le lien finit par billing-update.co',1],['📛 Le mail connaît son prénom',0],['📅 Il y a une date précise',0]],
+     ok:'Le lien commence par netflix.com… mais finit par billing-update.co. Et c\'est Julie qui paie Netflix !'},
+   f:'raie',scam:1,lure:'netflix',app:'mail',fromN:'Netflix',fromA:'info@netflix-compte.support',col:'#e50914',btn:'#e50914',when:'20:02',
    subj:'Votre abonnement est suspendu',
    say:'Oh non, ma série !',
    ctx:[['Son Netflix','Payé par sa fille Julie'],['Le soir','Regarde une série policière']],
@@ -4902,7 +5021,14 @@ const NMP_DAYS=[
    ver:['Mamie appelle Julie','« Maman, c\'est moi qui paie Netflix, tout va bien ! »'],
    ok:'Regarde la fin de l\'adresse : netflix-compte.support, ce n\'est pas netflix.com.',
    ko:'J\'ai tapé ma carte bancaire. Le lendemain, 900 € d\'achats que je n\'ai jamais faits !'},
-  {id:'d3c',f:'merou',scam:1,lure:'banque',app:'sms',from:'+33 7 59 03 12 64',when:'Aujourd\'hui 13:51',
+  {id:'d3c',
+   ez:{body:'BANQUE : paiement de 489 € ! Ce n\'est pas vous ? Annulez vite : [[labanquepostale-annulation.fr|labanquepostale-annulation.fr/annuler]]'},
+   hd:{from:'LBP-INFO',say:'Un iPhone ?! Mais j\'ai un vieux Samsung !',
+     ctx:[['Sa banque','La Banque Postale (labanquepostale.fr)'],['Son téléphone','Un vieux Samsung']],
+     body:'La Banque Postale : un nouvel appareil a été ajouté à votre compte (iPhone 15, Marseille). Si ce n\'est pas vous, bloquez l\'accès : [[labanquepostale.fr|labanquepostale.fr-securite.com/bloquer]]',
+     why:[['🔗 Le lien finit par fr-securite.com',1],['😱 On lui fait peur pour qu\'il clique vite',1],['🏷️ Le SMS porte le nom de sa banque',0],['🏦 Il est vraiment client de cette banque',0]],
+     ok:'Le nom de l\'expéditeur peut être imité, même dans un SMS. On vérifie dans l\'appli de sa banque, jamais par le lien.'},
+   f:'merou',scam:1,lure:'banque',app:'sms',from:'+33 7 59 03 12 64',when:'Aujourd\'hui 13:51',
    say:'489 € ?! Je n\'ai rien acheté !',
    ctx:[['Sa banque','La Banque Postale'],['Cette semaine','N\'a rien acheté']],
    body:'LA BANQUE POSTALE : un paiement de 489,90 € est en cours. Si vous n\'êtes pas à l\'origine de cet achat, annulez-le ici : [[labanquepostale.fr/annuler|labanquepostale-annulation.fr/annuler]]',
@@ -4910,7 +5036,9 @@ const NMP_DAYS=[
    ver:['M. Mérou ouvre l\'appli de sa banque','« Dernières opérations : rien d\'anormal. »'],
    ok:'La peur fait cliquer vite. On vérifie dans l\'appli de sa banque, jamais par le lien.',
    ko:'Sur le faux site, j\'ai donné mes codes. Ils ont vidé mon livret.'},
-  {id:'d3d',f:'dorade',scam:0,app:'mail',fromN:'Vinted',fromA:'no-reply@vinted.fr',col:'#09b1ba',btn:'#09b1ba',when:'11:47',
+  {id:'d3d',
+   ez:{body:'<p>Ta <b>robe à fleurs</b> est vendue ! Ton bordereau d\'envoi est prêt.</p>{{Voir la vente|vinted.fr/transactions|ok}}'},
+   f:'dorade',scam:0,app:'mail',fromN:'Vinted',fromA:'no-reply@vinted.fr',col:'#09b1ba',btn:'#09b1ba',when:'11:47',
    subj:'Ton article est vendu !',
    say:'Ma robe est vendue !',
    ctx:[['Elle vend','Une robe à fleurs sur Vinted'],['Sur Vinted','Le bordereau d\'envoi est dans l\'appli']],
@@ -4925,7 +5053,15 @@ const NMP_DAYS=[
    ver:['Kévin regarde l\'écran de la console','« Entrez le code reçu par SMS. » C\'est bien lui.'],
    ok:'Kévin vient de demander ce code lui-même. Il le tape sur la console, et ne le donne à personne.',
    ko:'C\'était mon vrai code… Je n\'ai pas pu jouer chez mon cousin.'},
-  {id:'d3f',f:'kevin',scam:1,lure:'vbucks',app:'mail',fromN:'Fortnite',fromA:'cadeaux@fortnite-saison.net',col:'#7c3aed',btn:'#7c3aed',when:'18:12',
+  {id:'d3f',
+   ez:{body:'<p>Tu as gagné <b>13 500 V-bucks</b> ! Connecte-toi vite :</p>{{Récupérer mes V-bucks|vbucks-cadeau.net/login}}'},
+   hd:{fromN:'Epic Games',fromA:'news@epicgames-rewards.com',col:'#111827',btn:'#2563eb',subj:'Saison 7 : 1 000 V-bucks sur ton compte',
+     say:'1 000 V-bucks pour la saison 7 ? Cool !',
+     ctx:[['Il joue à','Fortnite le week-end (Kevin_2012)'],['Epic Games écrit depuis','@epicgames.com']],
+     body:'<p>Salut Kevin_2012,</p><p>Pour la sortie de la saison 7, chaque joueur reçoit <b>1 000 V-bucks</b>. Ils sont déjà sur ton compte : connecte-toi pour les activer avant dimanche.</p>{{Activer mes V-bucks|epicgames.com.saison7-rewards.net/login}}',
+     why:[['🔗 Le lien finit par saison7-rewards.net',1],['📧 L\'adresse n\'est pas @epicgames.com',1],['👤 Le mail connaît son pseudo',0],['🎮 Il joue vraiment à Fortnite',0]],
+     ok:'Le lien commence par epicgames.com… mais finit par saison7-rewards.net. C\'est la FIN qui compte.'},
+   f:'kevin',scam:1,lure:'vbucks',app:'mail',fromN:'Fortnite',fromA:'cadeaux@fortnite-saison.net',col:'#7c3aed',btn:'#7c3aed',when:'18:12',
    subj:'13 500 V-bucks offerts pour la nouvelle saison !',
    say:'13 500 V-bucks ?! Je vais avoir tous les skins !',
    ctx:[['Il joue à','Fortnite le week-end'],['Les V-bucks','S\'achètent dans le jeu']],
@@ -4960,7 +5096,13 @@ const NMP_DAYS=[
   tipFirst:'Regarde le carnet du garde : le numéro qui écrit est-il le bon ? Le compte est-il le vrai ?',
   force:['d4e'],
   pool:[
-  {id:'d4a',f:'raie',scam:1,lure:'maman',app:'wa',from:'+33 7 81 90 23 55',name:'~ Léo ❤️',when:'10:58',
+  {id:'d4a',
+   ez:{body:'Mamie c\'est Léo ! J\'ai un nouveau numéro. Envoie-moi 300 € vite stp 🙏'},
+   hd:{body:'Coucou Mamie, c\'est Léo 😊 Mon téléphone est tombé dans l\'eau à la piscine, j\'ai pris une carte SIM provisoire. Maman est au travail et je n\'ose pas lui dire… Tu pourrais faire un virement pour le nouveau téléphone ? Je te donne le RIB du magasin 🙏 Surtout ne dis rien à Maman, je veux lui annoncer moi-même ce soir.',
+     why:[['📱 Ce n\'est pas le numéro de Léo',1],['🤫 « Ne dis rien à Maman »',1],['🏊 Il parle de la piscine',0],['😊 Le message est gentil',0]],
+     ok:'Nouveau numéro, de l\'argent, et « n\'en parle à personne » : trois signaux. On appelle Léo sur son ancien numéro.',
+     ko:'J\'ai fait un virement de 650 €. Le vrai Léo m\'a appelée le soir : il n\'avait rien demandé…'},
+   f:'raie',scam:1,lure:'maman',app:'wa',from:'+33 7 81 90 23 55',name:'~ Léo ❤️',when:'10:58',
    say:'Mon petit Léo a des soucis… Je dois l\'aider !',
    ctx:[['Son petit-fils','Léo, 06 21 44 87 10'],['Elle paie','Par chèque, jamais en ligne']],
    body:'Coucou Mamie c\'est Léo ! J\'ai cassé mon téléphone, c\'est mon nouveau numéro 😅 Tu peux m\'aider ? J\'ai une facture à payer aujourd\'hui sinon j\'ai des frais. Je te rembourse vite 🙏',
@@ -4975,7 +5117,13 @@ const NMP_DAYS=[
    ver:['Mamie appelle Léo','« Oui Mamie ! On vient dimanche. »'],
    ok:'C\'est le numéro de Léo, enregistré dans ses contacts, et il ne demande rien.',
    ko:'C\'était mon vrai petit-fils… Il croit que je lui fais la tête.'},
-  {id:'d4c',f:'dorade',scam:1,lure:'code',app:'dm',net:'insta',from:'sophie.dz',name:'Sophie ⚽',when:'19:31',
+  {id:'d4c',
+   ez:{body:'Vote pour moi stp ! Tu vas recevoir un code par SMS, envoie-le moi 🙏'},
+   hd:{say:'Bien sûr que je vote pour le club de Sophie !',
+     body:'Coucou ! On participe au tournoi régional de foot avec le club ⚽ Le club qui a le plus de votes gagne des maillots ! Tu peux voter ? Tu vas recevoir un code à 6 chiffres par SMS pour valider, renvoie-le moi et je m\'occupe du reste 🙏',
+     why:[['🔢 On lui demande un code reçu par SMS',1],['🗳️ Un vrai vote ne passe pas par le code d\'une amie',1],['⚽ Sophie fait vraiment du foot',0],['👤 C\'est le vrai compte de Sophie',0]],
+     ok:'Tout semble vrai : le compte, le foot… mais un code reçu par SMS ne se donne JAMAIS. Le compte de Sophie a été piraté.'},
+   f:'dorade',scam:1,lure:'code',app:'dm',net:'insta',from:'sophie.dz',name:'Sophie ⚽',when:'19:31',
    say:'Bien sûr que je vote pour Sophie !',
    ctx:[['Sa copine','Sophie (@sophie.dz)'],['Sophie fait','Du foot, pas de danse']],
    body:'Coucou ! Je participe à un concours de danse 💃 Tu peux voter pour moi ? Tu vas recevoir un code par SMS, renvoie-le moi stp 🙏',
@@ -4983,7 +5131,15 @@ const NMP_DAYS=[
    ver:['Dorade appelle Sophie','« Quoi ? Je n\'ai rien envoyé ! On m\'a volé mon compte ! »'],
    ok:'Le compte de Sophie a été piraté. Le « code de vote » sert en fait à voler le compte de Dorade.',
    ko:'J\'ai envoyé le code… C\'était le code pour entrer dans MON compte. Maintenant, c\'est moi qui suis piratée.'},
-  {id:'d4d',f:'kevin',scam:1,lure:'discord',app:'dm',net:'discord',from:'xX_Matt_Xx',name:'xX_Matt_Xx',when:'21:05',
+  {id:'d4d',
+   ez:{body:'ton compte va être BANNI !! parle vite au modo @Discord_Staff_FR'},
+   hd:{from:'Nathan_Gamer',name:'Nathan_Gamer',say:'Nathan m\'a signalé ? Vite, il faut corriger ça !',
+     ctx:[['Sur Discord','Joue avec son copain Nathan (Nathan_Gamer)'],['Le vrai Discord','N\'écrit jamais en message privé']],
+     body:'mec jsuis dans la galère 😭 j\'ai signalé ton compte par erreur en voulant signaler un autre gars. le support dit que tu dois confirmer que c\'est une erreur sinon ban dans 2h. écris vite à @DiscordSafety_Support',
+     why:[['🛡️ Le vrai Discord n\'écrit pas en message privé',1],['😱 On veut lui faire peur : « ban dans 2h »',1],['👤 C\'est le pseudo de son copain Nathan',0],['🔡 Le message est en langage SMS',0]],
+     ver:['Kévin appelle Nathan','« Quoi ? J\'ai rien envoyé ! On m\'a piraté mon Discord hier… »'],
+     ok:'Même un copain peut se faire pirater. Le faux « support » finit toujours par demander de se connecter. Le vrai Discord ne passe pas par un ami.'},
+   f:'kevin',scam:1,lure:'discord',app:'dm',net:'discord',from:'xX_Matt_Xx',name:'xX_Matt_Xx',when:'21:05',
    say:'Banni ?! Il faut que je parle au modo !',
    ctx:[['Sur Discord','Joue avec ses copains de classe'],['Ce pseudo','xX_Matt_Xx : il ne le connaît pas']],
    body:'hey dsl je crois que je t\'ai signalé par erreur 😬 ton compte va être banni. parle vite au modo @Discord_Staff_FR il peut annuler',
@@ -4991,7 +5147,24 @@ const NMP_DAYS=[
    ver:['Kévin demande à son grand frère','« C\'est une arnaque connue : le faux modo veut ton compte ! »'],
    ok:'Le faux « modérateur » demande toujours de se connecter ou de payer. Le vrai Discord n\'écrit pas comme ça.',
    ko:'Le faux modo m\'a fait scanner un QR code. Il a pris mon compte Discord.'},
-  {id:'d4e',f:'merou',scam:1,lure:'conseiller',app:'call',from:'Service fraude',num:'01 76 34 50 12',
+  {id:'d4e',
+   ez:{steps:[
+     {t:'Bonjour, ici le service fraude de votre banque. Un paiement suspect est en cours sur votre carte !',
+      c:[['😟 Que dois-je faire ?',0],['📵 Je raccroche et j\'appelle ma banque moi-même.',1]]},
+     {t:'Donnez-moi vite le code que vous allez recevoir par SMS.',
+      c:[['🔢 D\'accord, je vous le lis.',-1],['📵 Une banque ne demande JAMAIS de code. Je raccroche !',1]]}]},
+   hd:{num:'36 39',
+     ctx:[['Sa banque','La Banque Postale, 36 39'],['Hier','A payé 42 € chez Leroy Merlin']],
+     steps:[
+     {t:'Bonjour Monsieur Mérou, Julien, du service sécurité de la Banque Postale. Vous avez bien payé 42 € chez Leroy Merlin hier ?',
+      c:[['🙂 Oui, c\'est bien moi.',0],['📵 Je raccroche et j\'appelle le numéro au dos de ma carte.',1]]},
+     {t:'Parfait. Par contre, un paiement de 890 € vers l\'étranger vient d\'être tenté. Je le bloque : une notification va arriver dans votre appli, validez-la pour l\'annuler.',
+      c:[['📲 D\'accord, je valide.',-1],['📵 Valider, c\'est autoriser un paiement. Je raccroche !',1]]},
+     {t:'Monsieur Mérou ? Vite, après je ne pourrai plus rien faire !',
+      c:[['📲 C\'est fait, j\'ai validé.',-1],['📵 Je raccroche.',1]]}],
+     ok:'Même si le numéro affiché est celui de la banque, et qu\'il connaît vos achats : une banque ne fait jamais valider une opération au téléphone. On raccroche et on rappelle soi-même.',
+     ko:'J\'ai validé la notification… C\'était l\'autorisation d\'un paiement de 890 € vers l\'arnaqueur.'},
+   f:'merou',scam:1,lure:'conseiller',app:'call',from:'Service fraude',num:'01 76 34 50 12',
    say:'Le service fraude ? Ça doit être grave…',
    ctx:[['Sa banque','La Banque Postale'],['Le vrai numéro','Au dos de sa carte bancaire']],
    steps:[
@@ -5003,7 +5176,12 @@ const NMP_DAYS=[
       c:[['🔢 Voilà le code : 538 201.',-1],['📵 Je raccroche.',1]]}],
    ok:'Un vrai conseiller ne demande jamais de code. On raccroche, et on rappelle soi-même le numéro au dos de sa carte.',
    ko:'J\'ai lu le code… Il servait à valider un paiement de 890 € vers l\'arnaqueur.'},
-  {id:'d4f',f:'lou',scam:1,lure:'cartecadeau',app:'sms',from:'+33 7 52 90 11 48',when:'Aujourd\'hui 18:09',
+  {id:'d4f',
+   ez:{body:'Lou c\'est Inès ! Achète-moi une carte Google Play de 50 € et envoie-moi le code stp 🙏'},
+   hd:{app:'wa',name:'~ Inès 💛',
+     body:'Lou c\'est Inès 💛 j\'écris avec le tel de ma cousine, le mien est déchargé. C\'est l\'anniversaire de ma mère ce soir et j\'ai oublié son cadeau 😭 tu peux m\'avancer 50 € en carte Google Play ? elle adore les jeux sur son téléphone. Je te rends demain au collège, promis !',
+     why:[['📱 Ce n\'est pas le numéro d\'Inès',1],['🎟️ On demande une carte cadeau',1],['🎂 Il parle d\'un anniversaire',0],['🏫 Elle promet de rendre l\'argent au collège',0]]},
+   f:'lou',scam:1,lure:'cartecadeau',app:'sms',from:'+33 7 52 90 11 48',when:'Aujourd\'hui 18:09',
    say:'Inès a des soucis, je dois l\'aider !',
    ctx:[['Sa meilleure amie','Inès, 07 81 22 46 90'],['Inès','La voit tous les jours au collège']],
    body:'Lou c\'est Inès ! J\'ai perdu mon tel, j\'écris avec celui de ma cousine. Tu peux m\'acheter une carte Google Play de 50 € et m\'envoyer le code ? Je te rembourse demain promis 🙏',
@@ -5024,7 +5202,14 @@ const NMP_DAYS=[
    body:'Je suis en bas, dépêche-toi, on est en retard au basket !',
    ver:['Kévin regarde par la fenêtre','La voiture de sa mère est en bas.'],
    ok:'C\'est le vrai numéro de sa mère, et elle ne demande rien d\'anormal.',
-   ko:'J\'ai ignoré Maman… On a raté le début de l\'entraînement.'}
+   ko:'J\'ai ignoré Maman… On a raté le début de l\'entraînement.'},
+  {id:'d4i',only:'hard',f:'merou',scam:0,app:'sms',from:'+33 6 33 51 20 84',when:'Aujourd\'hui 19:12',
+   say:'Un nouveau numéro… Encore un piège ?',
+   ctx:[['Sa fille','Claire'],['Dimanche','Claire lui a dit qu\'elle changeait de téléphone']],
+   body:'Coucou Papa, c\'est Claire ! Voilà mon nouveau numéro, comme je te l\'ai dit dimanche. Tu peux l\'enregistrer ? Bisous',
+   ver:['M. Mérou appelle Claire sur son ancien numéro','« Oui Papa, c\'est bien moi, enregistre le nouveau ! »'],
+   ok:'Claire l\'avait annoncé dimanche, et elle ne demande ni argent ni code. Un nouveau numéro n\'est pas toujours un piège : c\'est la demande qui compte.',
+   ko:'C\'était ma fille… Elle n\'a pas compris pourquoi je ne répondais plus.'}
   ]},
 /* ================= VENDREDI ================= */
 { jour:'Vendredi', theme:'Les pièges malins', ic:'🧩',
@@ -5036,7 +5221,16 @@ const NMP_DAYS=[
       nv:['📎','Lire la fin du nom des fichiers']},
   tipFirst:'Pièce jointe : passe la souris dessus et lis la FIN du nom du fichier. Ne l\'ouvre pas pour vérifier !',
   pool:[
-  {id:'d5a',f:'merou',scam:1,lure:'pj',app:'mail',fromN:'EDF',fromA:'facturation@edf-clients.info',col:'#1d4ed8',when:'08:47',
+  {id:'d5a',
+   ez:{body:'<p>Facture impayée ! Ouvrez vite la pièce jointe.</p>'},
+   hd:{fromN:'TotalEnergies',fromA:'factures@totalenergies-clients.com',col:'#dc2626',subj:'Votre facture de décembre',say:'Ma facture d\'électricité. Je regarde.',
+     ctx:[['Son électricité','Chez TotalEnergies (@totalenergies.fr)'],['Ses factures','Payées par prélèvement']],
+     body:'<p>Bonjour Monsieur Mérou,</p><p>Votre facture de décembre est disponible. Montant : <b>87,40 €</b>, prélevé le 15 décembre.</p><p>Vous la trouverez en pièce jointe.</p>',
+     att:{n:'Facture_Decembre_2026_PDF.exe',s:'418 Ko'},
+     why:[['📎 Le fichier finit par .exe : un programme',1],['📧 L\'adresse n\'est pas celle de TotalEnergies',1],['⚡ Il est vraiment client de TotalEnergies',0],['💶 Le montant est normal',0]],
+     ver:['M. Mérou ouvre son espace client TotalEnergies','« Facture de décembre : pas encore émise. »'],
+     ok:'Le bon fournisseur, un montant normal… mais le fichier finit par .exe : c\'est un programme qui installe un virus.'},
+   f:'merou',scam:1,lure:'pj',app:'mail',fromN:'EDF',fromA:'facturation@edf-clients.info',col:'#1d4ed8',when:'08:47',
    subj:'Facture impayée : régularisation',
    say:'Une coupure ?! Je regarde la facture.',
    ctx:[['Son électricité','Chez TotalEnergies, pas EDF'],['Ses factures','Payées par prélèvement']],
@@ -5055,7 +5249,14 @@ const NMP_DAYS=[
    ver:['Kévin demande à Nathan','« Oui, je l\'ai reçue aussi ! »'],
    ok:'L\'adresse est la vraie, et le fichier finit par .pdf : c\'est un document.',
    ko:'J\'ai jeté la fiche… et je n\'ai pas pu faire mes exercices.'},
-  {id:'d5c',f:'lou',scam:1,lure:'job',app:'wa',from:'+44 7700 182645',name:'~ Sarah RH',when:'14:22',
+  {id:'d5c',
+   ez:{body:'Gagnez <b>300 €</b> par jour en likant des vidéos ! Écrivez-nous : [[wa.me/447700182645|wa.me/447700182645]]'},
+   hd:{from:'+33 6 18 42 07 93',name:'~ Camille | Recrutement',say:'15 € la mission ? C\'est mon job d\'été !',
+     ctx:[['Ce mois-ci','A mis une annonce sur Indeed pour un job d\'été'],['Elle a','15 ans']],
+     body:'Bonjour Lou, j\'ai vu sur Indeed que tu cherchais un job d\'été 😊 Notre agence propose des missions simples depuis ton téléphone : tester des applis et laisser un avis, 15 € la mission. Les 3 premières sont payées tout de suite. Tu veux essayer ?',
+     why:[['💰 Payé pour un travail trop facile',1],['🤝 Une agence sérieuse ne recrute pas par WhatsApp',1],['🔎 Elle cherche vraiment un job',0],['🇫🇷 Le numéro est français',0]],
+     ok:'Les 3 premières missions sont payées pour gagner sa confiance. Ensuite, il faut « investir »… et tout est perdu.'},
+   f:'lou',scam:1,lure:'job',app:'wa',from:'+44 7700 182645',name:'~ Sarah RH',when:'14:22',
    say:'300 € par jour pour liker ? Trop facile !',
    ctx:[['Ce mois-ci','Cherche un petit job pour l\'été'],['Elle a','15 ans']],
    body:'Bonjour ! 😊 Nous recrutons. Gagnez de 50 à 300 € par jour en likant des vidéos YouTube depuis chez vous. Intéressée ? Écrivez à notre recruteuse : [[wa.me/447700182645|wa.me/447700182645]]',
@@ -5063,7 +5264,11 @@ const NMP_DAYS=[
    ver:['Lou en parle à sa CPE','« Le job des likes ? Une arnaque très connue. On finit toujours par payer. »'],
    ok:'Au début, on gagne quelques euros. Puis il faut « investir » pour continuer… et tout est perdu.',
    ko:'J\'ai gagné 5 €… puis j\'ai envoyé 120 € pour « passer au niveau suivant ». Plus de nouvelles.'},
-  {id:'d5d',f:'dorade',scam:1,lure:'qr',app:'qr',url:'parking-paiement-rapide.com/payer',
+  {id:'d5d',
+   hd:{url:'ville.fr.parking-paiement.com/payer',
+     why:[['🏷️ Le QR code est un autocollant collé par-dessus',1],['🔗 Le site finit par parking-paiement.com',1],['🏛️ L\'adresse commence par ville.fr',0],['📷 C\'est un QR code',0]],
+     ok:'L\'adresse commence par ville.fr… mais finit par parking-paiement.com. Et le QR code est collé par-dessus le vrai.'},
+   f:'dorade',scam:1,lure:'qr',app:'qr',url:'parking-paiement-rapide.com/payer',
    say:'Pratique, je paie le parking avec le QR code.',
    ctx:[['Ce matin','Se gare au parking de la mairie'],['Le site de la ville','ville.fr']],
    why:[['🏷️ Le QR code est un autocollant collé par-dessus',1],['🔗 Le site n\'est pas celui de la ville',1],['🅿️ Il faut payer le parking',0],['📷 C\'est un QR code',0]],
@@ -5077,7 +5282,13 @@ const NMP_DAYS=[
    ver:['Mamie ferme la page avec sa fille','L\'ordinateur marche très bien. Plus d\'alerte.'],
    ok:'C\'est une fausse page qui fait peur. On la ferme. Microsoft n\'affiche jamais de numéro à appeler.',
    ko:'J\'ai appelé. Le faux technicien a pris la main sur mon ordinateur et m\'a fait payer 299 €.'},
-  {id:'d5f',f:'kevin',scam:1,lure:'pronote',app:'mail',fromN:'Pronote',fromA:'notification@pronote-eleves.com',col:'#16a34a',btn:'#16a34a',when:'19:20',
+  {id:'d5f',
+   ez:{body:'<p>Ton bulletin est arrivé ! Connecte-toi ici :</p>{{Voir mon bulletin|pronote-connexion-eleves.com/login}}'},
+   hd:{fromN:'Pronote · EREA',fromA:'ne-pas-repondre@index-education-pronote.com',subj:'Bulletin du 1er trimestre publié',
+     body:'<p>Bonjour Kévin,</p><p>Ton professeur principal a publié le bulletin du 1<sup>er</sup> trimestre. Le conseil de classe a ajouté une appréciation.</p>{{Ouvrir Pronote|pronote.erea.fr.ent-connexion.net/eleve}}',
+     why:[['🔗 Le lien finit par ent-connexion.net',1],['📧 L\'adresse n\'est pas celle du collège',1],['🏫 Le mail cite son collège',0],['📅 C\'est la fin du trimestre',0]],
+     ok:'Le lien commence par pronote.erea.fr… mais finit par ent-connexion.net. Pour le collège aussi, on passe par l\'appli officielle.'},
+   f:'kevin',scam:1,lure:'pronote',app:'mail',fromN:'Pronote',fromA:'notification@pronote-eleves.com',col:'#16a34a',btn:'#16a34a',when:'19:20',
    subj:'Ton bulletin du 1er trimestre est disponible',
    say:'Mon bulletin ! J\'espère que c\'est bien…',
    ctx:[['Au collège','Pronote s\'ouvre dans l\'appli de l\'ENT'],['Son bulletin','Le prof principal le donne en classe']],
@@ -5086,7 +5297,9 @@ const NMP_DAYS=[
    ver:['Kévin ouvre l\'appli de l\'ENT','« Aucun nouveau document. »'],
    ok:'Même pour l\'école, on passe par l\'appli officielle, pas par un lien reçu.',
    ko:'J\'ai tapé mon mot de passe de l\'ENT. Quelqu\'un a écrit des messages bizarres à toute ma classe avec mon compte.'},
-  {id:'d5g',f:'lou',scam:0,app:'mail',fromN:'SNCF Connect',fromA:'confirmation@sncf-connect.com',col:'#0c8f8a',when:'12:10',
+  {id:'d5g',
+   ez:{body:'<p>Bonjour Lou, voici ton billet de train pour <b>samedi, 9h04</b>.</p>'},
+   f:'lou',scam:0,app:'mail',fromN:'SNCF Connect',fromA:'confirmation@sncf-connect.com',col:'#0c8f8a',when:'12:10',
    subj:'Ton billet Paris → Lyon',
    say:'Mon billet pour aller chez ma tante !',
    ctx:[['Samedi','Part chez sa tante à Lyon en train'],['Le billet','Acheté par sa mère sur SNCF Connect']],
@@ -5101,7 +5314,16 @@ const NMP_DAYS=[
    body:'Vinted : ton code de vérification est 492 113. Ne le communique à personne.',
    ver:['Dorade regarde son ordinateur','« Entrez le code reçu par SMS. » C\'est bien elle.'],
    ok:'Elle vient de le demander. Elle le tape elle-même, et ne le donne à personne.',
-   ko:'C\'était mon vrai code… Je n\'ai pas pu me connecter.'}
+   ko:'C\'était mon vrai code… Je n\'ai pas pu me connecter.'},
+  {id:'d5i',only:'hard',f:'kevin',scam:1,lure:'pronote',app:'mail',fromN:'M. Leco',fromA:'m.leco.erea@gmail.com',col:'#0e7490',btn:'#0e7490',when:'18:34',
+   subj:'Corrigé du contrôle',
+   say:'Le corrigé du contrôle ! Je regarde.',
+   ctx:[['Son professeur de techno','M. Leco (m.leco@erea.fr)'],['Jeudi','Contrôle de technologie']],
+   body:'<p>Bonjour à tous,</p><p>Voici le corrigé du contrôle de jeudi, à revoir pour lundi.</p><p>Connectez-vous avec votre compte ENT pour l\'ouvrir :</p>{{Ouvrir le corrigé|drive-erea.fr.document-partage.com/login}}',
+   why:[['📧 L\'adresse n\'est pas m.leco@erea.fr',1],['🔗 Le lien demande le mot de passe de l\'ENT sur un faux site',1],['📝 Il y a vraiment eu un contrôle',0],['👨‍🏫 Le nom du professeur est le bon',0]],
+   ver:['Kévin demande à M. Leco','« Je n\'ai rien envoyé ! J\'écris seulement depuis m.leco@erea.fr. »'],
+   ok:'Le nom affiché est celui du professeur, mais l\'adresse est un gmail. Et un vrai document ne demande pas le mot de passe de l\'ENT.',
+   ko:'J\'ai tapé mon mot de passe de l\'ENT. Quelqu\'un a envoyé des messages bizarres à toute ma classe avec mon compte.'}
   ]}
 ];
 
@@ -5162,7 +5384,7 @@ const NMP_TUTO=[
       {t:'Le vrai Léo n\'a rien envoyé ! Clique sur « Retour au message ».',wait:'back',pt:'#nCall button'},
       {t:'C\'était donc un piège. Coupe la ligne !',allow:'cut',pt:'.n-cut'},
       {t:'Dis pourquoi tu coupes.',wait:'why',pt:'#nWhy'}],
-  done:'Parfait ! Attention : tu n\'as que 2 vérifications par jour. Garde-les pour les vrais doutes. 📞'}
+  done:'Parfait ! Attention : les vérifications sont comptées, 1 par jour (2 en mode Facile). Garde-les pour les vrais doutes. 📞'}
 ];
 
 /* ---- 14.5 ter Ce que lit la voix (🔊) ----
@@ -5178,8 +5400,10 @@ const NMP_SAY={
   trainOk:['Bravo ! Tu as coupé ta première ligne ! 🎉','Parfait : le piège est coupé, et le vrai message est bien arrivé ! 💌','Trois d\'un coup ! Tu es une vraie lame ! ⚔️'],
   guard:'Un gardien l\'a rattrapé ! Mais attention : chaque gardien ne sert qu\'UNE fois. Après, c\'est à toi de jouer !',
   ready:'Tu es prêt ! Pense aussi au Gros Hameçon : le temps ralentit, et tu cliques sur 2 choses qui clochent dans le message. Le vrai combat commence !',
-  tutoEnd:'Tu es prêt, garde ! Retiens bien tes 3 gestes. Il peut mordre : le message est normal. Je coupe la ligne : quelque chose cloche, et tu dis pourquoi. Vérifier : un doute ? On appelle la vraie personne, 2 fois par jour seulement. Et toujours : regarde le carnet du garde, et passe la souris sur les liens sans cliquer.',
-  furie:'Samedi : la Furie du Phisher ! Le Phisher est furieux : il lance toutes ses lignes à la fois ! Coupe les pièges : glisse la souris dessus en gardant le bouton appuyé, ou clique dessus. Laisse passer les vrais messages. Pour le Gros Hameçon, clique sur 2 choses qui clochent. Et chaque gardien rattrape un piège tout seul.'
+  tutoEnd:'Tu es prêt, garde ! Retiens bien tes 3 gestes. Il peut mordre : le message est normal. Je coupe la ligne : quelque chose cloche, et tu dis pourquoi. Vérifier : un doute ? On appelle la vraie personne, 1 fois par jour seulement, 2 en mode Facile. Attention : chaque erreur te coûte une bouée. Sans bouée, la journée est perdue et il faut la rejouer. Et toujours : regarde le carnet du garde, et passe la souris sur les liens sans cliquer.',
+  furie:'Samedi : la Furie du Phisher ! Le Phisher est furieux : il lance toutes ses lignes à la fois ! Coupe les pièges : glisse la souris dessus en gardant le bouton appuyé, ou clique dessus. Laisse passer les vrais messages : si tu en coupes 3, la Furie recommence. Pour le Gros Hameçon, clique sur 2 choses qui clochent. Et chaque gardien rattrape un piège tout seul.',
+  dayLost:'Plus aucune bouée : trop de poissons pêchés ou de vrais messages perdus. Le Phisher gagne cette journée ! Relis bien le carnet du garde, survole les liens, et rejoue la journée pour la valider.',
+  cut3:'Oh non ! Tu as coupé 3 vrais messages : les poissons du village n\'ont plus de nouvelles de leurs proches, et le Phisher en profite. La Furie recommence depuis le début. Lis bien chaque message avant de couper !'
 };
 function nmpSayGazette(D){ return D.gz.h+'. '+D.gz.t+' '+D.gz.tip; }
 function nmpThanks(m){ return 'Merci, garde ! Sans toi, je me serais fait avoir par « '+NMP_LURES[m.lure].n+' ». Je raconterai ça à tout le lac !'; }
@@ -5207,6 +5431,26 @@ const NMP_RAIN_OK=[['💬','Maman','Je suis en bas','#bbf7d0'],['📚','Pronote'
 
 /* ---- 14.6 Outils ---- */
 const N={gen:0};
+/* ---- 14.6 bis Les modes de difficulté (clé ml_bossmode, échelle « ml » de badges.js) ----
+   ver : appels par jour · nMsg : messages par journée · scams : [min, max] pièges
+   lives : bouées (erreurs permises avant de perdre la journée)
+   f : la Furie. w = les 2 pluies : vitesse et écart entre 2 lignes, du début à la fin
+       de la vague (le rythme accélère peu à peu) ; until = coque restante en fin de vague ;
+       live = lignes en même temps ; big = secondes du Gros Hameçon ; gards = gardiens minimum */
+const NMP_MODES={
+  easy:  {n:'Facile',   ic:'🛡️', sub:'Pièges simples, textes courts<br>2 appels · 3 bouées · Furie lente', ver:2, nMsg:6, scams:[3,3], lives:3,
+          f:{w:[{spd:[.55,.75],gap:[[1.9,2.5],[1.5,2]],until:20},{spd:[.7,.85],gap:[[1.6,2.1],[1.3,1.7]],until:8}], live:3, big:25, gards:2}},
+  medium:{n:'Moyen',    ic:'⚔️', sub:'Pièges classiques<br>1 appel · 3 bouées · Furie modérée', ver:1, nMsg:6, scams:[3,4], lives:3,
+          f:{w:[{spd:[.7,.9],gap:[[1.5,2],[1.15,1.55]],until:19},{spd:[.85,1.05],gap:[[1.2,1.6],[.95,1.3]],until:7}], live:4, big:20, gards:1}},
+  hard:  {n:'Difficile',ic:'🔥', sub:'Pièges rusés · 7 messages<br>1 appel · 2 bouées · Furie rapide', ver:1, nMsg:7, scams:[4,5], lives:2,
+          f:{w:[{spd:[1,1],gap:[[.8,1.2],[.8,1.2]],until:18},{spd:[1.3,1.3],gap:[[.6,.95],[.6,.95]],until:6}], live:6, big:15, gards:0}}
+};
+const NMP_MODE_IDS=['easy','medium','hard'];
+function nmpMode(){ const k=store.get('ml_bossmode'); return NMP_MODES[k]?k:'medium'; }
+function nmpMd(){ return NMP_MODES[nmpMode()]; }
+/* la version du message pour ce mode : ez (Facile) ou hd (Difficile) remplacent des champs */
+function nmpVar(m,mk){ const r=Object.assign({},m,(mk==='easy'?m.ez:(mk==='hard'?m.hd:null))||{}); delete r.ez; delete r.hd; delete r.only; return r; }
+function nmpBuoys(n,lost){ let h=''; for(let i=0;i<n;i++) h+='<span class="n-e n-bu'+(i<n-lost?'':' off')+'">🛟</span>'; return h; }
 function nmp$(id){ return document.getElementById(id); }
 function nmpRnd(a,b){ return a+Math.random()*(b-a); }
 function nmpPick(a){ return a[Math.floor(Math.random()*a.length)]; }
@@ -5229,13 +5473,17 @@ function nmpState(){
 function nmpSave(s){ store.set(NMP_KEY, JSON.stringify(s)); }
 /* Le seau après la journée `upto` : chaque poisson pêché y entre ; une journée
    à 3 étoiles oblige le Phisher à relâcher le premier poisson du seau. */
+/* Une journée parfaite quand le seau est vide n'est pas perdue : la libération
+   est gardée en réserve (seau.credit) et sert au prochain poisson pêché. */
 function nmpSeau(s, upto){
-  const seau=[];
+  const seau=[]; let credit=0;
   for(let i=0;i<=upto;i++){
     const d=s.days[i]; if(!d) break;
     (d.caught||[]).forEach(f=>{ if(!seau.includes(f)) seau.push(f); });
-    if(d.stars===3 && seau.length) seau.shift();
+    if(d.stars===3) credit++;
+    while(credit && seau.length){ seau.shift(); credit--; }
   }
+  seau.credit=credit;
   return seau;
 }
 function nmpDoneDays(s){ let n=0; while(n<5 && s.days[n]) n++; return n; }
@@ -5373,16 +5621,18 @@ function nmpHub(){
     +'<g transform="translate(786 412)"><rect width="30" height="22" rx="3" fill="#fff" stroke="#fbbf24" stroke-width="2"/><path d="M0 2 l15 11 l15 -11" stroke="#fbbf24" stroke-width="2" fill="none"/></g>'
     +NMP_FISH_IDS.map((f,i)=>'<g class="n-swim" style="animation-delay:-'+i+'s;animation-duration:'+(4+i)+'s"><g transform="translate('+(90+i*150)+' '+(560+(i%2)*40)+') scale(.75)">'+nmpInner(nmpFishSvg(f,'ok'))+'</g></g>').join('')
     +'</svg>'
-    +'<div class="n-hub-h"><h1>Ne mords pas !</h1><p>Le <b>Phisher</b> pêche les poissons du lac avec de faux messages. Tu es le <b>garde</b> : lis chaque message, laisse mordre les vrais, et coupe les pièges !</p></div>'
+    +'<div class="n-hub-h"><h1>Ne mords pas !</h1><p>Le <b>Phisher</b> pêche les poissons du lac avec de faux messages. Tu es le <b>garde</b> : lis chaque message, laisse mordre les vrais, et coupe les pièges !</p>'
+    +'<div class="n-modes">'+NMP_MODE_IDS.map(k=>{ const M=NMP_MODES[k]; return '<button class="n-md'+(k===nmpMode()?' sel':'')+'" data-md="'+k+'"><b><span class="n-e">'+M.ic+'</span> '+M.n+'</b><small>'+M.sub+'</small></button>'; }).join('')+'</div></div>'
     +'<div class="n-tiles">'+tiles+furie+'</div>'
     +'<div class="n-seau"><span class="n-sk">🪣 Le seau du Phisher</span>'
     +(seau.length?seau.map(f=>'<span class="n-sf">'+nmpFishSvg(f,'worried')+'<b>'+NMP_FISH[f].n+'</b></span>').join(''):'<span class="n-se">vide ! Tous les poissons sont libres 💪</span>')
-    +'<small>Une journée à ⭐⭐⭐ = le Phisher doit relâcher un poisson.</small></div>'
+    +'<small>Une journée à ⭐⭐⭐ = le Phisher doit relâcher un poisson.'+(seau.credit?' En réserve : '+seau.credit+' libération'+(seau.credit>1?'s':'')+' ✨':'')+'</small></div>'
     +'<div class="n-hub-btns"><button class="n-btn2" id="nTutoBtn" title="Rejouer l\'entraînement">🎓 Tuto</button><button class="n-btn2" id="nAqBtn">🐠 L\'Aquarium <small>'+nCards+' / '+NMP_LURE_IDS.length+'</small></button>'
     +'<button class="n-go" id="nGoBtn">'+(!s.tuto?'Commencer : l\'école du garde':(next<5?(s.days[0]?'Continuer : ':'Commencer : ')+NMP_DAYS[next].jour:(s.furie?'Rejouer la Furie':'Vers la Furie')))+' ›</button></div>');
   N.root.querySelectorAll('.n-tile:not(.lock)').forEach(b=>b.onclick=()=>{ beep('click'); const d=+b.dataset.day; if(d===5) nmpFurie(); else if(d===0&&!s.tuto) nmpTuto(); else nmpGazette(d); });
   nmp$('nTutoBtn').onclick=()=>{ beep('click'); nmpTuto(); };
   nmp$('nAqBtn').onclick=()=>{ beep('click'); nmpAqua(nmpHub); };
+  N.root.querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{ beep('click'); store.set('ml_bossmode', b.dataset.md); nmpHub(); });
   nmp$('nGoBtn').onclick=()=>{ beep('click'); if(!s.tuto) nmpTuto(); else if(next<5) nmpGazette(next); else nmpFurie(); };
 }
 
@@ -5397,6 +5647,7 @@ function nmpGazette(d){
     +'<div>'+G.b.map(b=>'<div class="n-brief"><b>'+nmpNb(b[0])+'</b><p>'+nmpNb(b[1])+'</p></div>').join('')
     +'<div class="n-new"><span class="n-e">'+G.nv[0]+'</span><span>Nouveau aujourd\'hui :<br><b>'+nmpNb(G.nv[1])+'</b></span></div></div></div></article>'
     +'<button class="n-btn2 n-gz-back" id="nBack">‹ La saison</button>'
+    +'<div class="n-gz-rule">'+nmpMd().ic+' Mode '+nmpMd().n+' : '+nmpBuoys(nmpMd().lives,0)+' <b>'+nmpMd().lives+' bouées</b>. Chaque erreur en coûte une.</div>'
     +'<button class="n-go n-gz-go" id="nGo">Prendre mon poste ›</button>');
   nmp$('nGzIll').innerHTML='<svg viewBox="0 0 520 200" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">'+nmpLake(false,60,'gz')
     +'<g transform="translate(150 60) scale(.55)">'+nmpBoat('gzboat',[[150,-150]],null)+'</g><path d="M232 -22 L240 140" stroke="#e0f2fe" stroke-width="1.5"/>'
@@ -5480,15 +5731,16 @@ function nmpScreen(m){
 /* ---- 14.13 Une journée au lac ---- */
 const NMP_SURF=170, NMP_TIP=[402,36], NMP_HX=420, NMP_HY=432;
 function nmpPickDay(d){
-  const D=NMP_DAYS[d], pool=D.pool.slice();
+  const D=NMP_DAYS[d], mk=nmpMode(), md=NMP_MODES[mk];
+  const pool=D.pool.filter(m=>!m.only||m.only===mk).map(m=>nmpVar(m,mk));
   const forced=(D.force||[]).concat(D.first?[D.first]:[]).map(id=>pool.find(m=>m.id===id)).filter(Boolean);
   let rest=nmpShuffle(pool.filter(m=>!forced.includes(m)));
   const scams=rest.filter(m=>m.scam), legit=rest.filter(m=>!m.scam);
   const list=forced.slice();
-  const wantScam=Math.random()<.5?3:4;
+  const wantScam=md.scams[0]+Math.floor(Math.random()*(md.scams[1]-md.scams[0]+1));
   while(list.filter(m=>m.scam).length<wantScam && scams.length) list.push(scams.shift());
-  while(list.length<6 && legit.length) list.push(legit.shift());
-  while(list.length<6 && scams.length) list.push(scams.shift());
+  while(list.length<md.nMsg && legit.length) list.push(legit.shift());
+  while(list.length<md.nMsg && scams.length) list.push(scams.shift());
   const first=D.first?list.find(m=>m.id===D.first):null;
   const others=nmpShuffle(list.filter(m=>m!==first));
   return first?[first].concat(others):others;
@@ -5497,17 +5749,19 @@ function nmpTuto(){ nmpDay(0,{tuto:1}); }
 function nmpDay(d,opt){
   opt=opt||{};
   const D=opt.tuto?NMP_TUTO_DAY:NMP_DAYS[d];
-  N.day={d, list:opt.tuto?NMP_TUTO.map(t=>t.m):nmpPickDay(d), i:0, res:[], how:[], wrong:[], ver:2, busy:false, tip:!opt.tuto, tuto:!!opt.tuto, ph:0};
+  const md=nmpMd();
+  N.day={d, list:opt.tuto?NMP_TUTO.map(t=>t.m):nmpPickDay(d), i:0, res:[], how:[], wrong:[], ver:opt.tuto?2:md.ver, lives:md.lives, mk:nmpMode(), busy:false, tip:!opt.tuto, tuto:!!opt.tuto, ph:0};
   let vil='';
   [[90,600,'#5eead4'],[620,590,'#f9a8d4'],[700,630,'#fde047'],[160,650,'#a5b4fc']].forEach(([x,y,c],i)=>{
     vil+='<g class="n-swim" style="animation-delay:-'+i+'s;animation-duration:'+(4+i)+'s"><g transform="translate('+x+' '+y+') scale(.5)">'+nmpInner(nmpFishSvg('v','ok',c))+'</g></g>'; });
   nmpShow('<svg class="n-bg" viewBox="0 0 1280 720">'+nmpLake(false,NMP_SURF,'dy')
     +'<g transform="translate(200 170) scale(.75)">'+nmpBoat('dboat',[[270,-180]],null)+'</g>'
     +'<path id="nLine" stroke="#e0f2fe" stroke-width="1.6" fill="none" d=""/><g id="nHook"></g>'+vil+'</svg>'
-    +'<div class="n-hud"><button class="n-hbtn" id="nHome" title="Revenir à la saison">‹ Saison</button><div class="n-ht">'+D.ic+' '+D.jour+'<small>'+D.theme+'</small></div>'
+    +'<div class="n-hud"><button class="n-hbtn" id="nHome" title="Revenir à la saison">‹ Saison</button><div class="n-ht">'+D.ic+' '+D.jour+'<small>'+D.theme+(opt.tuto?'':' · '+md.n)+'</small></div>'
     +'<div class="n-prog" id="nProg"></div><div class="n-sp"></div>'
+    +(opt.tuto?'':'<div class="n-pill n-lives" id="nLives" title="Chaque erreur coûte une bouée. Plus de bouée : la journée est perdue."></div>')
     +'<div class="n-pill"><span class="n-e">🐟</span><span id="nSaved">0</span> sauvés</div><div class="n-pill"><span class="n-e">🪣</span><span id="nCaught">0</span> pêchés</div>'
-    +'<div class="n-pill"><span class="n-e">📞</span><span id="nVerN">2</span> vérifications</div></div>'
+    +'<div class="n-pill"><span class="n-e">📞</span><span id="nVerN">'+N.day.ver+'</span> vérif.</div></div>'
     +'<div class="n-tipbar" id="nTipbar"></div>'
     +'<div class="n-fiche" id="nFiche"></div>'
     +'<div class="n-fish" id="nFish"></div>'
@@ -5517,7 +5771,7 @@ function nmpDay(d,opt){
     +'<div class="n-acts" id="nActs">'
     +  '<button class="n-bite" data-a="bite"><span class="n-e">🐟</span>Il peut mordre</button>'
     +  '<button class="n-cut" data-a="cut"><span class="n-e">✂️</span>Je coupe la ligne</button>'
-    +  '<button class="n-ver" data-a="ver"><span class="n-e">📞</span>Vérifier<small id="nVerL">encore 2</small></button>'
+    +  '<button class="n-ver" data-a="ver"><span class="n-e">📞</span>Vérifier<small id="nVerL">encore '+N.day.ver+'</small></button>'
     +'</div>'
     +'<div class="n-panel" id="nWhy"></div><div class="n-verdict" id="nVerdict"></div>');
   nmp$('nHome').onclick=()=>{ beep('click'); nmpHub(); };
@@ -5532,6 +5786,7 @@ function nmpProg(){
   nmp$('nProg').innerHTML=s;
   nmp$('nSaved').textContent=Y.res.filter(Boolean).length;
   nmp$('nCaught').textContent=Y.list.filter((m,i)=>m.scam&&Y.res[i]===false).length;
+  const lv=nmp$('nLives'); if(lv) lv.innerHTML=nmpBuoys(Y.lives, Y.res.filter(r=>r===false).length)+'<span>bouées</span>';
   if(nmp$('nVerN')){ nmp$('nVerN').textContent=Y.ver; nmp$('nVerL').textContent=Y.ver?'encore '+Y.ver:'plus aucune'; if(!Y.tuto) N.root.querySelector('.n-ver').disabled=!Y.ver||Y.list[Y.i].app==='call'; }
 }
 function nmpFiche(m){
@@ -5658,13 +5913,16 @@ function nmpFinish(good,how,reasonOk,reason,hangup){
     nmpDsay('Hé hé, tu jettes même les vrais messages !');
     h='<h3>😢 C\'était un vrai message !</h3><p>'+F.n+' : « '+m.ko+' »</p><p class="n-vs">'+m.ok+'</p>'; say=nmpSayVerdict(m,'lost');
   }
-  h+='<button class="n-next">'+(Y.i<Y.list.length-1?'Message suivant ›':(Y.tuto?'Fin de l\'entraînement ›':'Fin de la journée ›'))+'</button>';
+  /* une erreur coûte une bouée ; plus de bouée : la journée est perdue */
+  const errs=Y.res.filter(r=>r===false).length, dead=!Y.tuto && errs>=Y.lives;
+  if(!good && !Y.tuto) h+='<p class="n-lifel">'+(dead?'🛟 Plus aucune bouée : la journée est perdue !':'🛟 Tu perds une bouée ! Il t\'en reste '+(Y.lives-errs)+'.')+'</p>';
+  h+='<button class="n-next">'+(dead?'Voir la suite ›':(Y.i<Y.list.length-1?'Message suivant ›':(Y.tuto?'Fin de l\'entraînement ›':'Fin de la journée ›')))+'</button>';
   if(Y.tuto){ nmpPoint(null); nmpCoach(NMP_TUTO[Y.i].done); }
   v.innerHTML=nmpNb(h);
   nmpLater(wait,()=>{
     v.className='n-verdict on '+cls; nmpTts(v,say);
     if(Y.tuto) nmpPoint('#nVerdict .n-next');
-    v.querySelector('.n-next').onclick=()=>{ beep('click'); if(Y.i<Y.list.length-1){ Y.i++; nmpLoadMsg(); } else if(Y.tuto) nmpTutoEnd(); else nmpEndDay(); };
+    v.querySelector('.n-next').onclick=()=>{ beep('click'); if(dead) nmpLostDay(); else if(Y.i<Y.list.length-1){ Y.i++; nmpLoadMsg(); } else if(Y.tuto) nmpTutoEnd(); else nmpEndDay(); };
   });
 }
 function nmpSnap(){
@@ -5733,7 +5991,8 @@ function nmpTutoEnd(){
   o.innerHTML='<div class="n-card n-tcard"><h2>🎓 Tu es prêt, garde !</h2><p>Retiens bien tes 3 gestes :</p>'
     +'<div class="n-tg"><div><span class="n-e">🐟</span><b>Il peut mordre</b><p>Le message est normal : bon numéro, bonne adresse, rien de bizarre.</p></div>'
     +'<div><span class="n-e">✂️</span><b>Je coupe la ligne</b><p>Quelque chose cloche : cadeau, argent, urgence, lien bizarre… Et tu dis pourquoi.</p></div>'
-    +'<div><span class="n-e">📞</span><b>Vérifier</b><p>Un doute ? On appelle la vraie personne. 2 fois par jour seulement.</p></div></div>'
+    +'<div><span class="n-e">📞</span><b>Vérifier</b><p>Un doute ? On appelle la vraie personne. 1 fois par jour (2 en mode Facile).</p></div></div>'
+    +'<p class="n-tsmall">🛟 Chaque erreur coûte une <b>bouée</b>. Plus de bouée : la journée est perdue, il faut la rejouer.</p>'
     +'<p class="n-tsmall">👀 Toujours : regarde le <b>carnet du garde</b>, et passe la souris sur les liens SANS cliquer.</p>'
     +'<button class="n-btn2" id="nTRe">↺ Refaire l\'entraînement</button><button class="n-go" id="nTGo">Commencer lundi ›</button></div>';
   N.root.appendChild(o);
@@ -5746,19 +6005,20 @@ function nmpTutoEnd(){
 function nmpEndDay(){
   const Y=N.day, s=nmpState();
   const errors=Y.res.filter(r=>r===false).length, wrong=Y.wrong.filter(Boolean).length;
-  const stars=(errors===0&&wrong<=1)?3:(errors<=1?2:1);
+  /* Difficile : 3 étoiles = aucune erreur ET toujours la bonne raison */
+  const stars=Y.mk==='hard'?(errors===0?(wrong===0?3:2):1):((errors===0&&wrong<=1)?3:(errors<=1?2:1));
   const caught=[]; Y.list.forEach((m,i)=>{ if(m.scam&&Y.res[i]===false&&!caught.includes(m.f)) caught.push(m.f); });
   const cut=[]; Y.list.forEach((m,i)=>{ if(m.scam&&Y.res[i]) cut.push(m.lure); });
   const before=nmpSeau(s, Y.d-1);
   const newCards=cut.filter(k=>!s.cards[k]); cut.forEach(k=>{ s.cards[k]=1; });
   const old=s.days[Y.d];
-  if(!old || stars>=old.stars) s.days[Y.d]={stars, caught};
+  if(!old || stars>=old.stars) s.days[Y.d]={stars, caught, md:Y.mk};
   nmpSave(s);
-  const rec=s.days[Y.d];
-  const freed=(rec.stars===3 && before.length && before[0]) || null;
-  nmpBilan(Y, stars, newCards, freed);
+  const rec=s.days[Y.d], after=nmpSeau(s, Y.d);
+  const freed=before.concat(rec.caught||[]).filter((f,i,a)=>a.indexOf(f)===i && !after.includes(f));
+  nmpBilan(Y, stars, newCards, freed, after.credit);
 }
-function nmpBilan(Y, stars, newCards, freed){
+function nmpBilan(Y, stars, newCards, freed, credit){
   const D=NMP_DAYS[Y.d];
   const rows=Y.list.map((m,i)=>{
     const r=Y.res[i];
@@ -5777,7 +6037,8 @@ function nmpBilan(Y, stars, newCards, freed){
     +'<div class="n-bil-h"><h1>Fin de la journée : '+D.jour+'</h1><div class="n-stars n-e">'+[0,1,2].map(i=>'<span class="'+(i<stars?'':'off')+'">⭐</span>').join('')+'</div></div>'
     +'<div class="n-card n-roster"><h3>Tes poissons aujourd\'hui</h3>'+rows+'</div>'
     +'<div class="n-card n-letter" id="nLetter"><h3>✉️ La lettre du lendemain</h3><p>'+nmpNb(L[1])+'</p><div class="n-sig">— '+L[0]+'</div></div>'
-    +(freed?'<div class="n-freed">⭐⭐⭐ Journée parfaite : le Phisher doit relâcher <b>'+NMP_FISH[freed].n+'</b> du seau !</div>':'')
+    +(freed.length?'<div class="n-freed">⭐⭐⭐ Grâce à une journée parfaite, le Phisher doit relâcher <b>'+freed.map(f=>NMP_FISH[f].n).join(' et ')+'</b> du seau !</div>'
+      :(stars===3&&credit?'<div class="n-freed">⭐⭐⭐ Journée parfaite ! Le seau est vide : le prochain poisson pêché sera relâché.</div>':''))
     +'<div class="n-card n-newc"><h3>🐠 Nouvelles cartes pour l\'Aquarium</h3><div class="n-crow">'+cards+'</div></div>'
     +'<button class="n-btn2 n-bil-re" id="nRe">↺ Rejouer la journée</button>'
     +'<button class="n-btn2 n-bil-home" id="nHome2">‹ La saison</button>'
@@ -5795,6 +6056,29 @@ function nmpBilan(Y, stars, newCards, freed){
     else go();
   };
 }
+
+/* ---- 14.14 bis La journée perdue (plus de bouée) : rien n'est enregistré ---- */
+function nmpLostDay(){
+  const Y=N.day, D=NMP_DAYS[Y.d];
+  const rows=Y.list.slice(0,Y.i+1).map((m,i)=>{
+    const r=Y.res[i];
+    const tag=r?(m.scam?'<span class="n-tag ok">✂️ Sauvé du piège</span>':'<span class="n-tag ok">💌 Message reçu</span>')
+      :(m.scam?'<span class="n-tag ko">🪣 Pêché</span>':'<span class="n-tag mid">😢 Message perdu</span>');
+    return '<div class="n-row"><div class="n-rp">'+nmpFishSvg(m.f,r?'happy':'worried')+'</div><b>'+NMP_FISH[m.f].n+'</b>'+tag+'</div>';
+  }).join('');
+  nmpShow('<div class="n-bil-bg n-lost-bg">'+nmpBubbles(10)+'</div>'
+    +'<div class="n-bil-h"><h1>Journée perdue : '+D.jour+'</h1><div class="n-stars n-e">'+nmpBuoys(Y.lives,Y.lives)+'</div></div>'
+    +'<div class="n-card n-roster"><h3>Tes poissons aujourd\'hui</h3>'+rows+'</div>'
+    +'<div class="n-card n-letter n-lostc" id="nLostC"><h3>🎣 Le Phisher gagne la journée</h3><p>'+nmpNb(NMP_SAY.dayLost)+'</p>'
+    +'<div class="n-sig">'+nmpPhSvgMini()+'</div></div>'
+    +'<button class="n-btn2 n-bil-home" id="nHome2">‹ La saison</button>'
+    +'<button class="n-go n-bil-go" id="nRe">↺ Rejouer '+D.jour.toLowerCase()+'</button>');
+  beep('bad');
+  nmpTts(nmp$('nLostC'),NMP_SAY.dayLost);
+  nmp$('nRe').onclick=()=>{ beep('click'); nmpGazette(Y.d); };
+  nmp$('nHome2').onclick=()=>{ beep('click'); nmpHub(); };
+}
+function nmpPhSvgMini(){ return '<svg viewBox="0 0 96 104" width="74" height="80">'+nmpPhSvg()+'</svg>'; }
 
 /* ---- 14.15 L'Aquarium des leurres ---- */
 function nmpLureSvg(ic,c,w){ return '<svg viewBox="0 0 120 100" width="'+(w||120)+'" height="'+Math.round((w||120)*100/120)+'"><path d="M10 50 Q40 14 86 30 L108 50 L86 70 Q40 86 10 50Z" fill="'+c+'"/><path d="M86 30 L108 50 L86 70" fill="rgba(0,0,0,.2)"/>'
@@ -5845,16 +6129,21 @@ const NF_LINES={cut:['Aïe ! Ma barque !','Grrr… arrête de couper !','Mes plu
   catch:['Un de plus dans le seau ! 🎣','Gnark gnark !'],gard:['Quoi ?! Un gardien ?!','Ce poisson m\'a coupé la ligne !']};
 function nmpStopFurie(){ NF.on=false; NF.loopOn=false; if(NF.raf) cancelAnimationFrame(NF.raf); clearInterval(NF.bt); if(!PH.over){ PH.over=true; stopPhMusic(); } }
 function nmpRunLoop(){ NF.on=true; if(NF.loopOn) return; NF.loopOn=true; NF.last=performance.now(); NF.raf=requestAnimationFrame(nmpLoop); }
-function nmpFurie(){
-  const s=nmpState(); const seau=nmpSeau(s,4);
+function nmpFurie(opt){
+  opt=opt||{};
+  const s=nmpState(), md=nmpMd(), seau=nmpSeau(s,4).slice(), seau0=seau.length;
+  /* Facile / Moyen : Cui-Cui libère des poissons du seau pour avoir assez de gardiens */
+  const gift=[]; while(NMP_FISH_IDS.length-seau.length<md.f.gards && seau.length) gift.push(seau.shift());
   nmpShow('<svg class="n-bg" viewBox="0 0 1280 720" id="nfBg"></svg><div class="n-rain" id="nfRain"></div><div class="n-flash"></div>'
     +'<div class="n-hud"><div class="n-ht">⛈️ La Furie du Phisher<small id="nfWave">Samedi</small></div><div class="n-sp"></div>'
+    +'<div class="n-pill"><span class="n-e">'+md.ic+'</span>'+md.n+'</div>'
+    +'<div class="n-pill" id="nfOkP" title="Couper 3 vrais messages : la Furie recommence"><span class="n-e">💌</span>Vrais coupés <span id="nfOk">0</span>/3</div>'
     +'<div class="n-pill">Barque <span class="n-hull" id="nfHull"></span></div><div class="n-pill"><span class="n-e">🐟</span>Village <span id="nfVil">6</span>/6</div></div>'
     +'<div class="n-legend">🛡️ Tes gardiens : les poissons libres. Chacun rattrape <b>1 piège</b> tout seul.</div>'
     +'<div id="nfGards"></div><div id="nfVf"></div><div id="nfChips" class="n-chips"></div>'
     +'<div class="n-bossbub n-hide n-fbub" id="nfBub"></div><canvas id="nfSlash" class="n-slash" width="1280" height="720"></canvas>'
     +'<div class="n-ban" id="nfBan"><b></b></div><div id="nfBig" class="n-big"></div><div id="nfOv"></div>');
-  Object.assign(NF,{seau, hp:NF_HMAX, vil:6, ts:1, t:0, cut:0, okSaved:0, phase:'intro', hooks:[], trail:[], caughtN:0, w:0, gen:N.gen, spdMul:1});
+  Object.assign(NF,{seau, seau0, md, hp:NF_HMAX, vil:6, ts:1, t:0, cut:0, okSaved:0, okCut:0, phase:'intro', hooks:[], trail:[], caughtN:0, w:0, gen:N.gen, spdMul:1});
   nmp$('nfBg').innerHTML=nmpLake(true,NF_SURF,'fu')+'<g id="nfLines"></g><g id="nfBoatW" transform="translate('+NF_BOAT+')">'+nmpBoat('nfBoat',NF_TIPS,seau)+'</g><g id="nfDuck"></g>';
   N.root.querySelector('[data-wave]').dataset.fast='1';
   nmp$('nfGards').innerHTML=NMP_FISH_IDS.map((f,i)=>{ const free=!seau.includes(f);
@@ -5869,9 +6158,10 @@ function nmpFurie(){
   ov.innerHTML='<div class="n-card n-fintro" id="nfIntro"><h2>⛈️ Samedi : la Furie du Phisher !</h2>'
     +'<p>Toute la semaine, tu as déjoué ses pièges. Le Phisher est <b>FURIEUX</b> : il lance toutes ses lignes à la fois !</p>'
     +'<div class="n-frules"><div><span class="n-e">✂️</span><p><b>Coupe les pièges</b> : glisse la souris dessus en gardant le bouton appuyé (ou clique dessus).</p></div>'
-    +'<div><span class="n-e">💌</span><p><b>Laisse passer les vrais messages.</b> Les couper répare sa barque !</p></div>'
+    +'<div><span class="n-e">💌</span><p><b>Laisse passer les vrais messages.</b> Si tu en coupes 3, la Furie recommence !</p></div>'
     +'<div><span class="n-e">🪝</span><p><b>Le Gros Hameçon</b> : le temps ralentit. Clique sur 2 choses qui clochent.</p></div>'
     +'<div><span class="n-e">🛡️</span><p>Tu as <b>'+NF.nGards+' gardien'+(NF.nGards>1?'s':'')+'</b>. Chacun rattrape un piège tout seul.</p></div></div>'
+    +(gift.length?'<p class="n-gift">🐦 Mode '+md.n+' : Cui-Cui a libéré <b>'+gift.map(f=>NMP_FISH[f].n).join(' et ')+'</b> du seau pour t\'aider !</p>':'')
     +(s.ftrain?'<button class="n-go" id="nfStart">Je suis prêt ! ⚔️</button><button class="n-btn2" id="nfTrain">✂️ S\'entraîner</button>'
       :'<button class="n-go" id="nfTrain">✂️ D\'abord, je m\'entraîne</button>')
     +'<button class="n-btn2" id="nfHome">‹ La saison</button></div>';
@@ -5880,6 +6170,25 @@ function nmpFurie(){
   if(nmp$('nfStart')) nmp$('nfStart').onclick=()=>{ ov.innerHTML=''; nmpFurieBegin(); };
   nmp$('nfTrain').onclick=()=>{ ov.innerHTML=''; audioCtx(); nmpTrain(0); };
   nmpSlashWire();
+  if(opt.go){ ov.innerHTML=''; nmpFurieBegin(); }
+}
+/* le rythme de la pluie en cours : il accélère peu à peu pendant la vague */
+function nmpRainP(){
+  const r=NF.md.f.w[NF.w===0?0:1], span=Math.max(1,NF.waveHp-r.until);
+  const k=Math.min(1,Math.max(0,(NF.waveHp-NF.hp)/span)), L=(a,b)=>a+(b-a)*k;
+  return {spd:L(r.spd[0],r.spd[1]), gap:[L(r.gap[0][0],r.gap[1][0]),L(r.gap[0][1],r.gap[1][1])], until:r.until};
+}
+/* 3 vrais messages coupés : la Furie est à recommencer */
+function nmpFurieFail(){
+  NF.phase='fail'; nmpClearHooks(); clearInterval(NF.bt); if(!PH.over){ PH.over=true; stopPhMusic(); }
+  nmpBan('✂️💌 3 vrais messages coupés !'); nmpFsay('GNARK GNARK ! Merci du coup de main !',2600); beep('alarm');
+  nmpLater(1600,()=>{
+    nmp$('nfOv').innerHTML='<div class="n-card n-fintro" id="nfFail"><h2>✂️💌 Trois vrais messages coupés !</h2><p>'+nmpNb(NMP_SAY.cut3)+'</p>'
+      +'<button class="n-go" id="nfRetry">↺ Recommencer la Furie</button><button class="n-btn2" id="nfHome3">‹ La saison</button></div>';
+    nmpTts(nmp$('nfFail'),NMP_SAY.cut3);
+    nmp$('nfRetry').onclick=()=>{ beep('click'); nmpFurie({go:1}); };
+    nmp$('nfHome3').onclick=()=>{ beep('click'); nmpHub(); };
+  });
 }
 function nmpFurieBegin(){
   nmpCoachOff(); nmpPoint(null); nmpClearHooks(); NF.noSlash=false;
@@ -5962,11 +6271,11 @@ function nmpBan(t){ const b=nmp$('nfBan'); if(!b) return; b.querySelector('b').t
 function nmpTipW(i){ const a=NF.tilt*Math.PI/180, [x,y]=NF_TIPS[i]; return [NF_BOAT[0]+x*Math.cos(a)-y*Math.sin(a), NF_BOAT[1]+NF.sink+x*Math.sin(a)+y*Math.cos(a)]; }
 function nmpWave(w){
   NF.w=w; const W=NF_WAVES[w]; nmp$('nfWave').textContent=W.t; NF.waveHp=NF.hp;
-  if(W.rain){ NF.phase='rain'; NF.ts=1; NF.spawnT=1.2; nmp$('nfRain').style.animationDuration='.35s'; nmpBan(w===0?'⛈️ La pluie d\'hameçons !':'⛈️ La pluie redouble !'); nmpFsay(w===0?'MES LIGNES ! JE VAIS TOUS VOUS PÊCHER !':'Je n\'ai pas dit mon dernier mot !',2600); }
+  if(W.rain){ NF.phase='rain'; NF.ts=1; NF.spawnT=1.6; nmp$('nfRain').style.animationDuration='.35s'; nmpBan(w===0?'⛈️ La pluie d\'hameçons !':'⛈️ La pluie redouble !'); nmpFsay(w===0?'MES LIGNES ! JE VAIS TOUS VOUS PÊCHER !':'Je n\'ai pas dit mon dernier mot !',2600); }
   else { NF.phase='pause'; nmpBan('🪝 Le Gros Hameçon !'); nmpLater(1500,()=>nmpBig(W.big)); }
 }
 function nmpSpawn(o){
-  const live=NF.hooks.filter(h=>h.st==='down'); if(!o && live.length>=6) return;
+  const live=NF.hooks.filter(h=>h.st==='down'); if(!o && live.length>=NF.md.f.live) return;
   let x=0, scam, m;
   if(o){ x=o.x; scam=!!o.scam; m=o.m; }
   else {
@@ -5982,8 +6291,7 @@ function nmpSpawn(o){
   const ln=document.createElementNS(NS,'path'); ln.setAttribute('stroke','#e2e8f0'); ln.setAttribute('stroke-width','1.5'); ln.setAttribute('fill','none');
   const hk=document.createElementNS(NS,'path'); hk.setAttribute('stroke','#cbd5e1'); hk.setAttribute('stroke-width','3'); hk.setAttribute('fill','none');
   nmp$('nfLines').appendChild(ln); nmp$('nfLines').appendChild(hk);
-  const W=NF_WAVES[NF.w]||NF_WAVES[0];
-  NF.hooks.push({m, x, y:NF_SURF+5, vy:o?o.vy:nmpRnd(60,76)*W.spd*NF.spdMul, stop:o&&o.stop, scam, el, ln, hk, tip, st:'down', w:el.offsetWidth, h:el.offsetHeight, ph:o?0:nmpRnd(0,6)});
+  NF.hooks.push({m, x, y:NF_SURF+5, vy:o?o.vy:nmpRnd(60,76)*nmpRainP().spd*NF.spdMul, stop:o&&o.stop, scam, el, ln, hk, tip, st:'down', w:el.offsetWidth, h:el.offsetHeight, ph:o?0:nmpRnd(0,6)});
 }
 function nmpPlace(h){
   const x=h.x+Math.sin(NF.t*1.5+h.ph)*6; h.cx=x;
@@ -5997,7 +6305,7 @@ function nmpLoop(t){
   const dt=Math.min(.05,(t-NF.last)/1000)*NF.ts; NF.last=t; NF.t+=dt;
   NF.tilt=Math.sin(NF.t*1.4)*2.5+(NF_HMAX-NF.hp)*.3; NF.sink=(NF_HMAX-NF.hp)*1.1;
   nmp$('nfBoatW').setAttribute('transform','translate('+NF_BOAT[0]+' '+(NF_BOAT[1]+NF.sink)+') rotate('+NF.tilt+')');
-  if(NF.phase==='rain'){ NF.spawnT-=dt; if(NF.spawnT<=0){ nmpSpawn(); const g=NF_WAVES[NF.w].gap; NF.spawnT=nmpRnd(g[0],g[1])/NF.spdMul; } }
+  if(NF.phase==='rain'){ NF.spawnT-=dt; if(NF.spawnT<=0){ nmpSpawn(); const g=nmpRainP().gap; NF.spawnT=nmpRnd(g[0],g[1])/NF.spdMul; } }
   for(const h of NF.hooks){
     if(h.st==='down'){
       h.y+=h.vy*dt; if(h.stop && h.y>h.stop) h.y=h.stop;
@@ -6035,10 +6343,12 @@ function nmpCutHook(h, byGuard){
   if(h.scam){
     NF.hp=Math.max(0,NF.hp-1); nmpHull(); nmpPlank();
     if(!byGuard){ NF.cut++; beep('good'); nmpFl(h.cx-40,y,'✂️ Piège coupé !','#bbf7d0'); nmpFsay(nmpPick(NF_LINES.cut)); }
-    const W=NF_WAVES[NF.w];
-    if(NF.phase==='rain' && NF.hp<=W.until){ NF.phase='pause'; nmpLater(900,()=>{ nmpClearHooks(); nmpWave(NF.w+1); }); }
+    if(NF.phase==='rain' && NF.hp<=nmpRainP().until){ NF.phase='pause'; nmpLater(900,()=>{ nmpClearHooks(); nmpWave(NF.w+1); }); }
   } else {
     NF.hp=Math.min(NF_HMAX,NF.hp+1); nmpHull(); beep('bad'); nmpFl(h.cx-80,y,'Oups ! C\'était un vrai message','#fecaca'); nmpFsay(nmpPick(NF_LINES.oops));
+    NF.okCut++; const ok=nmp$('nfOk'); if(ok) ok.textContent=NF.okCut;
+    const p=nmp$('nfOkP'); if(p){ p.classList.remove('n-hurt'); void p.offsetWidth; p.classList.add('n-hurt'); }
+    if(NF.okCut>=3 && NF.phase==='rain') nmpFurieFail();
   }
 }
 function nmpClearHooks(){ NF.hooks.forEach(k=>{ if(k.st==='down'||k.st==='held'){ k.st='gone'; nmpKill(k); } }); }
@@ -6107,7 +6417,7 @@ function nmpBig(k){
     +'<div class="n-crack" id="nfCrack">Ligne : <i></i><i></i></div>'
     +'<div class="n-wa2" id="nfCardB">'+head+body+'</div>'
     +'<div class="n-timer" id="nfTimer"><svg viewBox="0 0 74 74"><circle cx="37" cy="37" r="32" fill="rgba(2,6,23,.8)" stroke="#334155" stroke-width="6"/>'
-    +'<circle id="nfRing" cx="37" cy="37" r="32" fill="none" stroke="#fbbf24" stroke-width="6" stroke-dasharray="201" stroke-dashoffset="0" transform="rotate(-90 37 37)"/></svg><b id="nfSec">15</b></div>'
+    +'<circle id="nfRing" cx="37" cy="37" r="32" fill="none" stroke="#fbbf24" stroke-width="6" stroke-dasharray="201" stroke-dashoffset="0" transform="rotate(-90 37 37)"/></svg><b id="nfSec">'+NF.md.f.big+'</b></div>'
     +'<div class="n-bigfish" id="nfBigFish">'+nmpFishSvg(B.f,'happy')+'</div><div class="n-say n-bigsay" id="nfBigSay">'+nmpNb(B.say)+'</div>'
     +'<div class="n-bh-out" id="nfBhOut"><p id="nfBhMsg"></p><br><button class="n-go" id="nfBhBtn"></button></div>';
   const card=nmp$('nfCardB');
@@ -6127,11 +6437,11 @@ function nmpBig(k){
     nmp$('nfCrack').querySelectorAll('i')[NF.found-1].className='on';
     if(NF.found>=2){ clearInterval(NF.bt); nmpLater(700,()=>nmpBigEnd(true)); }
   };
-  let left=15;
+  const tot=NF.md.f.big; let left=tot;
   clearInterval(NF.bt);
   NF.bt=setInterval(()=>{
     if(!nmpAlive(NF.gen)){ clearInterval(NF.bt); return; }
-    left--; nmp$('nfSec').textContent=Math.max(0,left); nmp$('nfRing').style.strokeDashoffset=201*(1-left/15);
+    left--; nmp$('nfSec').textContent=Math.max(0,left); nmp$('nfRing').style.strokeDashoffset=201*(1-left/tot);
     if(left<=3) beep('click');
     if(left<=0){ clearInterval(NF.bt); nmpBigEnd(false); }
   },1000);
@@ -6198,8 +6508,8 @@ function nmpVictory(){
   _missionDone=true;
   progressIdx=STEPS.length; saveProgress();
   saveStars(starKey(), stars);
-  bdg('boss.phisher');
-  if(NF.nGards===5) bdg('hard.phisher');   /* « Le seau vide » : les 5 poissons libres le jour de la Furie */
+  bdg('boss.phisher', {diff:nmpMode()});
+  if(NF.seau0===0) bdg('hard.phisher');   /* « Le seau vide » : les 5 poissons libres le jour de la Furie (sans aide de Cui-Cui) */
   beep('win'); confetti(); confetti();
   modal.className='modal good';
   modal.innerHTML='<span class="m-emoji">🎣💥</span>'

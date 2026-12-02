@@ -67,7 +67,13 @@ function extractNmp(html){
     NMP_TUTO.forEach(function(T){ T.ph.forEach(function(P){ __out.push(P.t); }); __out.push(T.done); });
     NF_TRAIN.forEach(function(T){ __out.push(T.t); });
     var all = NMP_TUTO.map(function(T){ return T.m; });
-    NMP_DAYS.forEach(function(D){ all = all.concat(D.pool); });
+    // chaque message existe en 3 versions : Moyen (de base), Facile (ez) et Difficile (hd)
+    function variant(m, v){ var r = {}; for (var k in m) r[k] = m[k]; for (var j in (v||{})) r[j] = v[j]; return r; }
+    NMP_DAYS.forEach(function(D){ D.pool.forEach(function(m){
+      all.push(m);
+      if (m.ez) all.push(variant(m, m.ez));
+      if (m.hd) all.push(variant(m, m.hd));
+    }); });
     all.forEach(function(m){
       var F = NMP_FISH[m.f].n;
       if (m.scam){
