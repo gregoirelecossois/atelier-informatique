@@ -108,7 +108,7 @@ var LIST=[
   {id:'hard.corruptus', ws:'df', tier:'or', ic:'🧪', n:'CORRUPTUS en Difficile',     how:'Battre CORRUPTUS en difficulté Difficile.'},
   {id:'hard.popzilla',  ws:'nv', tier:'or', ic:'🥊', n:'POPZILLA en Héroïque',       how:'Battre POPZILLA en mode Héroïque.'},
   {id:'hard.infox',     ws:'nv', tier:'or', ic:'🎖️', n:'INFOX en Héroïque',          how:'Battre INFOX en mode Héroïque.'},
-  {id:'hard.phisher',   ws:'ml', tier:'or', ic:'🛡️', n:'Sans une fuite',             how:'Battre LE PHISHER sans jamais faire tomber la Sécurité réseau sous la moitié.'},
+  {id:'hard.phisher',   ws:'ml', tier:'or', ic:'🛡️', n:'Le seau vide',               how:'Battre LE PHISHER avec les 5 poissons libres le jour de la Furie (aucun dans le seau).'},
 
   /* --- D. Niveaux-clés (bronze) — 3 par atelier --- */
   {id:'ms.l3', ws:'ms', tier:'bronze', ic:'🚪', n:'Double-clic éclair',       how:'Terminer le niveau 3, Le double-clic.'},
