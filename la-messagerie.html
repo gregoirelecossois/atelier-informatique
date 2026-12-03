@@ -5755,7 +5755,7 @@ document.addEventListener('webkitfullscreenchange',nmpFsSync);
    Dans l'Aquarium, la même musique continue, « sous l'eau » : étouffée (filtre
    passe-bas qui ondule doucement) et avec l'écho d'un grand bassin (réverbération).
    L'effet passe par WebAudio ; en file:// le navigateur rendrait la musique muette
-   via WebAudio, on se contente alors de baisser un peu le volume. */
+   via WebAudio : on garde alors seulement le ton plus grave et ralenti (playbackRate). */
 const NMP_MUS_V=.35;
 const NM={el:null, want:false, aq:false, graph:null, tried:false};
 function nmpMusEl(){
@@ -5777,8 +5777,8 @@ function nmpMusGraph(){
     G.vol=a.createGain(); G.vol.gain.value=NMP_MUS_V; el.volume=1;
     G.lp=a.createBiquadFilter(); G.lp.type='lowpass'; G.lp.frequency.value=18000; G.lp.Q.value=.8;
     G.dry=a.createGain(); G.dry.gain.value=1; G.wet=a.createGain(); G.wet.gain.value=0;
-    G.cv=a.createConvolver(); G.cv.buffer=nmpReverbIR(a,2.8);
-    G.lfo=a.createOscillator(); G.lfo.frequency.value=.22; G.lfoG=a.createGain(); G.lfoG.gain.value=0;
+    G.cv=a.createConvolver(); G.cv.buffer=nmpReverbIR(a,3.4);
+    G.lfo=a.createOscillator(); G.lfo.frequency.value=.3; G.lfoG=a.createGain(); G.lfoG.gain.value=0;
     G.lfo.connect(G.lfoG); G.lfoG.connect(G.lp.frequency); G.lfo.start();
     src.connect(G.vol); G.vol.connect(G.lp); G.lp.connect(G.dry); G.dry.connect(a.destination);
     G.lp.connect(G.cv); G.cv.connect(G.wet); G.wet.connect(a.destination);
@@ -5801,13 +5801,17 @@ function nmpMusVol(k){
 }
 /* l'Aquarium : la musique passe « sous l'eau », puis revient à la normale en sortant */
 function nmpMusAqua(on,now){
-  NM.aq=!!on; const G=NM.graph;
+  NM.aq=!!on; const G=NM.graph, el=NM.el;
+  /* partout (même en file://) : la musique descend d'un ton et ralentit un peu, comme sous l'eau */
+  if(el){ try{ el.preservesPitch=el.mozPreservesPitch=el.webkitPreservesPitch=!on; el.playbackRate=on?.93:1; }catch(e){} }
   if(!G){ nmpMusVol(NM.duck?.12:1); return; }
+  /* avec WebAudio : étouffée (passe-bas qui ondule) + écho d'un grand bassin */
   const t=actx.currentTime, k=now?.01:.35;
-  G.lp.frequency.setTargetAtTime(on?850:18000,t,k);
-  G.lfoG.gain.setTargetAtTime(on?220:0,t,k);
-  G.dry.gain.setTargetAtTime(on?.75:1,t,k);
-  G.wet.gain.setTargetAtTime(on?.6:0,t,k);
+  G.lp.frequency.setTargetAtTime(on?600:18000,t,k);
+  G.lp.Q.setTargetAtTime(on?4:.8,t,k);
+  G.lfoG.gain.setTargetAtTime(on?300:0,t,k);
+  G.dry.gain.setTargetAtTime(on?.6:1,t,k);
+  G.wet.gain.setTargetAtTime(on?.95:0,t,k);
 }
 /* la lecture peut être bloquée tant qu'on n'a pas cliqué : on relance au premier clic */
 document.addEventListener('pointerdown',()=>{ if(NM.want && soundOn && NM.el && NM.el.paused) nmpMusPlay(); },true);
@@ -6106,7 +6110,16 @@ function nmpScreen(m){
 }
 
 /* ---- 14.13 Une journée au lac ---- */
-const NMP_SURF=170, NMP_TIP=[402,36], NMP_HX=420, NMP_HY=432;
+/* NMP_TIP = bout de la canne (sous la barre du haut, haute de 54 px) : la ligne en part, passe par
+   le bouchon posé à la surface, puis descend tout droit jusqu'à l'hameçon */
+const NMP_SURF=170, NMP_TIP=[384,78], NMP_HX=420, NMP_HY=432;
+function nmpLineTo(y){
+  const L=nmp$('nLine'), b=nmp$('nBob'); if(!L) return;
+  if(y==null){ L.setAttribute('d',''); if(b) b.style.display='none'; return; }
+  const T=NMP_TIP, under=y>NMP_SURF;
+  L.setAttribute('d','M'+T[0]+' '+T[1]+' Q'+(NMP_HX-2)+' '+(T[1]+34)+' '+NMP_HX+' '+(under?NMP_SURF:y)+(under?' L'+NMP_HX+' '+y:''));
+  if(b) b.style.display=under?'':'none';
+}
 function nmpPickDay(d){
   const D=NMP_DAYS[d], mk=nmpMode(), md=NMP_MODES[mk];
   const pool=D.pool.filter(m=>!m.only||m.only===mk).map(m=>nmpVar(m,mk));
@@ -6132,8 +6145,10 @@ function nmpDay(d,opt){
   [[90,600,'#5eead4'],[620,590,'#f9a8d4'],[700,630,'#fde047'],[160,650,'#a5b4fc']].forEach(([x,y,c],i)=>{
     vil+='<g class="n-swim" style="animation-delay:-'+i+'s;animation-duration:'+(4+i)+'s"><g transform="translate('+x+' '+y+') scale(.5)">'+nmpInner(nmpFishSvg('v','ok',c))+'</g></g>'; });
   nmpShow('<svg class="n-bg" viewBox="0 0 1280 720">'+nmpLake(false,NMP_SURF,'dy')
-    +'<g transform="translate(200 170) scale(.75)">'+nmpBoat('dboat',[[270,-180]],null)+'</g>'
-    +'<path id="nLine" stroke="#e0f2fe" stroke-width="1.6" fill="none" d=""/><g id="nHook"></g>'+vil+'</svg>'
+    +'<g transform="translate(200 170) scale(.75)">'+nmpBoat('dboat',[[245,-123]],null)+'</g>'
+    +'<path id="nLine" stroke="#e0f2fe" stroke-width="1.8" fill="none" d=""/>'
+    +'<g id="nBob" style="display:none" transform="translate('+NMP_HX+' '+NMP_SURF+')"><rect x="-1" y="-17" width="2" height="7" fill="#1e293b"/>'
+    +'<ellipse cx="0" cy="-3" rx="7.5" ry="9" fill="#ef4444"/><path d="M-7.5 -3 a7.5 9 0 0 0 15 0z" fill="#fff"/></g><g id="nHook"></g>'+vil+'</svg>'
     +'<div class="n-hud"><button class="n-hbtn" id="nHome" title="Revenir à la saison">‹ Saison</button><div class="n-ht">'+D.ic+' '+D.jour+'<small>'+D.theme+(opt.tuto?'':' · '+md.n)+'</small></div>'
     +'<div class="n-prog" id="nProg"></div><div class="n-sp"></div>'
     +(opt.tuto?'':'<div class="n-pill n-lives" id="nLives" title="Chaque erreur coûte une bouée. Plus de bouée : la journée est perdue."></div>')
@@ -6189,7 +6204,7 @@ function nmpLoadMsg(){
   (function dn(t){
     if(!nmpAlive(g)||!nmp$('nHk')) return;
     const k=Math.min(1,(t-t0)/1300), y=NMP_SURF-10+(NMP_HY-NMP_SURF+10)*(1-Math.pow(1-k,3));
-    nmp$('nHk').setAttribute('transform','translate('+NMP_HX+' '+y+')'); nmp$('nLine').setAttribute('d','M'+NMP_HX+' '+(NMP_SURF-30)+' L'+NMP_HX+' '+y);
+    nmp$('nHk').setAttribute('transform','translate('+NMP_HX+' '+y+')'); nmpLineTo(y);
     if(k<1){ requestAnimationFrame(dn); return; }
     const s=nmp$('nSay'); s.textContent=nmpNb(m.say); s.classList.remove('n-hide');
     nmp$('nScr').innerHTML=nmpScreen(m); ph.classList.remove('n-off'); beep('mail');
@@ -6273,7 +6288,7 @@ function nmpFinish(good,how,reasonOk,reason,hangup){
   const fish=nmp$('nFish'), F=NMP_FISH[m.f], v=nmp$('nVerdict');
   let h='', cls='good', wait=500, say='';
   if(how==='cut'&&m.scam){
-    nmp$('nLine').setAttribute('d','M'+NMP_TIP[0]+' '+NMP_TIP[1]+' Q425 120 '+NMP_HX+' 400');
+    nmpLineTo(NMP_SURF+36);
     nmpSnap(); fish.innerHTML=nmpFishSvg(m.f,'happy'); nmpDsay(nmpPick(['Grrr ! Démasqué…','Pfff, il a vu le piège !','Mon plus beau leurre…']));
     nmpSfx(hangup?'hangup':'snip'); nmpSfx('ouf',{delay:.4}); nmpSfx('grumble',{delay:.9});
     const r=String(reason||'').replace(/^\S+\s/,'');
@@ -6281,7 +6296,7 @@ function nmpFinish(good,how,reasonOk,reason,hangup){
     else if(reasonOk){ h='<h3>✂️ Bien coupé !</h3><p>'+m.ok+'</p>'; say=nmpSayVerdict(m,'cut'); }
     else { cls='mid'; h='<h3>✂️ Coupé… mais pas pour la bonne raison</h3><p>« '+r+' » : ça ne prouve rien.</p><p>'+m.ok+'</p>'; say=nmpSayVerdict(m,'mid',r); }
   } else if(how==='bite'&&!m.scam){
-    fish.innerHTML=nmpFishSvg(m.f,'happy'); const hk=nmp$('nHk'); hk.style.transition='opacity .4s'; hk.style.opacity=0; nmp$('nLine').setAttribute('d','');
+    fish.innerHTML=nmpFishSvg(m.f,'happy'); const hk=nmp$('nHk'); hk.style.transition='opacity .4s'; hk.style.opacity=0; nmpLineTo(null);
     nmpSfx('gulp'); beep('ding'); h='<h3>🐟 Bon appétit !</h3><p>C\'était un vrai message. '+m.ok+'</p>'; say=nmpSayVerdict(m,'eat');
   } else if(how==='bite'&&m.scam){
     cls='bad'; wait=1500; fish.innerHTML=nmpFishSvg(m.f,'worried'); nmp$('nHkJ').setAttribute('opacity',1);
@@ -6317,7 +6332,7 @@ function nmpReel(){
   (function f(t){
     if(!nmpAlive(g)||!fish.isConnected) return;
     const k=Math.min(1,(t-t0)/1300), y=NMP_HY-(NMP_HY-NMP_SURF+60)*k*k;
-    nmp$('nHk').setAttribute('transform','translate('+NMP_HX+' '+y+')'); nmp$('nLine').setAttribute('d','M'+NMP_TIP[0]+' '+NMP_TIP[1]+' Q425 120 '+NMP_HX+' '+y);
+    nmp$('nHk').setAttribute('transform','translate('+NMP_HX+' '+y+')'); nmpLineTo(y);
     fish.style.top=(y-12)+'px'; fish.style.transform='rotate(-70deg)';
     if(k<1) requestAnimationFrame(f); else { fish.style.transition='opacity .3s'; fish.style.opacity=0; }
   })(t0);
@@ -6490,7 +6505,7 @@ function nmpAqua(back,opt){
   N.root.querySelectorAll('.n-aqc').forEach(b=>b.onclick=()=>{
     beep('click'); N.root.querySelectorAll('.n-aqc').forEach(x=>x.classList.remove('sel')); b.classList.add('sel');
     const k=b.dataset.k, l=NMP_LURES[k];
-    nmp$('nAqDet').innerHTML=s.cards[k]?nmpCard(k):'<div class="n-lure lock"><div class="n-lr">'+NMP_RN[l.r]+'</div><div class="n-lp">'+nmpLureSvg('?','#1e293b',110)+'</div><h4>???</h4><p>Pas encore déjoué. Coupe ce piège pendant une journée pour gagner la carte.</p></div>';
+    nmp$('nAqDet').innerHTML=s.cards[k]?nmpCard(k):'<div class="n-lure lock"><div class="n-lr">'+NMP_RN[l.r]+'</div><div class="n-lp">'+nmpLureSvg('?','#475569',110)+'</div><h4>???</h4><p>Pas encore déjoué. Coupe ce piège pendant une journée pour gagner la carte.</p></div>';
   });
   nmpMusAqua(true); nmpSfx('bubbles');
   nmp$('nAqBack').onclick=()=>{ beep('click'); (back||nmpHub)(); };
