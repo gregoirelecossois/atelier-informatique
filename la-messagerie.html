@@ -162,7 +162,7 @@
   .stage-actions{position:fixed;left:50%;bottom:11px;transform:translateX(-50%);z-index:40;
     margin:0;display:flex;gap:9px;justify-content:center;flex-wrap:nowrap;}
   .sa-btn{border:2px solid var(--line);background:#fff;border-radius:10px;padding:8px 13px;
-    font-weight:800;font-size:.88rem;color:var(--muted);}
+    font-weight:800;font-size:.88rem;color:var(--muted);white-space:nowrap;}
   .sa-btn:hover{border-color:var(--blue);color:var(--blue-d);}
   .sa-btn.sa-hint{border-color:#f6d68a;background:#fff8ec;color:var(--amber-d);}
   .sa-btn.sa-hint:hover{border-color:var(--amber);}
@@ -734,6 +734,10 @@
   .nmp .ni-card .n-md.sel{background:#fffbeb;}
   .nmp .ni-card .n-md:disabled{cursor:default;transform:none;}
   .nmp .ni-card .n-md:disabled:not(.sel){opacity:.4;}
+  .ni-card .ni-cur-md{font:800 13px "Nunito";font-style:normal;color:#64748b;}
+  .ni-chg{width:860px!important;}
+  .ni-chg .ni-txt{margin:10px 0 16px;}
+  .nmp .ni-card .n-go:disabled{opacity:.45;cursor:default;transform:none;}
   .ni-note{margin:0 0 12px;font-weight:800;font-size:15px;color:#92400e;}
   .ni-card .n-btn2{margin-right:14px;}
   .ni-scene{position:relative;width:940px;height:270px;margin:10px auto 12px;border-radius:18px;overflow:hidden;box-shadow:inset 0 0 0 3px rgba(2,6,23,.08);}
@@ -1333,6 +1337,7 @@
   <div class="stage-actions">
     <button class="sa-btn sa-hint" id="hintBtn">💡 Astuce</button>
     <button class="sa-btn" id="restartBtn">↺ Recommencer</button>
+    <button class="sa-btn" id="diffBtn" hidden>🎚️ Changer de difficulté</button>
   </div>
 
   <div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
@@ -5508,9 +5513,11 @@ const NMP_SAY={
   tutoEnd:'Tu es prêt, garde ! Retiens bien tes 3 gestes. Il peut mordre : le message est normal. Je coupe la ligne : quelque chose cloche, et tu dis pourquoi. Une mauvaise raison compte comme une erreur. Vérifier : un doute ? On appelle la vraie personne, 1 fois par jour seulement, 2 en mode Facile. Attention : chaque erreur te coûte une bouée. Sans bouée, la journée est perdue et il faut la rejouer. Et toujours : regarde le carnet du garde, et passe la souris sur les liens sans cliquer.',
   furie:'Samedi : la Furie du Phisher ! Le Phisher est furieux : il lance toutes ses lignes à la fois ! Coupe les pièges : glisse la souris dessus en gardant le bouton appuyé, ou clique dessus. Laisse passer les vrais messages : si tu en coupes 3, la Furie recommence. Chaque piège qui touche le fond pêche un poisson du village : si le village est vide, la Furie recommence aussi. Pour le Gros Hameçon, clique sur 2 choses qui clochent, sans faire 2 erreurs. Sinon, le Phisher pêche le poisson visé. Et chaque gardien rattrape un piège tout seul.',
   dayLost:'Plus aucune bouée : trop de poissons pêchés, de vrais messages perdus ou de mauvaises raisons. Le Phisher gagne cette journée ! Relis bien le carnet du garde, survole les liens, et rejoue la journée pour la valider.',
-  welcome:'Ne mords pas ! Le Phisher pêche les poissons du lac avec de faux messages. Tu es le garde : lis chaque message. Un vrai message ? Laisse-le mordre. Un piège ? Coupe la ligne ! Choisis ton mode : Facile, Moyen ou Difficile. Attention : tu le gardes toute la semaine, jusqu\'à la Furie du samedi.',
-  welcomeOn:'Ne mords pas ! Le Phisher pêche les poissons du lac avec de faux messages. Tu es le garde : lis chaque message. Un vrai message ? Laisse-le mordre. Un piège ? Coupe la ligne ! Ta semaine continue dans le mode que tu as choisi. Tu pourras en changer après la Furie du samedi.',
-  welcomeEnd:'Ne mords pas ! Bravo, tu as gagné ta semaine contre le Phisher ! Tu peux en commencer une nouvelle, dans le mode de ton choix : Facile, Moyen ou Difficile. Tes cartes de l\'Aquarium sont gardées.',
+  welcome:'Ne mords pas ! Le Phisher pêche les poissons du lac avec de faux messages. Tu es le garde : lis chaque message. Un vrai message ? Laisse-le mordre. Un piège ? Coupe la ligne ! Choisis ton mode de difficulté : Facile, Moyen ou Difficile. Tu le gardes toute la semaine, et pour la Furie du samedi.',
+  welcomeOn:'Ne mords pas ! Le Phisher pêche les poissons du lac avec de faux messages. Tu es le garde : lis chaque message. Un vrai message ? Laisse-le mordre. Un piège ? Coupe la ligne ! Tu gardes le même mode de difficulté toute la semaine, et pour la Furie. Pour en changer, utilise le bouton Changer de difficulté, en bas de l\'écran.',
+  welcomeEnd:'Ne mords pas ! Bravo, tu as gagné la Furie du Phisher ! Tu peux rejouer tes journées et la Furie. Pour essayer une autre difficulté, utilise le bouton Changer de difficulté, en bas de l\'écran.',
+  changeMode:'Changer de difficulté ? Attention : la semaine recommence depuis lundi, et la Furie avec. Tes cartes de l\'Aquarium sont gardées. Choisis ton nouveau mode.',
+  changeMode0:'Changer de difficulté ? Ta semaine n\'a pas encore commencé : tu peux changer sans rien perdre. Choisis ton nouveau mode.',
   village:'Oh non ! Le Phisher a pêché tous les poissons du village. La Furie recommence depuis le début. Coupe les pièges avant qu\'ils touchent le fond, et pour le Gros Hameçon, cherche bien avant de cliquer !',
   cut3:'Oh non ! Tu as coupé 3 vrais messages : les poissons du village n\'ont plus de nouvelles de leurs proches, et le Phisher en profite. La Furie recommence depuis le début. Lis bien chaque message avant de couper !'
 };
@@ -5732,8 +5739,7 @@ function nmpHub(){
     +NMP_FISH_IDS.map((f,i)=>'<g class="n-swim" style="animation-delay:-'+i+'s;animation-duration:'+(4+i)+'s"><g transform="translate('+(90+i*150)+' '+(560+(i%2)*40)+') scale(.75)">'+nmpInner(nmpFishSvg(f,'ok'))+'</g></g>').join('')
     +'</svg>'
     +'<div class="n-hub-h"><h1>Ne mords pas !</h1><div class="n-hub-md">'
-    +(NMP_MODES[s.md]?'<span>'+(s.furie?'🏆 Semaine gagnée · ':'')+nmpMd().ic+' Mode '+nmpMd().n+(s.furie?'':'<small>🔒 jusqu\'à la Furie</small>')+'</span>':'')
-    +(s.furie?'<button class="n-btn2" id="nNewW">🔄 Nouvelle semaine</button>':'')+'</div></div>'
+    +(NMP_MODES[s.md]?'<span>'+(s.furie?'🏆 Furie gagnée · ':'')+nmpMd().ic+' Mode '+nmpMd().n+'<small>🔒 semaine + Furie</small></span>':'')+'</div></div>'
     +'<div class="n-tiles">'+tiles+furie+'</div>'
     +'<div class="n-seau"><span class="n-sk">🪣 Le seau du Phisher</span>'
     +(seau.length?seau.map(f=>'<span class="n-sf">'+nmpFishSvg(f,'worried')+'<b>'+NMP_FISH[f].n+'</b></span>').join(''):'<span class="n-se">vide ! Tous les poissons sont libres 💪</span>')
@@ -5743,14 +5749,13 @@ function nmpHub(){
   N.root.querySelectorAll('.n-tile:not(.lock)').forEach(b=>b.onclick=()=>{ beep('click'); const d=+b.dataset.day; if(d===5) nmpFurie(); else if(d===0&&!s.tuto) nmpTuto(); else nmpGazette(d); });
   nmp$('nTutoBtn').onclick=()=>{ beep('click'); nmpTuto(); };
   nmp$('nAqBtn').onclick=()=>{ beep('click'); nmpAqua(nmpHub); };
-  if(nmp$('nNewW')) nmp$('nNewW').onclick=()=>{ beep('click'); nmpIntro(); };
   nmp$('nGoBtn').onclick=()=>{ beep('click'); if(!s.tuto) nmpTuto(); else if(next<5) nmpGazette(next); else nmpFurie(); };
 }
 
 /* ---- 14.10 bis La présentation, à l'arrivée : une petite animation (un vrai
    message qu'on laisse mordre, puis un piège qu'on coupe) et le choix du mode.
-   Le mode est verrouillé pour la semaine ; après la Furie gagnée, on peut lancer
-   une nouvelle semaine (journées remises à zéro, cartes de l'Aquarium gardées). ---- */
+   Le mode est gardé pour toute la semaine ET la Furie ; seul le bouton du bas
+   « Changer de difficulté » permet d'en changer (voir nmpChangeMode). ---- */
 function nmpIntroScene(){
   const hook='<svg viewBox="0 0 18 20"><path d="M9 0 v11 q0 7 -6 7 q-3 0 -3 -4" stroke="#fbbf24" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
   return '<div class="ni-scene">'
@@ -5770,37 +5775,59 @@ function nmpIntroScene(){
     +'<svg class="ni-cur" viewBox="0 0 28 40"><path d="M2 2 L2 32 L10 25 L15 37 L20 35 L15 23 L26 23 Z" fill="#fff" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round"/></svg>'
     +'</div>';
 }
+function nmpModesHtml(pick,lockK,cur){
+  return '<div class="n-modes">'+NMP_MODE_IDS.map(k=>{ const M=NMP_MODES[k];
+    return '<button class="n-md'+(k===pick?' sel':'')+'" data-md="'+k+'"'+(lockK||k===cur?' disabled':'')+'><b><span class="n-e">'+M.ic+'</span> '+M.n
+      +(lockK&&k===pick?' 🔒':'')+(k===cur?' <i class="ni-cur-md">(actuel)</i>':'')+'</b><small>'+M.sub+'</small></button>'; }).join('')+'</div>';
+}
 function nmpIntro(){
   if(!N.root) return;
   const s=nmpState(), st=!NMP_MODES[s.md]?'pick':(s.furie?'end':'on');
   let pick=NMP_MODES[s.md]?s.md:nmpMode();
-  const old=N.root.querySelector('.n-intro'); if(old) old.remove();
-  const lead={pick:'Choisis ton mode pour la semaine :', on:'Ta semaine continue dans ce mode :',
-    end:'Bravo, tu as gagné ta semaine ! Une nouvelle semaine ? Choisis ton mode :'}[st];
-  const note={pick:'🔒 Attention : tu gardes ce mode toute la semaine, jusqu\'à la Furie du samedi.',
-    on:'🔒 Le mode est choisi pour toute la semaine. Tu pourras en changer après la Furie du samedi.',
-    end:'🔒 Tu garderas ce mode toute la semaine. Tes cartes de l\'Aquarium sont gardées.'}[st];
-  const btns={pick:'<button class="n-go" id="niGo">C\'est parti ! ›</button>', on:'<button class="n-go" id="niGo">Continuer ma semaine ›</button>',
-    end:'<button class="n-btn2" id="niBack">‹ Voir ma semaine</button><button class="n-go" id="niGo">Nouvelle semaine ›</button>'}[st];
+  N.root.querySelectorAll('.n-intro').forEach(x=>x.remove());
+  const lead={pick:'Choisis ton mode de difficulté :', on:'Ton mode de difficulté :', end:'Bravo, tu as gagné la Furie ! Ton mode de difficulté :'}[st];
+  const note=st==='pick'?'🔒 Tu le gardes toute la semaine et pour la Furie du samedi.'
+    :'🔒 Le même mode toute la semaine et pour la Furie. Pour en changer : bouton « 🎚️ Changer de difficulté », en bas de l\'écran.';
   const o=document.createElement('div'); o.className='n-tend n-intro';
   o.innerHTML='<div class="n-card ni-card"><h2>🎣 Ne mords pas !</h2>'
     +'<p class="ni-txt">Le <b>Phisher</b> pêche les poissons du lac avec de faux messages. Tu es le <b>garde</b> : lis chaque message, laisse mordre les vrais, et coupe les pièges !</p>'
     +nmpIntroScene()
-    +'<p class="ni-lead">'+lead+'</p>'
-    +'<div class="n-modes">'+NMP_MODE_IDS.map(k=>{ const M=NMP_MODES[k];
-      return '<button class="n-md'+(k===pick?' sel':'')+'" data-md="'+k+'"'+(st==='on'?' disabled':'')+'><b><span class="n-e">'+M.ic+'</span> '+M.n+(st==='on'&&k===pick?' 🔒':'')+'</b><small>'+M.sub+'</small></button>'; }).join('')+'</div>'
-    +'<p class="ni-note">'+note+'</p>'+btns+'</div>';
+    +'<p class="ni-lead">'+lead+'</p>'+nmpModesHtml(pick, st!=='pick', null)
+    +'<p class="ni-note">'+note+'</p><button class="n-go" id="niGo">'+(st==='pick'?'C\'est parti ! ›':'Continuer ›')+'</button></div>';
   N.root.appendChild(o);
   nmpTts(o.querySelector('.ni-card'), st==='pick'?NMP_SAY.welcome:(st==='on'?NMP_SAY.welcomeOn:NMP_SAY.welcomeEnd));
-  if(st!=='on') o.querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{ beep('click'); pick=b.dataset.md;
+  if(st==='pick') o.querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{ beep('click'); pick=b.dataset.md;
     o.querySelectorAll('[data-md]').forEach(x=>x.classList.toggle('sel', x===b)); });
-  if(nmp$('niBack')) nmp$('niBack').onclick=()=>{ beep('click'); o.remove(); };
   nmp$('niGo').onclick=()=>{
     beep('click');
-    if(st==='on'){ o.remove(); return; }
-    const t=nmpState();
-    if(st==='end'){ t.days=[]; t.furie=0; }
-    t.md=pick; store.set('ml_bossmode', pick); nmpSave(t); nmpHub();
+    if(st!=='pick'){ o.remove(); return; }
+    const t=nmpState(); t.md=pick; store.set('ml_bossmode', pick); nmpSave(t); nmpHub();
+  };
+}
+/* Le bouton « Changer de difficulté » (en bas, à côté de « Recommencer le combat ») :
+   SEULE façon de changer de mode. Cela recommence la semaine depuis lundi, Furie
+   comprise ; les cartes de l'Aquarium et l'entraînement sont gardés. */
+function nmpChangeMode(){
+  if(!N.root) return;
+  const s=nmpState();
+  if(!NMP_MODES[s.md]){ nmpIntro(); return; }
+  if(N.root.querySelector('.n-intro')) return;
+  const cur=s.md, started=s.days.length>0||!!s.furie; let pick=null;
+  const ts=NF.on?NF.ts:null; if(NF.on) NF.ts=0;   /* la Furie se fige pendant le choix */
+  const o=document.createElement('div'); o.className='n-tend n-intro';
+  o.innerHTML='<div class="n-card ni-card ni-chg"><h2>🎚️ Changer de difficulté</h2>'
+    +'<p class="ni-txt">'+(started?'⚠️ Changer de difficulté <b>recommence la semaine depuis lundi</b>, et la Furie avec. Tes cartes de l\'Aquarium sont gardées.':'Ta semaine n\'a pas encore commencé : tu peux changer sans rien perdre.')+'</p>'
+    +'<p class="ni-lead">Choisis ton nouveau mode :</p>'+nmpModesHtml(null, false, cur)
+    +'<button class="n-btn2" id="niNo">Annuler</button><button class="n-go" id="niGo" disabled>'+(started?'Recommencer la semaine ›':'Valider ›')+'</button></div>';
+  N.root.appendChild(o);
+  nmpTts(o.querySelector('.ni-card'), started?NMP_SAY.changeMode:NMP_SAY.changeMode0);
+  o.querySelectorAll('[data-md]:not(:disabled)').forEach(b=>b.onclick=()=>{ beep('click'); pick=b.dataset.md;
+    o.querySelectorAll('[data-md]').forEach(x=>x.classList.toggle('sel', x===b)); nmp$('niGo').disabled=false; });
+  nmp$('niNo').onclick=()=>{ beep('click'); o.remove(); if(ts!=null&&NF.on) NF.ts=ts; };
+  nmp$('niGo').onclick=()=>{
+    if(!pick) return; beep('click');
+    const t=nmpState(); t.days=[]; t.furie=0; t.md=pick; store.set('ml_bossmode', pick); nmpSave(t);
+    nmpHub(); toast('🎚️ Mode '+NMP_MODES[pick].n+' : la semaine recommence !');
   };
 }
 
@@ -6803,6 +6830,7 @@ function updateBanner(){
     renderJalonObjective(false);
   }
   document.getElementById('restartBtn').textContent = boss ? '↺ Recommencer le combat' : '↺ Recommencer';
+  document.getElementById('diffBtn').hidden = !(boss && currentStep.kind==='game');
 }
 function refreshLevelBtn(){ const b=document.getElementById('levelBtn'); if(b) b.textContent='🗺️ Niveau '+currentLevel+'/'+LEVELS.length; }
 
@@ -7183,6 +7211,7 @@ function onHint(){
 /* boutons de la page */
 document.getElementById('hintBtn').onclick=onHint;
 document.getElementById('restartBtn').onclick=()=>startStep(playIdx);
+document.getElementById('diffBtn').onclick=()=>{ if(typeof nmpChangeMode==='function') nmpChangeMode(); };
 document.getElementById('seeMission').onclick=()=>openRoundPopup();
 document.getElementById('seeTuto').onclick=()=>openLevelTuto(currentLevel, null);
 document.getElementById('stepCount').onclick=()=>openLevelSelector();
