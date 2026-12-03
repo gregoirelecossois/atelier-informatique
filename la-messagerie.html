@@ -4558,10 +4558,8 @@ const LEVELS=[
 
 /* ===== NIVEAU 9 — LE PHISHER (boss final) ===== */
 { n:9, title:'LE PHISHER, pêcheur de clics', subtitle:'boss final',
-  intro:{ emoji:'🎣',
-    lead:'Alerte maximale : <b>LE PHISHER</b> 🎣 pêche les poissons du lac avec de faux messages : SMS, mails, WhatsApp, Instagram… Cui-Cui te nomme <b>garde du lac</b> !',
-    teach:'Sa technique, le <b>hameçonnage</b> : des messages déguisés (faux colis, faux cadeaux, faux proches…) pour te faire cliquer ou payer. Tes armes : lire l\'<b>expéditeur</b>, survoler les <b>liens</b> sans cliquer, te méfier de l\'<b>urgence</b> et des <b>cadeaux</b>, et <b>vérifier autrement</b> en cas de doute.',
-    tools:[{g:'🧐',n:'Lis l\'expéditeur'},{g:'🔗',n:'Survole les liens sans cliquer'},{g:'🎁',n:'Cadeau surprise = piège'},{g:'📞',n:'Un doute ? Vérifie autrement'}] },
+  /* pas de popup en arrivant : la mission 1 et la présentation animée du boss expliquent tout */
+  intro:{ emoji:'🎣', popup:false },
   rounds:[
     {kind:'game',label:'Mission 1',emoji:'🧐',title:'Le collège du soupçon',
       intro:'Entraînement du garde : 3 mails piégés. Trouve les 3 indices louches cachés dans chacun !',
@@ -7082,6 +7080,7 @@ function openLevelTuto(n, cont){
 }
 function openLevelIntro(n, cont){
   const lvl=LEVELS[n-1], it=lvl.intro;
+  if(!it || it.popup===false){ if(cont) cont(); return; }
   const tools=(it.tools||[]).map(t=>'<li><span class="ni-glyph">'+t.g+'</span> '+t.n+'</li>').join('');
   modal.className='modal';
   modal.innerHTML='<span class="m-emoji">'+it.emoji+'</span>'
