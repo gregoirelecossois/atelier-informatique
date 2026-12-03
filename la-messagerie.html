@@ -811,8 +811,11 @@
   /* ===== la Gazette ===== */
   .n-gz-bg,.n-bil-bg,.n-aq-bg{position:absolute;inset:0;}
   .n-gz-bg{background:radial-gradient(circle at 50% 30%,#155e75,#082f49 70%);}
-  .n-paper{position:absolute;left:170px;top:26px;width:940px;height:640px;background:#f5f0e4;border-radius:4px;transform:rotate(-1deg);
-    box-shadow:0 30px 60px rgba(0,0,0,.5);padding:24px 34px;color:#1c1917;}
+  /* Papiers « posés de travers » : seul le FOND est incliné (::after). Un texte incliné
+     est dessiné lettre par lettre et, sur les écrans du collège, les lettres semblent
+     décalées en haut et en bas : le texte reste donc bien droit. */
+  .n-paper{position:absolute;left:170px;top:26px;width:940px;height:640px;padding:24px 34px;color:#1c1917;isolation:isolate;}
+  .n-paper:after{content:"";position:absolute;inset:0;z-index:-1;background:#f5f0e4;border-radius:4px;transform:rotate(-1deg);box-shadow:0 30px 60px rgba(0,0,0,.5);}
   .n-mast{text-align:center;border-bottom:3px double #1c1917;padding-bottom:8px;}
   .n-mast h1{margin:0;font:700 44px "Fredoka",sans-serif;}
   .n-mast div{display:flex;justify-content:space-between;font-weight:800;font-size:13px;color:#57534e;margin-top:2px;}
@@ -820,7 +823,8 @@
   .n-paper h2{font:700 30px/1.08 "Fredoka",sans-serif;margin:0 0 10px;text-wrap:balance;}
   .n-paper p{margin:0 0 10px;font-size:16.5px;line-height:1.45;}
   .n-ill{height:180px;border-radius:6px;background:#0e7490;overflow:hidden;margin-bottom:12px;}
-  .n-tip{background:#fde68a;border-radius:8px;padding:10px 12px;font-weight:800;transform:rotate(.6deg);}
+  .n-tip{position:relative;isolation:isolate;padding:10px 12px;font-weight:800;}
+  .n-tip:after{content:"";position:absolute;inset:0;z-index:-1;background:#fde68a;border-radius:8px;transform:rotate(.6deg);}
   .n-brief{border-top:2px solid #1c1917;padding-top:8px;margin-bottom:12px;}
   .n-brief b{display:block;font:600 19px/1.15 "Fredoka",sans-serif;margin-bottom:4px;}
   .n-new{background:#1c1917;color:#fff;border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:center;font-weight:700;}
@@ -846,8 +850,8 @@
   .n-tipbar.on{display:flex;animation:nPop .25s ease;}
   .n-tipbar .n-e{font-size:28px;}
   .n-tipbar button{margin-left:auto;background:#f59e0b;color:#fff;font:600 18px "Fredoka";border-radius:10px;padding:8px 14px;}
-  .n-fiche{position:absolute;left:556px;top:72px;width:214px;background:#fefce8;border-radius:6px;padding:12px 14px 14px;transform:rotate(2deg);
-    box-shadow:0 10px 24px rgba(0,0,0,.35);font-size:14px;z-index:6;}
+  .n-fiche{position:absolute;left:556px;top:72px;width:214px;padding:12px 14px 14px;font-size:14px;z-index:6;isolation:isolate;}
+  .n-fiche:after{content:"";position:absolute;inset:0;z-index:-1;background:#fefce8;border-radius:6px;transform:rotate(2deg);box-shadow:0 10px 24px rgba(0,0,0,.35);}
   .n-fiche:before{content:"";position:absolute;top:-8px;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#dc2626;box-shadow:0 2px 3px rgba(0,0,0,.4);}
   .n-fiche h4{margin:0 0 2px;font:600 19px "Fredoka",sans-serif;}
   .n-fiche .n-fd{font-size:13px;font-weight:700;color:#57534e;}
@@ -1002,7 +1006,9 @@
   .n-row b{flex:1;font-size:16px;}
   .n-tag{font-weight:900;font-size:13px;border-radius:99px;padding:5px 11px;white-space:nowrap;}
   .n-tag.ok{background:#dcfce7;color:#166534;}.n-tag.ko{background:#fee2e2;color:#991b1b;}.n-tag.mid{background:#fef3c7;color:#92400e;}
-  .n-letter{position:absolute;left:660px;top:150px;width:570px;padding:16px 22px;background:#fffbeb;transform:rotate(.8deg);}
+  .n-letter{position:absolute;left:660px;top:150px;width:570px;padding:16px 22px;isolation:isolate;}
+  .nmp .n-letter{background:transparent;box-shadow:none;}
+  .n-letter:after{content:"";position:absolute;inset:0;z-index:-1;background:#fff;border-radius:20px;transform:rotate(.8deg);box-shadow:0 16px 40px rgba(0,0,0,.4);}
   .n-letter p{font-size:17px;line-height:1.5;margin:0 0 6px;font-weight:600;}
   .n-sig{text-align:right;font:600 18px "Fredoka",sans-serif;}
   .n-freed{position:absolute;left:660px;top:330px;width:570px;background:#fde68a;border-radius:14px;padding:10px 16px;font-weight:800;font-size:16px;box-shadow:0 10px 24px rgba(0,0,0,.3);}
