@@ -5442,9 +5442,9 @@ const NMP_SAY={
   trainOk:['Bravo ! Tu as coupé ta première ligne ! 🎉','Parfait : le piège est coupé, et le vrai message est bien arrivé ! 💌','Trois d\'un coup ! Tu es une vraie lame ! ⚔️'],
   guard:'Un gardien l\'a rattrapé ! Mais attention : chaque gardien ne sert qu\'UNE fois. Après, c\'est à toi de jouer !',
   ready:'Tu es prêt ! Pense aussi au Gros Hameçon : le temps ralentit, et tu cliques sur 2 choses qui clochent dans le message. Attention, 2 erreurs et c\'est raté ! Le vrai combat commence !',
-  tutoEnd:'Tu es prêt, garde ! Retiens bien tes 3 gestes. Il peut mordre : le message est normal. Je coupe la ligne : quelque chose cloche, et tu dis pourquoi. Vérifier : un doute ? On appelle la vraie personne, 1 fois par jour seulement, 2 en mode Facile. Attention : chaque erreur te coûte une bouée. Sans bouée, la journée est perdue et il faut la rejouer. Et toujours : regarde le carnet du garde, et passe la souris sur les liens sans cliquer.',
+  tutoEnd:'Tu es prêt, garde ! Retiens bien tes 3 gestes. Il peut mordre : le message est normal. Je coupe la ligne : quelque chose cloche, et tu dis pourquoi. Une mauvaise raison compte comme une erreur. Vérifier : un doute ? On appelle la vraie personne, 1 fois par jour seulement, 2 en mode Facile. Attention : chaque erreur te coûte une bouée. Sans bouée, la journée est perdue et il faut la rejouer. Et toujours : regarde le carnet du garde, et passe la souris sur les liens sans cliquer.',
   furie:'Samedi : la Furie du Phisher ! Le Phisher est furieux : il lance toutes ses lignes à la fois ! Coupe les pièges : glisse la souris dessus en gardant le bouton appuyé, ou clique dessus. Laisse passer les vrais messages : si tu en coupes 3, la Furie recommence. Chaque piège qui touche le fond pêche un poisson du village : si le village est vide, la Furie recommence aussi. Pour le Gros Hameçon, clique sur 2 choses qui clochent, sans faire 2 erreurs. Sinon, le Phisher pêche le poisson visé. Et chaque gardien rattrape un piège tout seul.',
-  dayLost:'Plus aucune bouée : trop de poissons pêchés ou de vrais messages perdus. Le Phisher gagne cette journée ! Relis bien le carnet du garde, survole les liens, et rejoue la journée pour la valider.',
+  dayLost:'Plus aucune bouée : trop de poissons pêchés, de vrais messages perdus ou de mauvaises raisons. Le Phisher gagne cette journée ! Relis bien le carnet du garde, survole les liens, et rejoue la journée pour la valider.',
   village:'Oh non ! Le Phisher a pêché tous les poissons du village. La Furie recommence depuis le début. Coupe les pièges avant qu\'ils touchent le fond, et pour le Gros Hameçon, cherche bien avant de cliquer !',
   cut3:'Oh non ! Tu as coupé 3 vrais messages : les poissons du village n\'ont plus de nouvelles de leurs proches, et le Phisher en profite. La Furie recommence depuis le début. Lis bien chaque message avant de couper !'
 };
@@ -5456,7 +5456,7 @@ function nmpSayVerdict(m,k,r){
   const F=NMP_FISH[m.f].n;
   if(k==='cut') return 'Bien coupé ! '+m.ok;
   if(k==='hang') return 'Bien raccroché ! '+m.ok;
-  if(k==='mid') return 'Coupé, mais pas pour la bonne raison : « '+r+' », ça ne prouve rien. '+m.ok;
+  if(k==='mid') return 'Coupé, mais pas pour la bonne raison : « '+r+' », ça ne prouve rien. Ça compte comme une erreur. '+m.ok;
   if(k==='eat') return 'Bon appétit ! C\'était un vrai message. '+m.ok;
   if(k==='caught') return 'Pêché ! '+F+' raconte : '+m.ko;
   return 'C\'était un vrai message ! '+F+' raconte : '+m.ko;
@@ -5823,13 +5823,15 @@ function nmpDay(d,opt){
     nmpCoach(NMP_SAY.intro,'C\'est parti !',()=>nmpLoadMsg());
   } else nmpLoadMsg();
 }
+/* erreurs de la journée : poisson pêché, vrai message coupé, ou piège coupé pour une mauvaise raison */
+function nmpErrs(Y){ return Y.res.filter(r=>r===false).length+Y.wrong.filter(Boolean).length; }
 function nmpProg(){
   const Y=N.day; let s='';
-  Y.list.forEach((m,i)=>{ const r=Y.res[i]; s+='<b class="'+(r==null?(i===Y.i?'cur':''):(r?'ok':'ko'))+'">'+(r==null?'':(r?'✓':'✗'))+'</b>'; });
+  Y.list.forEach((m,i)=>{ const r=Y.res[i]&&!Y.wrong[i]; s+='<b class="'+(Y.res[i]==null?(i===Y.i?'cur':''):(r?'ok':'ko'))+'">'+(Y.res[i]==null?'':(r?'✓':'✗'))+'</b>'; });
   nmp$('nProg').innerHTML=s;
   nmp$('nSaved').textContent=Y.res.filter(Boolean).length;
   nmp$('nCaught').textContent=Y.list.filter((m,i)=>m.scam&&Y.res[i]===false).length;
-  const lv=nmp$('nLives'); if(lv) lv.innerHTML=nmpBuoys(Y.lives, Y.res.filter(r=>r===false).length)+'<span>bouées</span>';
+  const lv=nmp$('nLives'); if(lv) lv.innerHTML=nmpBuoys(Y.lives, nmpErrs(Y))+'<span>bouées</span>';
   if(nmp$('nVerN')){ nmp$('nVerN').textContent=Y.ver; nmp$('nVerL').textContent=Y.ver?'encore '+Y.ver:'plus aucune'; if(!Y.tuto) N.root.querySelector('.n-ver').disabled=!Y.ver||Y.list[Y.i].app==='call'; }
 }
 function nmpFiche(m){
@@ -5956,9 +5958,9 @@ function nmpFinish(good,how,reasonOk,reason,hangup){
     nmpDsay('Hé hé, tu jettes même les vrais messages !');
     h='<h3>😢 C\'était un vrai message !</h3><p>'+F.n+' : « '+m.ko+' »</p><p class="n-vs">'+m.ok+'</p>'; say=nmpSayVerdict(m,'lost');
   }
-  /* une erreur coûte une bouée ; plus de bouée : la journée est perdue */
-  const errs=Y.res.filter(r=>r===false).length, dead=!Y.tuto && errs>=Y.lives;
-  if(!good && !Y.tuto) h+='<p class="n-lifel">'+(dead?'🛟 Plus aucune bouée : la journée est perdue !':'🛟 Tu perds une bouée ! Il t\'en reste '+(Y.lives-errs)+'.')+'</p>';
+  /* une erreur (y compris une mauvaise raison) coûte une bouée ; plus de bouée : la journée est perdue */
+  const errs=nmpErrs(Y), dead=!Y.tuto && errs>=Y.lives;
+  if((!good || Y.wrong[Y.i]) && !Y.tuto) h+='<p class="n-lifel">'+(dead?'🛟 Plus aucune bouée : la journée est perdue !':'🛟 Tu perds une bouée ! Il t\'en reste '+(Y.lives-errs)+'.')+'</p>';
   h+='<button class="n-next">'+(dead?'Voir la suite ›':(Y.i<Y.list.length-1?'Message suivant ›':(Y.tuto?'Fin de l\'entraînement ›':'Fin de la journée ›')))+'</button>';
   if(Y.tuto){ nmpPoint(null); nmpCoach(NMP_TUTO[Y.i].done); }
   v.innerHTML=nmpNb(h);
@@ -6035,7 +6037,7 @@ function nmpTutoEnd(){
     +'<div class="n-tg"><div><span class="n-e">🐟</span><b>Il peut mordre</b><p>Le message est normal : bon numéro, bonne adresse, rien de bizarre.</p></div>'
     +'<div><span class="n-e">✂️</span><b>Je coupe la ligne</b><p>Quelque chose cloche : cadeau, argent, urgence, lien bizarre… Et tu dis pourquoi.</p></div>'
     +'<div><span class="n-e">📞</span><b>Vérifier</b><p>Un doute ? On appelle la vraie personne. 1 fois par jour (2 en mode Facile).</p></div></div>'
-    +'<p class="n-tsmall">🛟 Chaque erreur coûte une <b>bouée</b>. Plus de bouée : la journée est perdue, il faut la rejouer.</p>'
+    +'<p class="n-tsmall">🛟 Chaque erreur coûte une <b>bouée</b>, même couper pour une mauvaise raison. Plus de bouée : la journée est perdue, il faut la rejouer.</p>'
     +'<p class="n-tsmall">👀 Toujours : regarde le <b>carnet du garde</b>, et passe la souris sur les liens SANS cliquer.</p>'
     +'<button class="n-btn2" id="nTRe">↺ Refaire l\'entraînement</button><button class="n-go" id="nTGo">Commencer lundi ›</button></div>';
   N.root.appendChild(o);
@@ -6047,11 +6049,12 @@ function nmpTutoEnd(){
 /* ---- 14.14 Le bilan du soir ---- */
 function nmpEndDay(){
   const Y=N.day, s=nmpState();
-  const errors=Y.res.filter(r=>r===false).length, wrong=Y.wrong.filter(Boolean).length;
-  /* Difficile : 3 étoiles = aucune erreur ET toujours la bonne raison */
-  const stars=Y.mk==='hard'?(errors===0?(wrong===0?3:2):1):((errors===0&&wrong<=1)?3:(errors<=1?2:1));
+  /* une mauvaise raison compte comme une erreur ; Difficile : 3 étoiles ou 1 */
+  const errors=nmpErrs(Y);
+  const stars=Y.mk==='hard'?(errors===0?3:1):(errors===0?3:(errors<=1?2:1));
   const caught=[]; Y.list.forEach((m,i)=>{ if(m.scam&&Y.res[i]===false&&!caught.includes(m.f)) caught.push(m.f); });
-  const cut=[]; Y.list.forEach((m,i)=>{ if(m.scam&&Y.res[i]) cut.push(m.lure); });
+  /* carte gagnée seulement si le piège est coupé pour la bonne raison */
+  const cut=[]; Y.list.forEach((m,i)=>{ if(m.scam&&Y.res[i]&&!Y.wrong[i]) cut.push(m.lure); });
   const before=nmpSeau(s, Y.d-1);
   const newCards=cut.filter(k=>!s.cards[k]); cut.forEach(k=>{ s.cards[k]=1; });
   const old=s.days[Y.d];
@@ -6065,7 +6068,7 @@ function nmpBilan(Y, stars, newCards, freed, credit){
   const D=NMP_DAYS[Y.d];
   const rows=Y.list.map((m,i)=>{
     const r=Y.res[i];
-    const tag=r?(m.scam?(Y.wrong[i]?'<span class="n-tag mid">✂️ Sauvé (mauvaise raison)</span>':'<span class="n-tag ok">✂️ Sauvé du piège</span>'):'<span class="n-tag ok">💌 Message reçu</span>')
+    const tag=r?(m.scam?(Y.wrong[i]?'<span class="n-tag ko">✂️ Mauvaise raison · erreur</span>':'<span class="n-tag ok">✂️ Sauvé du piège</span>'):'<span class="n-tag ok">💌 Message reçu</span>')
       :(m.scam?'<span class="n-tag ko">🪣 Pêché</span>':'<span class="n-tag mid">😢 Message perdu</span>');
     return '<div class="n-row"><div class="n-rp">'+nmpFishSvg(m.f,r?'happy':'worried')+'</div><b>'+NMP_FISH[m.f].n+'</b>'+tag+'</div>';
   }).join('');
@@ -6073,7 +6076,7 @@ function nmpBilan(Y, stars, newCards, freed, credit){
   if(lost<0) lost=Y.list.findIndex((m,i)=>Y.res[i]===false);
   let L;
   if(lost>=0){ const m=Y.list[lost]; L=[NMP_FISH[m.f].n, m.ko]; }
-  else { const m=Y.list.find(x=>x.scam); L=[NMP_FISH[m.f].n, nmpThanks(m)]; }
+  else { const m=Y.list.find((x,i)=>x.scam&&!Y.wrong[i])||Y.list.find(x=>x.scam); L=[NMP_FISH[m.f].n, nmpThanks(m)]; }
   const cards=newCards.length?newCards.map(k=>nmpCard(k,true)).join(''):'<p class="n-nocard">Pas de nouvelle carte aujourd\'hui. Coupe les pièges pour remplir l\'Aquarium !</p>';
   const last=Y.d>=4;
   nmpShow('<div class="n-bil-bg">'+nmpBubbles(10)+'</div>'
@@ -6105,7 +6108,7 @@ function nmpLostDay(){
   const Y=N.day, D=NMP_DAYS[Y.d];
   const rows=Y.list.slice(0,Y.i+1).map((m,i)=>{
     const r=Y.res[i];
-    const tag=r?(m.scam?'<span class="n-tag ok">✂️ Sauvé du piège</span>':'<span class="n-tag ok">💌 Message reçu</span>')
+    const tag=r?(m.scam?(Y.wrong[i]?'<span class="n-tag ko">✂️ Mauvaise raison · erreur</span>':'<span class="n-tag ok">✂️ Sauvé du piège</span>'):'<span class="n-tag ok">💌 Message reçu</span>')
       :(m.scam?'<span class="n-tag ko">🪣 Pêché</span>':'<span class="n-tag mid">😢 Message perdu</span>');
     return '<div class="n-row"><div class="n-rp">'+nmpFishSvg(m.f,r?'happy':'worried')+'</div><b>'+NMP_FISH[m.f].n+'</b>'+tag+'</div>';
   }).join('');
