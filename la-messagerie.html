@@ -685,7 +685,7 @@
   .n-hub-h h1{margin:0;font:600 64px/1 "Fredoka",sans-serif;color:#fff;text-shadow:0 4px 0 #0369a1,0 10px 24px rgba(0,0,0,.25);}
   .n-hub-h p{margin:10px 0 0;font-weight:800;font-size:18px;line-height:1.4;background:rgba(255,255,255,.85);border-radius:14px;padding:10px 14px;color:#0f172a;}
   .n-tiles{position:absolute;left:40px;right:40px;top:290px;display:grid;grid-template-columns:repeat(6,1fr);gap:14px;}
-  .n-tile{height:178px;border-radius:18px;background:rgba(255,255,255,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  .n-tile{height:200px;border-radius:18px;background:rgba(255,255,255,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
     box-shadow:0 8px 0 rgba(2,6,23,.35);padding:10px;text-align:center;transition:transform .15s;}
   .n-tile:not(.lock):hover{transform:translateY(-4px);}
   .n-tile .n-tj{font:600 22px "Fredoka";}
@@ -719,6 +719,69 @@
   .n-md b{display:block;font:600 19px "Fredoka","Fluent Emoji",sans-serif;}
   .n-md small{display:block;font:700 12.5px/1.3 "Nunito";color:#475569;}
   .n-md:not(.sel) b{color:#475569;}
+  /* le mode choisi, rappelé sur le port d'attache */
+  .n-hub-md{display:flex;align-items:center;gap:12px;margin-top:12px;}
+  .n-hub-md>span{background:rgba(255,255,255,.9);border-radius:99px;padding:7px 16px;font:600 19px "Fredoka","Fluent Emoji",sans-serif;color:#0f172a;box-shadow:0 4px 0 rgba(2,6,23,.25);}
+  .n-hub-md small{font:800 14px "Nunito";color:#64748b;margin-left:6px;}
+  .nmp .n-hub-md .n-btn2{font-size:17px;padding:8px 16px;box-shadow:0 4px 0 #020617;}
+  /* ===== la présentation (à l'arrivée) : animation + choix du mode ===== */
+  .n-intro .ni-card{width:1010px;padding:18px 30px 22px;text-align:center;animation:nPop .35s;}
+  .ni-card h2{margin:0;font:600 44px/1.1 "Fredoka","Fluent Emoji",sans-serif;color:#0369a1;}
+  .ni-card .ni-txt{margin:6px 0 0;font-weight:800;font-size:19px;line-height:1.4;color:#0f172a;}
+  .ni-card .ni-lead{margin:0 0 8px;font:600 20px "Fredoka",sans-serif;color:#0f172a;}
+  .ni-card .n-modes{margin:0 0 8px;}
+  .nmp .ni-card .n-md{background:#f1f5f9;}
+  .nmp .ni-card .n-md.sel{background:#fffbeb;}
+  .nmp .ni-card .n-md:disabled{cursor:default;transform:none;}
+  .nmp .ni-card .n-md:disabled:not(.sel){opacity:.4;}
+  .ni-note{margin:0 0 12px;font-weight:800;font-size:15px;color:#92400e;}
+  .ni-card .n-btn2{margin-right:14px;}
+  .ni-scene{position:relative;width:940px;height:270px;margin:10px auto 12px;border-radius:18px;overflow:hidden;box-shadow:inset 0 0 0 3px rgba(2,6,23,.08);}
+  .ni-scene>*{position:absolute;}
+  .ni-bg{left:0;top:0;width:940px;height:270px;}
+  .ni-boat{left:135px;top:0;width:205px;height:110px;}
+  .ni-line{left:329px;top:25px;width:2px;height:0;background:#e0f2fe;}
+  .ni-msg{left:290px;top:172px;width:232px;background:#fff;border-radius:12px;padding:7px 11px;text-align:left;font:800 14.5px/1.25 "Nunito","Fluent Emoji";color:#0f172a;
+    box-shadow:0 4px 12px rgba(0,0,0,.3);transform-origin:0 50%;opacity:0;}
+  .ni-msg small{display:block;font-size:12px;color:#64748b;}
+  .ni-msg u{color:#2563eb;}
+  .ni-msg svg{position:absolute;left:31px;top:-15px;width:18px;height:20px;}
+  .ni-fish{left:168px;top:176px;width:112px;height:75px;}
+  .ni-acts{left:636px;top:92px;display:flex;flex-direction:column;gap:14px;}
+  .ni-acts b{width:270px;height:54px;border-radius:14px;display:flex;align-items:center;gap:8px;padding:0 14px;background:#fff;
+    font:600 20px "Fredoka","Fluent Emoji",sans-serif;box-shadow:0 5px 0 rgba(2,6,23,.35);}
+  .ni-acts .ni-bite{color:#15803d;}.ni-acts .ni-cut{color:#b91c1c;}
+  .ni-cap{left:610px;top:22px;width:320px;background:rgba(2,6,23,.75);color:#fff;border-radius:12px;padding:7px 12px;font-weight:800;font-size:15px;opacity:0;}
+  .ni-bub{background:#fff;border-radius:12px;padding:4px 10px;font:600 17px "Fredoka","Fluent Emoji",sans-serif;color:#0f172a;box-shadow:0 3px 8px rgba(0,0,0,.25);opacity:0;}
+  .ni-yum{left:150px;top:142px;}
+  .ni-grr{left:22px;top:16px;color:#6d28d9;}
+  .ni-snip{left:316px;top:86px;font-size:34px;font-family:"Fluent Emoji";opacity:0;}
+  .ni-cur{left:0;top:0;width:28px;height:40px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45));}
+  /* une boucle de 10 s : un vrai message (il peut mordre), puis un piège (je coupe la ligne) */
+  .ni-line.a{animation:niLineA 10s linear infinite;}
+  .ni-line.b{animation:niLineB 10s linear infinite;}
+  .ni-msg.a{animation:niCardA 10s linear infinite;}
+  .ni-msg.b{animation:niCardB 10s linear infinite;}
+  .ni-cur{animation:niCur 10s ease-in-out infinite;}
+  .ni-bite{animation:niBite 10s linear infinite;}
+  .ni-cut{animation:niCutB 10s linear infinite;}
+  .ni-yum{animation:niYum 10s linear infinite;}
+  .ni-grr{animation:niGrr 10s linear infinite;}
+  .ni-snip{animation:niSnip 10s linear infinite;}
+  .ni-cap.a{animation:niCapA 10s linear infinite;}
+  .ni-cap.b{animation:niCapB 10s linear infinite;}
+  @keyframes niLineA{0%{height:0}15%,39%{height:147px}45%,100%{height:0}}
+  @keyframes niLineB{0%,50%{height:0}65%,81%{height:147px}87%,100%{height:0}}
+  @keyframes niCardA{0%{opacity:0;transform:translateY(-147px)}3%{opacity:1}15%,36%{opacity:1;transform:translateY(0) scale(1)}41%,100%{opacity:0;transform:translate(-14px,8px) scale(.12)}}
+  @keyframes niCardB{0%,50%{opacity:0;transform:translateY(-147px)}53%{opacity:1}65%,81%{opacity:1;transform:translateY(0) rotate(0)}90%,100%{opacity:0;transform:translateY(80px) rotate(14deg)}}
+  @keyframes niCur{0%,16%{transform:translate(850px,240px) scale(1)}27%{transform:translate(770px,112px) scale(1)}30%{transform:translate(770px,112px) scale(.78)}33%,66%{transform:translate(770px,112px) scale(1)}77%{transform:translate(770px,180px) scale(1)}80%{transform:translate(770px,180px) scale(.78)}83%,90%{transform:translate(770px,180px) scale(1)}100%{transform:translate(850px,240px) scale(1)}}
+  @keyframes niBite{0%,29%,40%,100%{background:#fff;transform:none}30%,37%{background:#bbf7d0;transform:scale(.96)}}
+  @keyframes niCutB{0%,79%,90%,100%{background:#fff;transform:none}80%,87%{background:#fecaca;transform:scale(.96)}}
+  @keyframes niYum{0%,37%,52%,100%{opacity:0;transform:translateY(8px)}40%,49%{opacity:1;transform:none}}
+  @keyframes niGrr{0%,83%,100%{opacity:0}86%,97%{opacity:1}}
+  @keyframes niSnip{0%,80%,92%,100%{opacity:0;transform:scale(.5)}83%,89%{opacity:1;transform:scale(1.2)}}
+  @keyframes niCapA{0%,13%,50%,100%{opacity:0}16%,47%{opacity:1}}
+  @keyframes niCapB{0%,63%,97%,100%{opacity:0}66%,94%{opacity:1}}
   /* les bouées (erreurs permises dans une journée) */
   .n-bu{display:inline-block;transition:filter .3s,opacity .3s;}
   .n-bu.off{filter:grayscale(1);opacity:.35;}
@@ -5442,9 +5505,12 @@ const NMP_SAY={
   trainOk:['Bravo ! Tu as coupé ta première ligne ! 🎉','Parfait : le piège est coupé, et le vrai message est bien arrivé ! 💌','Trois d\'un coup ! Tu es une vraie lame ! ⚔️'],
   guard:'Un gardien l\'a rattrapé ! Mais attention : chaque gardien ne sert qu\'UNE fois. Après, c\'est à toi de jouer !',
   ready:'Tu es prêt ! Pense aussi au Gros Hameçon : le temps ralentit, et tu cliques sur 2 choses qui clochent dans le message. Attention, 2 erreurs et c\'est raté ! Le vrai combat commence !',
-  tutoEnd:'Tu es prêt, garde ! Retiens bien tes 3 gestes. Il peut mordre : le message est normal. Je coupe la ligne : quelque chose cloche, et tu dis pourquoi. Vérifier : un doute ? On appelle la vraie personne, 1 fois par jour seulement, 2 en mode Facile. Attention : chaque erreur te coûte une bouée. Sans bouée, la journée est perdue et il faut la rejouer. Et toujours : regarde le carnet du garde, et passe la souris sur les liens sans cliquer.',
+  tutoEnd:'Tu es prêt, garde ! Retiens bien tes 3 gestes. Il peut mordre : le message est normal. Je coupe la ligne : quelque chose cloche, et tu dis pourquoi. Une mauvaise raison compte comme une erreur. Vérifier : un doute ? On appelle la vraie personne, 1 fois par jour seulement, 2 en mode Facile. Attention : chaque erreur te coûte une bouée. Sans bouée, la journée est perdue et il faut la rejouer. Et toujours : regarde le carnet du garde, et passe la souris sur les liens sans cliquer.',
   furie:'Samedi : la Furie du Phisher ! Le Phisher est furieux : il lance toutes ses lignes à la fois ! Coupe les pièges : glisse la souris dessus en gardant le bouton appuyé, ou clique dessus. Laisse passer les vrais messages : si tu en coupes 3, la Furie recommence. Chaque piège qui touche le fond pêche un poisson du village : si le village est vide, la Furie recommence aussi. Pour le Gros Hameçon, clique sur 2 choses qui clochent, sans faire 2 erreurs. Sinon, le Phisher pêche le poisson visé. Et chaque gardien rattrape un piège tout seul.',
-  dayLost:'Plus aucune bouée : trop de poissons pêchés ou de vrais messages perdus. Le Phisher gagne cette journée ! Relis bien le carnet du garde, survole les liens, et rejoue la journée pour la valider.',
+  dayLost:'Plus aucune bouée : trop de poissons pêchés, de vrais messages perdus ou de mauvaises raisons. Le Phisher gagne cette journée ! Relis bien le carnet du garde, survole les liens, et rejoue la journée pour la valider.',
+  welcome:'Ne mords pas ! Le Phisher pêche les poissons du lac avec de faux messages. Tu es le garde : lis chaque message. Un vrai message ? Laisse-le mordre. Un piège ? Coupe la ligne ! Choisis ton mode : Facile, Moyen ou Difficile. Attention : tu le gardes toute la semaine, jusqu\'à la Furie du samedi.',
+  welcomeOn:'Ne mords pas ! Le Phisher pêche les poissons du lac avec de faux messages. Tu es le garde : lis chaque message. Un vrai message ? Laisse-le mordre. Un piège ? Coupe la ligne ! Ta semaine continue dans le mode que tu as choisi. Tu pourras en changer après la Furie du samedi.',
+  welcomeEnd:'Ne mords pas ! Bravo, tu as gagné ta semaine contre le Phisher ! Tu peux en commencer une nouvelle, dans le mode de ton choix : Facile, Moyen ou Difficile. Tes cartes de l\'Aquarium sont gardées.',
   village:'Oh non ! Le Phisher a pêché tous les poissons du village. La Furie recommence depuis le début. Coupe les pièges avant qu\'ils touchent le fond, et pour le Gros Hameçon, cherche bien avant de cliquer !',
   cut3:'Oh non ! Tu as coupé 3 vrais messages : les poissons du village n\'ont plus de nouvelles de leurs proches, et le Phisher en profite. La Furie recommence depuis le début. Lis bien chaque message avant de couper !'
 };
@@ -5456,7 +5522,7 @@ function nmpSayVerdict(m,k,r){
   const F=NMP_FISH[m.f].n;
   if(k==='cut') return 'Bien coupé ! '+m.ok;
   if(k==='hang') return 'Bien raccroché ! '+m.ok;
-  if(k==='mid') return 'Coupé, mais pas pour la bonne raison : « '+r+' », ça ne prouve rien. '+m.ok;
+  if(k==='mid') return 'Coupé, mais pas pour la bonne raison : « '+r+' », ça ne prouve rien. Ça compte comme une erreur. '+m.ok;
   if(k==='eat') return 'Bon appétit ! C\'était un vrai message. '+m.ok;
   if(k==='caught') return 'Pêché ! '+F+' raconte : '+m.ko;
   return 'C\'était un vrai message ! '+F+' raconte : '+m.ko;
@@ -5489,7 +5555,8 @@ const NMP_MODES={
           f:{w:[{spd:[1,1],gap:[[.8,1.2],[.8,1.2]],until:18},{spd:[1.3,1.3],gap:[[.6,.95],[.6,.95]],until:6}], live:6, big:15, gards:0}}
 };
 const NMP_MODE_IDS=['easy','medium','hard'];
-function nmpMode(){ const k=store.get('ml_bossmode'); return NMP_MODES[k]?k:'medium'; }
+/* le mode est choisi au début de la semaine (s.md) et ne change plus jusqu'à la Furie */
+function nmpMode(){ const s=nmpState(); if(NMP_MODES[s.md]) return s.md; const k=store.get('ml_bossmode'); return NMP_MODES[k]?k:'medium'; }
 function nmpMd(){ return NMP_MODES[nmpMode()]; }
 /* la version du message pour ce mode : ez (Facile) ou hd (Difficile) remplacent des champs */
 function nmpVar(m,mk){ const r=Object.assign({},m,(mk==='easy'?m.ez:(mk==='hard'?m.hd:null))||{}); delete r.ez; delete r.hd; delete r.only; return r; }
@@ -5619,7 +5686,7 @@ function nmpBoat(id,rods,seau){
 }
 
 /* ---- 14.9 La scène, mise à l'échelle dans l'écran ---- */
-function phisherRun(){ nmpBoot(); nmpHub(); }
+function phisherRun(){ nmpBoot(); nmpHub(); nmpIntro(); }
 function nmpBoot(){
   PH.over=true; stopPhMusic();
   document.body.classList.add('nmp-on');
@@ -5664,8 +5731,9 @@ function nmpHub(){
     +'<g transform="translate(786 412)"><rect width="30" height="22" rx="3" fill="#fff" stroke="#fbbf24" stroke-width="2"/><path d="M0 2 l15 11 l15 -11" stroke="#fbbf24" stroke-width="2" fill="none"/></g>'
     +NMP_FISH_IDS.map((f,i)=>'<g class="n-swim" style="animation-delay:-'+i+'s;animation-duration:'+(4+i)+'s"><g transform="translate('+(90+i*150)+' '+(560+(i%2)*40)+') scale(.75)">'+nmpInner(nmpFishSvg(f,'ok'))+'</g></g>').join('')
     +'</svg>'
-    +'<div class="n-hub-h"><h1>Ne mords pas !</h1><p>Le <b>Phisher</b> pêche les poissons du lac avec de faux messages. Tu es le <b>garde</b> : lis chaque message, laisse mordre les vrais, et coupe les pièges !</p>'
-    +'<div class="n-modes">'+NMP_MODE_IDS.map(k=>{ const M=NMP_MODES[k]; return '<button class="n-md'+(k===nmpMode()?' sel':'')+'" data-md="'+k+'"><b><span class="n-e">'+M.ic+'</span> '+M.n+'</b><small>'+M.sub+'</small></button>'; }).join('')+'</div></div>'
+    +'<div class="n-hub-h"><h1>Ne mords pas !</h1><div class="n-hub-md">'
+    +(NMP_MODES[s.md]?'<span>'+(s.furie?'🏆 Semaine gagnée · ':'')+nmpMd().ic+' Mode '+nmpMd().n+(s.furie?'':'<small>🔒 jusqu\'à la Furie</small>')+'</span>':'')
+    +(s.furie?'<button class="n-btn2" id="nNewW">🔄 Nouvelle semaine</button>':'')+'</div></div>'
     +'<div class="n-tiles">'+tiles+furie+'</div>'
     +'<div class="n-seau"><span class="n-sk">🪣 Le seau du Phisher</span>'
     +(seau.length?seau.map(f=>'<span class="n-sf">'+nmpFishSvg(f,'worried')+'<b>'+NMP_FISH[f].n+'</b></span>').join(''):'<span class="n-se">vide ! Tous les poissons sont libres 💪</span>')
@@ -5675,8 +5743,65 @@ function nmpHub(){
   N.root.querySelectorAll('.n-tile:not(.lock)').forEach(b=>b.onclick=()=>{ beep('click'); const d=+b.dataset.day; if(d===5) nmpFurie(); else if(d===0&&!s.tuto) nmpTuto(); else nmpGazette(d); });
   nmp$('nTutoBtn').onclick=()=>{ beep('click'); nmpTuto(); };
   nmp$('nAqBtn').onclick=()=>{ beep('click'); nmpAqua(nmpHub); };
-  N.root.querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{ beep('click'); store.set('ml_bossmode', b.dataset.md); nmpHub(); });
+  if(nmp$('nNewW')) nmp$('nNewW').onclick=()=>{ beep('click'); nmpIntro(); };
   nmp$('nGoBtn').onclick=()=>{ beep('click'); if(!s.tuto) nmpTuto(); else if(next<5) nmpGazette(next); else nmpFurie(); };
+}
+
+/* ---- 14.10 bis La présentation, à l'arrivée : une petite animation (un vrai
+   message qu'on laisse mordre, puis un piège qu'on coupe) et le choix du mode.
+   Le mode est verrouillé pour la semaine ; après la Furie gagnée, on peut lancer
+   une nouvelle semaine (journées remises à zéro, cartes de l'Aquarium gardées). ---- */
+function nmpIntroScene(){
+  const hook='<svg viewBox="0 0 18 20"><path d="M9 0 v11 q0 7 -6 7 q-3 0 -3 -4" stroke="#fbbf24" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
+  return '<div class="ni-scene">'
+    +'<svg class="ni-bg" viewBox="0 0 940 270"><defs><linearGradient id="niSk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#bae6fd"/></linearGradient>'
+    +'<linearGradient id="niSe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22a5c9"/><stop offset="1" stop-color="#0b4f70"/></linearGradient></defs>'
+    +'<rect width="940" height="90" fill="url(#niSk)"/><circle cx="560" cy="40" r="26" fill="#fef08a"/><rect y="90" width="940" height="180" fill="url(#niSe)"/>'
+    +'<path d="M0 252 Q160 236 320 248 T640 244 T940 250 V270 H0Z" fill="#d6b98a"/>'
+    +'<g fill="#16a34a">'+[40,90,470,520].map(x=>'<path class="n-sway" d="M'+x+' 262 q-8 -26 2 -46 q8 -16 -2 -30" stroke="#16a34a" stroke-width="6" fill="none" stroke-linecap="round"/>').join('')+'</g></svg>'
+    +'<svg class="ni-boat" viewBox="-190 -180 410 220">'+nmpBoat('niboat',[[200,-130]],null)+'</svg>'
+    +'<i class="ni-line a"></i><i class="ni-line b"></i>'
+    +'<div class="ni-msg a">'+hook+'<small>💌 Mamie</small>Coucou mon poisson ! Bisous, à dimanche.</div>'
+    +'<div class="ni-msg b">'+hook+'<small>🎁 Concours-Cadeau</small>Tu as gagné un iPhone ! Clique vite : <u>cadeau-iphone.shop</u></div>'
+    +'<div class="ni-fish">'+nmpFishSvg('lou','happy')+'</div>'
+    +'<div class="ni-bub ni-yum">Miam ! 💌</div><div class="ni-bub ni-grr">Grrr ! Démasqué…</div><div class="ni-snip">✂️</div>'
+    +'<div class="ni-cap a">Un vrai message de Mamie : il peut mordre !</div><div class="ni-cap b">Un faux cadeau : c\'est un piège, je coupe la ligne !</div>'
+    +'<div class="ni-acts"><b class="ni-bite"><span class="n-e">🐟</span>Il peut mordre</b><b class="ni-cut"><span class="n-e">✂️</span>Je coupe la ligne</b></div>'
+    +'<svg class="ni-cur" viewBox="0 0 28 40"><path d="M2 2 L2 32 L10 25 L15 37 L20 35 L15 23 L26 23 Z" fill="#fff" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round"/></svg>'
+    +'</div>';
+}
+function nmpIntro(){
+  if(!N.root) return;
+  const s=nmpState(), st=!NMP_MODES[s.md]?'pick':(s.furie?'end':'on');
+  let pick=NMP_MODES[s.md]?s.md:nmpMode();
+  const old=N.root.querySelector('.n-intro'); if(old) old.remove();
+  const lead={pick:'Choisis ton mode pour la semaine :', on:'Ta semaine continue dans ce mode :',
+    end:'Bravo, tu as gagné ta semaine ! Une nouvelle semaine ? Choisis ton mode :'}[st];
+  const note={pick:'🔒 Attention : tu gardes ce mode toute la semaine, jusqu\'à la Furie du samedi.',
+    on:'🔒 Le mode est choisi pour toute la semaine. Tu pourras en changer après la Furie du samedi.',
+    end:'🔒 Tu garderas ce mode toute la semaine. Tes cartes de l\'Aquarium sont gardées.'}[st];
+  const btns={pick:'<button class="n-go" id="niGo">C\'est parti ! ›</button>', on:'<button class="n-go" id="niGo">Continuer ma semaine ›</button>',
+    end:'<button class="n-btn2" id="niBack">‹ Voir ma semaine</button><button class="n-go" id="niGo">Nouvelle semaine ›</button>'}[st];
+  const o=document.createElement('div'); o.className='n-tend n-intro';
+  o.innerHTML='<div class="n-card ni-card"><h2>🎣 Ne mords pas !</h2>'
+    +'<p class="ni-txt">Le <b>Phisher</b> pêche les poissons du lac avec de faux messages. Tu es le <b>garde</b> : lis chaque message, laisse mordre les vrais, et coupe les pièges !</p>'
+    +nmpIntroScene()
+    +'<p class="ni-lead">'+lead+'</p>'
+    +'<div class="n-modes">'+NMP_MODE_IDS.map(k=>{ const M=NMP_MODES[k];
+      return '<button class="n-md'+(k===pick?' sel':'')+'" data-md="'+k+'"'+(st==='on'?' disabled':'')+'><b><span class="n-e">'+M.ic+'</span> '+M.n+(st==='on'&&k===pick?' 🔒':'')+'</b><small>'+M.sub+'</small></button>'; }).join('')+'</div>'
+    +'<p class="ni-note">'+note+'</p>'+btns+'</div>';
+  N.root.appendChild(o);
+  nmpTts(o.querySelector('.ni-card'), st==='pick'?NMP_SAY.welcome:(st==='on'?NMP_SAY.welcomeOn:NMP_SAY.welcomeEnd));
+  if(st!=='on') o.querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{ beep('click'); pick=b.dataset.md;
+    o.querySelectorAll('[data-md]').forEach(x=>x.classList.toggle('sel', x===b)); });
+  if(nmp$('niBack')) nmp$('niBack').onclick=()=>{ beep('click'); o.remove(); };
+  nmp$('niGo').onclick=()=>{
+    beep('click');
+    if(st==='on'){ o.remove(); return; }
+    const t=nmpState();
+    if(st==='end'){ t.days=[]; t.furie=0; }
+    t.md=pick; store.set('ml_bossmode', pick); nmpSave(t); nmpHub();
+  };
 }
 
 /* ---- 14.11 La Gazette du matin ---- */
@@ -5823,13 +5948,15 @@ function nmpDay(d,opt){
     nmpCoach(NMP_SAY.intro,'C\'est parti !',()=>nmpLoadMsg());
   } else nmpLoadMsg();
 }
+/* erreurs de la journée : poisson pêché, vrai message coupé, ou piège coupé pour une mauvaise raison */
+function nmpErrs(Y){ return Y.res.filter(r=>r===false).length+Y.wrong.filter(Boolean).length; }
 function nmpProg(){
   const Y=N.day; let s='';
-  Y.list.forEach((m,i)=>{ const r=Y.res[i]; s+='<b class="'+(r==null?(i===Y.i?'cur':''):(r?'ok':'ko'))+'">'+(r==null?'':(r?'✓':'✗'))+'</b>'; });
+  Y.list.forEach((m,i)=>{ const r=Y.res[i]&&!Y.wrong[i]; s+='<b class="'+(Y.res[i]==null?(i===Y.i?'cur':''):(r?'ok':'ko'))+'">'+(Y.res[i]==null?'':(r?'✓':'✗'))+'</b>'; });
   nmp$('nProg').innerHTML=s;
   nmp$('nSaved').textContent=Y.res.filter(Boolean).length;
   nmp$('nCaught').textContent=Y.list.filter((m,i)=>m.scam&&Y.res[i]===false).length;
-  const lv=nmp$('nLives'); if(lv) lv.innerHTML=nmpBuoys(Y.lives, Y.res.filter(r=>r===false).length)+'<span>bouées</span>';
+  const lv=nmp$('nLives'); if(lv) lv.innerHTML=nmpBuoys(Y.lives, nmpErrs(Y))+'<span>bouées</span>';
   if(nmp$('nVerN')){ nmp$('nVerN').textContent=Y.ver; nmp$('nVerL').textContent=Y.ver?'encore '+Y.ver:'plus aucune'; if(!Y.tuto) N.root.querySelector('.n-ver').disabled=!Y.ver||Y.list[Y.i].app==='call'; }
 }
 function nmpFiche(m){
@@ -5956,9 +6083,9 @@ function nmpFinish(good,how,reasonOk,reason,hangup){
     nmpDsay('Hé hé, tu jettes même les vrais messages !');
     h='<h3>😢 C\'était un vrai message !</h3><p>'+F.n+' : « '+m.ko+' »</p><p class="n-vs">'+m.ok+'</p>'; say=nmpSayVerdict(m,'lost');
   }
-  /* une erreur coûte une bouée ; plus de bouée : la journée est perdue */
-  const errs=Y.res.filter(r=>r===false).length, dead=!Y.tuto && errs>=Y.lives;
-  if(!good && !Y.tuto) h+='<p class="n-lifel">'+(dead?'🛟 Plus aucune bouée : la journée est perdue !':'🛟 Tu perds une bouée ! Il t\'en reste '+(Y.lives-errs)+'.')+'</p>';
+  /* une erreur (y compris une mauvaise raison) coûte une bouée ; plus de bouée : la journée est perdue */
+  const errs=nmpErrs(Y), dead=!Y.tuto && errs>=Y.lives;
+  if((!good || Y.wrong[Y.i]) && !Y.tuto) h+='<p class="n-lifel">'+(dead?'🛟 Plus aucune bouée : la journée est perdue !':'🛟 Tu perds une bouée ! Il t\'en reste '+(Y.lives-errs)+'.')+'</p>';
   h+='<button class="n-next">'+(dead?'Voir la suite ›':(Y.i<Y.list.length-1?'Message suivant ›':(Y.tuto?'Fin de l\'entraînement ›':'Fin de la journée ›')))+'</button>';
   if(Y.tuto){ nmpPoint(null); nmpCoach(NMP_TUTO[Y.i].done); }
   v.innerHTML=nmpNb(h);
@@ -6035,7 +6162,7 @@ function nmpTutoEnd(){
     +'<div class="n-tg"><div><span class="n-e">🐟</span><b>Il peut mordre</b><p>Le message est normal : bon numéro, bonne adresse, rien de bizarre.</p></div>'
     +'<div><span class="n-e">✂️</span><b>Je coupe la ligne</b><p>Quelque chose cloche : cadeau, argent, urgence, lien bizarre… Et tu dis pourquoi.</p></div>'
     +'<div><span class="n-e">📞</span><b>Vérifier</b><p>Un doute ? On appelle la vraie personne. 1 fois par jour (2 en mode Facile).</p></div></div>'
-    +'<p class="n-tsmall">🛟 Chaque erreur coûte une <b>bouée</b>. Plus de bouée : la journée est perdue, il faut la rejouer.</p>'
+    +'<p class="n-tsmall">🛟 Chaque erreur coûte une <b>bouée</b>, même couper pour une mauvaise raison. Plus de bouée : la journée est perdue, il faut la rejouer.</p>'
     +'<p class="n-tsmall">👀 Toujours : regarde le <b>carnet du garde</b>, et passe la souris sur les liens SANS cliquer.</p>'
     +'<button class="n-btn2" id="nTRe">↺ Refaire l\'entraînement</button><button class="n-go" id="nTGo">Commencer lundi ›</button></div>';
   N.root.appendChild(o);
@@ -6047,11 +6174,12 @@ function nmpTutoEnd(){
 /* ---- 14.14 Le bilan du soir ---- */
 function nmpEndDay(){
   const Y=N.day, s=nmpState();
-  const errors=Y.res.filter(r=>r===false).length, wrong=Y.wrong.filter(Boolean).length;
-  /* Difficile : 3 étoiles = aucune erreur ET toujours la bonne raison */
-  const stars=Y.mk==='hard'?(errors===0?(wrong===0?3:2):1):((errors===0&&wrong<=1)?3:(errors<=1?2:1));
+  /* une mauvaise raison compte comme une erreur ; Difficile : 3 étoiles ou 1 */
+  const errors=nmpErrs(Y);
+  const stars=Y.mk==='hard'?(errors===0?3:1):(errors===0?3:(errors<=1?2:1));
   const caught=[]; Y.list.forEach((m,i)=>{ if(m.scam&&Y.res[i]===false&&!caught.includes(m.f)) caught.push(m.f); });
-  const cut=[]; Y.list.forEach((m,i)=>{ if(m.scam&&Y.res[i]) cut.push(m.lure); });
+  /* carte gagnée seulement si le piège est coupé pour la bonne raison */
+  const cut=[]; Y.list.forEach((m,i)=>{ if(m.scam&&Y.res[i]&&!Y.wrong[i]) cut.push(m.lure); });
   const before=nmpSeau(s, Y.d-1);
   const newCards=cut.filter(k=>!s.cards[k]); cut.forEach(k=>{ s.cards[k]=1; });
   const old=s.days[Y.d];
@@ -6065,7 +6193,7 @@ function nmpBilan(Y, stars, newCards, freed, credit){
   const D=NMP_DAYS[Y.d];
   const rows=Y.list.map((m,i)=>{
     const r=Y.res[i];
-    const tag=r?(m.scam?(Y.wrong[i]?'<span class="n-tag mid">✂️ Sauvé (mauvaise raison)</span>':'<span class="n-tag ok">✂️ Sauvé du piège</span>'):'<span class="n-tag ok">💌 Message reçu</span>')
+    const tag=r?(m.scam?(Y.wrong[i]?'<span class="n-tag ko">✂️ Mauvaise raison · erreur</span>':'<span class="n-tag ok">✂️ Sauvé du piège</span>'):'<span class="n-tag ok">💌 Message reçu</span>')
       :(m.scam?'<span class="n-tag ko">🪣 Pêché</span>':'<span class="n-tag mid">😢 Message perdu</span>');
     return '<div class="n-row"><div class="n-rp">'+nmpFishSvg(m.f,r?'happy':'worried')+'</div><b>'+NMP_FISH[m.f].n+'</b>'+tag+'</div>';
   }).join('');
@@ -6073,7 +6201,7 @@ function nmpBilan(Y, stars, newCards, freed, credit){
   if(lost<0) lost=Y.list.findIndex((m,i)=>Y.res[i]===false);
   let L;
   if(lost>=0){ const m=Y.list[lost]; L=[NMP_FISH[m.f].n, m.ko]; }
-  else { const m=Y.list.find(x=>x.scam); L=[NMP_FISH[m.f].n, nmpThanks(m)]; }
+  else { const m=Y.list.find((x,i)=>x.scam&&!Y.wrong[i])||Y.list.find(x=>x.scam); L=[NMP_FISH[m.f].n, nmpThanks(m)]; }
   const cards=newCards.length?newCards.map(k=>nmpCard(k,true)).join(''):'<p class="n-nocard">Pas de nouvelle carte aujourd\'hui. Coupe les pièges pour remplir l\'Aquarium !</p>';
   const last=Y.d>=4;
   nmpShow('<div class="n-bil-bg">'+nmpBubbles(10)+'</div>'
@@ -6105,7 +6233,7 @@ function nmpLostDay(){
   const Y=N.day, D=NMP_DAYS[Y.d];
   const rows=Y.list.slice(0,Y.i+1).map((m,i)=>{
     const r=Y.res[i];
-    const tag=r?(m.scam?'<span class="n-tag ok">✂️ Sauvé du piège</span>':'<span class="n-tag ok">💌 Message reçu</span>')
+    const tag=r?(m.scam?(Y.wrong[i]?'<span class="n-tag ko">✂️ Mauvaise raison · erreur</span>':'<span class="n-tag ok">✂️ Sauvé du piège</span>'):'<span class="n-tag ok">💌 Message reçu</span>')
       :(m.scam?'<span class="n-tag ko">🪣 Pêché</span>':'<span class="n-tag mid">😢 Message perdu</span>');
     return '<div class="n-row"><div class="n-rp">'+nmpFishSvg(m.f,r?'happy':'worried')+'</div><b>'+NMP_FISH[m.f].n+'</b>'+tag+'</div>';
   }).join('');
@@ -6757,6 +6885,12 @@ function openLevelIntro(n, cont){
 }
 function openRoundPopup(){
   const s=currentStep, exam=!!s.exam;
+  /* boss « Ne mords pas ! » : sa propre présentation animée remplace cette popup */
+  if(s.mode==='boss' && s.kind==='game'){
+    if(!s._launched){ s._launched=true; audioCtx(); s.run(); }
+    else if(!NF.on) nmpIntro();
+    return;
+  }
   const boss=s.mode==='boss';
   const game=s.kind==='game';
   modal.className='modal'+(exam?' test-modal':'');
