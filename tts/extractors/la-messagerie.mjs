@@ -4,8 +4,8 @@
  *  - intro de niveau : title + '. ' + lead + ' ' + teach
  *  - popup de round  : title + '. ' + intro + ' ' + objectifs (t) joints par espace
  *  - astuce 💡       : title + '. ' + (hint du round « game » | goal.hint | stripTags(o.t))
- * HORS PÉRIMÈTRE (assumé) : contenu des mails simulés, toasts, verdicts dynamiques du boss
- * (score/crédits), bulles du PHISHER — repli voix navigateur si survolés. Voir tts/README.md. */
+ *  - boss « Ne mords pas ! » : Gazette, Cui-Cui, verdicts, lettres (voir extractNmp)
+ * HORS PÉRIMÈTRE (assumé) : contenu des messages simulés, toasts, bulles du PHISHER. Voir tts/README.md. */
 import vm from 'node:vm';
 import { extractBalanced, extractTutoTexts, tutoKeys, objFollowText } from '../engine.mjs';
 
@@ -41,17 +41,53 @@ function extractCore(html){
 const strip = s => String(s).replace(/<[^>]+>/g, '');
 const GAME_HINT_FALLBACK = 'Suis la consigne affichée sur l\'écran !';
 
-// Tutoriels de phase du boss LE PHISHER (.ph-tutocard, hors #modal) : ttsDecorateCard lit
-// « .wc-t. <tous les .wc-s joints par un espace> », soit le nom de la phase, puis son
-// sous-titre, puis les lignes du tutoriel dans l'ordre du DOM.
-function extractPhPhases(html){
-  const anchor = html.indexOf('const PH_PHASES=');
-  if (anchor < 0) return [];
-  const i = html.indexOf('[', anchor);
-  if (i < 0) return [];
+// Boss « Ne mords pas ! » : tous ses textes lus passent par NMP_SAY et les fonctions
+// nmpSay*() de la page (section 14.5 ter). On relit ces constantes et ces fonctions,
+// puis on fabrique EXACTEMENT les textes que le jeu passe à nmpTts().
+function extractNmp(html){
+  const grab = (re) => { const m = html.match(re); if (!m) return null; return m.index + m[0].length - 1; };
+  const parts = [];
+  for (const name of ['NMP_FISH','NMP_LURES','NMP_DAYS','NMP_TUTO','NF_TRAIN','NMP_SAY']){
+    const i = grab(new RegExp('const\\s+' + name + '\\s*=\\s*[\\[{]'));
+    if (i == null) return [];
+    parts.push('var ' + name + '=' + extractBalanced(html, i) + ';');
+  }
+  for (const fn of ['nmpSayGazette','nmpThanks','nmpSayLetter','nmpSayVerdict']){
+    const m = html.match(new RegExp('function\\s+' + fn + '\\s*\\([^)]*\\)\\s*\\{'));
+    if (!m) return [];
+    const ob = m.index + m[0].length - 1;
+    parts.push(html.slice(m.index, ob) + extractBalanced(html, ob));
+  }
   const ctx = {}; vm.createContext(ctx);
-  vm.runInContext('var __P = ' + extractBalanced(html, i) + ';', ctx);
-  return ctx.__P || [];
+  vm.runInContext(parts.join('\n') + `
+    var __out = [];
+    var S = NMP_SAY;
+    for (var k in S) { if (Array.isArray(S[k])) S[k].forEach(function(t){ __out.push(t); }); else __out.push(S[k]); }
+    NMP_DAYS.forEach(function(D){ __out.push(nmpSayGazette(D)); });
+    NMP_TUTO.forEach(function(T){ T.ph.forEach(function(P){ __out.push(P.t); }); __out.push(T.done); });
+    NF_TRAIN.forEach(function(T){ __out.push(T.t); });
+    var all = NMP_TUTO.map(function(T){ return T.m; });
+    // chaque message existe en 3 versions : Moyen (de base), Facile (ez) et Difficile (hd)
+    function variant(m, v){ var r = {}; for (var k in m) r[k] = m[k]; for (var j in (v||{})) r[j] = v[j]; return r; }
+    NMP_DAYS.forEach(function(D){ D.pool.forEach(function(m){
+      all.push(m);
+      if (m.ez) all.push(variant(m, m.ez));
+      if (m.hd) all.push(variant(m, m.hd));
+    }); });
+    all.forEach(function(m){
+      var F = NMP_FISH[m.f].n;
+      if (m.scam){
+        __out.push(nmpSayVerdict(m, m.app==='call' ? 'hang' : 'cut'));
+        __out.push(nmpSayVerdict(m, 'caught'));
+        (m.why||[]).forEach(function(w){ if (!w[1]) __out.push(nmpSayVerdict(m, 'mid', w[0].replace(/^\\S+\\s/, ''))); });
+        if (m.ko) __out.push(nmpSayLetter(F, m.ko));
+        if (m.lure) __out.push(nmpSayLetter(F, nmpThanks(m)));
+      } else {
+        __out.push(nmpSayVerdict(m, 'eat'));
+        if (m.ko){ __out.push(nmpSayVerdict(m, 'lost')); __out.push(nmpSayLetter(F, m.ko)); }
+      }
+    });`, ctx);
+  return ctx.__out || [];
 }
 
 export function extractWanted(html, { ttsKey, ttsNormalize, extractStatic }){
@@ -78,7 +114,7 @@ export function extractWanted(html, { ttsKey, ttsNormalize, extractStatic }){
       }
     }
   }
-  for (const p of extractPhPhases(html)) add(p.name + '. ' + p.sub + ' ' + (p.tuto||[]).join(' '));
+  for (const t of extractNmp(html)) add(t);
   for (const v of Object.values(STATIC)) add(v);
 
   return wanted;

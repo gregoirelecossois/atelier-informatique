@@ -33,13 +33,14 @@ var Z=2147482000;   /* au-dessus de tous les calques des ateliers */
    Chaque échelle est ORDONNÉE du plus facile au plus dur : c'est l'index dans ce
    tableau qui fait foi pour décider si une nouvelle victoire améliore le trophée.
    Les clés reprennent telles quelles celles déjà stockées par chaque atelier
-   (ms_bossmode, kb_bossmode, _corrDiffKey, nv_bossmode).
+   (ms_bossmode, kb_bossmode, _corrDiffKey, nv_bossmode, ml_bossmode).
    --------------------------------------------------------------------------- */
 var SCALES={
   ms:[{k:'easy',n:'Facile',ic:'🛡️'},{k:'medium',n:'Moyen',ic:'⚔️'},{k:'hard',n:'Difficile',ic:'🔥'},{k:'extreme',n:'Extrême',ic:'💀'}],
   kb:[{k:'easy',n:'Facile',ic:'🛡️'},{k:'medium',n:'Moyen',ic:'💾'},{k:'hard',n:'Difficile',ic:'🔥'},{k:'extreme',n:'Extrême',ic:'💀'}],
   df:[{k:'easy',n:'Facile',ic:'🛡️'},{k:'medium',n:'Moyen',ic:'⚔️'},{k:'hard',n:'Difficile',ic:'🔥'}],
-  nv:[{k:'tranquille',n:'Tranquille',ic:'🛡️'},{k:'normal',n:'Normal',ic:'⚔️'},{k:'heroique',n:'Héroïque',ic:'🔥'}]
+  nv:[{k:'tranquille',n:'Tranquille',ic:'🛡️'},{k:'normal',n:'Normal',ic:'⚔️'},{k:'heroique',n:'Héroïque',ic:'🔥'}],
+  ml:[{k:'easy',n:'Facile',ic:'🛡️'},{k:'medium',n:'Moyen',ic:'⚔️'},{k:'hard',n:'Difficile',ic:'🔥'}]
 };
 function rank(scale,key){
   var s=SCALES[scale]; if(!s) return -1;
@@ -99,7 +100,7 @@ var LIST=[
   {id:'boss.corruptus', ws:'df', tier:'argent', ic:'🦠', n:'CORRUPTUS purgé',        how:'Vaincre CORRUPTUS (niveau 9).', scale:'df'},
   {id:'boss.popzilla',  ws:'nv', tier:'argent', ic:'🪟', n:'POPZILLA écrasé',        how:'Vaincre POPZILLA (niveau 5).', scale:'nv'},
   {id:'boss.infox',     ws:'nv', tier:'argent', ic:'👾', n:'INFOX démasqué',         how:'Vaincre INFOX (niveau 9).', scale:'nv'},
-  {id:'boss.phisher',   ws:'ml', tier:'argent', ic:'🎣', n:'LE PHISHER harponné',    how:'Vaincre LE PHISHER (niveau 9).'},
+  {id:'boss.phisher',   ws:'ml', tier:'argent', ic:'🎣', n:'LE PHISHER harponné',    how:'Vaincre LE PHISHER (niveau 9).', scale:'ml'},
 
   /* --- C. Boss en difficulté maximale (or) --- */
   {id:'hard.gruk',      ws:'ms', tier:'or', ic:'🔥', n:'Gruk en Extrême',            how:'Battre Gruk en difficulté Extrême.'},
@@ -108,7 +109,7 @@ var LIST=[
   {id:'hard.corruptus', ws:'df', tier:'or', ic:'🧪', n:'CORRUPTUS en Difficile',     how:'Battre CORRUPTUS en difficulté Difficile.'},
   {id:'hard.popzilla',  ws:'nv', tier:'or', ic:'🥊', n:'POPZILLA en Héroïque',       how:'Battre POPZILLA en mode Héroïque.'},
   {id:'hard.infox',     ws:'nv', tier:'or', ic:'🎖️', n:'INFOX en Héroïque',          how:'Battre INFOX en mode Héroïque.'},
-  {id:'hard.phisher',   ws:'ml', tier:'or', ic:'🛡️', n:'Sans une fuite',             how:'Battre LE PHISHER sans jamais faire tomber la Sécurité réseau sous la moitié.'},
+  {id:'hard.phisher',   ws:'ml', tier:'or', ic:'🛡️', n:'Le seau vide',               how:'Battre LE PHISHER avec les 5 poissons libres le jour de la Furie (aucun dans le seau).'},
 
   /* --- D. Niveaux-clés (bronze) — 3 par atelier --- */
   {id:'ms.l3', ws:'ms', tier:'bronze', ic:'🚪', n:'Double-clic éclair',       how:'Terminer le niveau 3, Le double-clic.'},
