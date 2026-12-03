@@ -956,7 +956,7 @@
   .n-aq-h{position:absolute;left:44px;top:22px;color:#fff;}
   .n-aq-h h1{margin:0;font:600 40px "Fredoka",sans-serif;}
   .n-aq-h p{margin:2px 0 0;font-weight:700;color:#99f6e4;}
-  .n-aq-grid{position:absolute;left:44px;top:112px;width:830px;display:grid;grid-template-columns:repeat(7,1fr);gap:9px;}
+  .n-aq-grid{position:absolute;left:44px;top:112px;width:830px;display:grid;grid-template-columns:repeat(8,1fr);gap:9px;}
   .n-aqc{height:114px;border-radius:14px;background:rgba(255,255,255,.1);border:3px solid rgba(255,255,255,.2);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;}
   .n-aqc span{font:800 12px/1.15 "Nunito";text-align:center;}
   .n-aqc.r2{border-color:#c4b5fd;}.n-aqc.r3{border-color:#fde68a;box-shadow:0 0 14px rgba(251,191,36,.35);}
@@ -1043,6 +1043,10 @@
   .n-crack{position:absolute;left:452px;top:166px;font-size:15px;font-weight:900;color:#fff;background:rgba(2,6,23,.75);border-radius:10px;padding:4px 10px;display:flex;gap:6px;align-items:center;}
   .n-crack i{width:16px;height:16px;border-radius:50%;border:2px solid #fde68a;display:inline-block;}
   .n-crack i.on{background:#fde68a;}
+  .n-crack .n-miss{margin-left:10px;display:flex;gap:6px;align-items:center;color:#fecaca;}
+  .n-crack u{width:16px;height:16px;border-radius:50%;border:2px solid #f87171;display:inline-block;}
+  .n-crack u.on{background:#ef4444;}
+  .n-bigfish.reeled{transition:transform 1.4s ease-in,opacity 1.4s ease-in;transform:translateY(-330px) rotate(-30deg);opacity:0;}
   .n-tipz{position:absolute;left:850px;z-index:3;background:#991b1b;color:#fff;font:800 14px/1.3 "Nunito","Fluent Emoji";border-radius:10px;padding:7px 11px;width:250px;pointer-events:none;animation:nPop .2s;}
   .n-tipz.n{background:#92400e;}
   .n-bigfish{position:absolute;left:110px;top:470px;width:220px;height:146px;}
@@ -4739,6 +4743,10 @@ const NMP_LURES={
   pronote:{n:'Le Faux Pronote',ic:'📚',r:1,p:'Pour l\'école aussi, on passe par l\'appli officielle.'},
   mrbeast:{n:'Le Faux Youtubeur',ic:'📱',r:3,p:'Une star ne t\'offre pas un iPhone en message privé.'},
   bradpitt:{n:'Le Brad Pitt',ic:'❤️',r:3,p:'Une star ne t\'écrit pas pour te demander de l\'argent.'},
+  casting:{n:'Le Faux Casting',ic:'🎭',r:3,p:'Un vrai casting ne fait jamais payer.'},
+  bloque:{n:'Le Paiement bloqué',ic:'🔒',r:3,p:'Pour recevoir de l\'argent, on ne paie rien.'},
+  bourse:{n:'Le Placement miracle',ic:'📈',r:3,p:'Personne ne multiplie ton argent par dix en un mois.'},
+  loterie:{n:'La Loterie du Lac',ic:'🎰',r:3,p:'Pas joué, pas gagné. Même au bord du lac.'},
   phisher:{n:'Le Phisher',ic:'🎣',r:3,p:'Il change de déguisement chaque jour. Ton arme : vérifier.'}
 };
 const NMP_LURE_IDS=Object.keys(NMP_LURES);
@@ -5327,7 +5335,9 @@ const NMP_DAYS=[
   ]}
 ];
 
-/* ---- 14.4 Les Gros Hameçons de la Furie ---- */
+/* ---- 14.4 Les Gros Hameçons de la Furie ----
+   Un par poisson du lac (f), plus un pour les poissons du village (f:'v').
+   Le Phisher vise un gardien encore en jeu ; sinon, un poisson du village. */
 const NMP_BIG=[
  {lure:'mrbeast',f:'kevin',say:'Un iPhone gratuit ?! Trop bien !',
   head:{name:'MrBeast ✔️',sub:'@mrbeast.cadeaux.fr',net:'insta'},
@@ -5344,7 +5354,39 @@ const NMP_BIG=[
      ['hello','Bonjour ma chère Josette 💕',0,'Ça, c\'est normal. Cherche ce qui cloche !'],
      ['story','Je suis à l\'hôpital et mes comptes sont bloqués.',1,'Une histoire triste pour qu\'on ait pitié.'],
      ['money','Envoie-moi 2 500 € en cartes cadeaux, je te rembourse lundi.',1,'De l\'argent en cartes cadeaux : l\'arme préférée des arnaqueurs.'],
-     ['secret','Surtout, n\'en parle pas à ta famille. ❤️',1,'« N\'en parle à personne » : le signal d\'alarme n°1.']]}
+     ['secret','Surtout, n\'en parle pas à ta famille. ❤️',1,'« N\'en parle à personne » : le signal d\'alarme n°1.']]},
+ {lure:'casting',f:'lou',say:'Un rôle dans une série ?! Mon rêve !',
+  head:{name:'Netflix Casting ✔️',sub:'@netflix.casting.france',net:'insta'},
+  z:[['star','Netflix Casting ✔️',1,'N\'importe qui peut écrire « Netflix » comme nom, et ajouter une coche.'],
+     ['handle','@netflix.casting.france',1,'Ce n\'est pas un compte officiel de Netflix.'],
+     ['hello','Coucou Lou ✨',0,'Ça, c\'est normal. Cherche ce qui cloche !'],
+     ['gift','Tu as été repérée pour jouer dans une nouvelle série !',1,'Repérée sans avoir passé de casting ? Trop beau pour être vrai.'],
+     ['money','Envoie 49 € de frais de dossier pour réserver ton rôle.',1,'Un vrai casting ne fait jamais payer.'],
+     ['secret','Ne dis rien à tes parents, c\'est une surprise 🤫',1,'« N\'en parle à personne » : le signal d\'alarme n°1.']]},
+ {lure:'bloque',f:'dorade',say:'120 € bloqués ? Vite, je débloque !',
+  head:{name:'Vinted Service ✔',sub:'+44 7700 900877',net:'wa'},
+  z:[['star','Vinted Service ✔',1,'N\'importe qui peut écrire « Vinted » comme nom.'],
+     ['num','+44 7700 900877',1,'Un numéro étranger inconnu. Vinted n\'écrit pas sur WhatsApp.'],
+     ['hello','Bonjour Dorade 👋',0,'Ça, c\'est normal. Cherche ce qui cloche !'],
+     ['story','Ton acheteur a payé 120 €, mais ton compte est bloqué.',1,'Une vente se vérifie dans l\'appli, pas par un message.'],
+     ['money','Paie 19,99 € de frais pour débloquer ton argent.',1,'Payer pour recevoir de l\'argent : le piège classique.'],
+     ['time','Tu as 15 minutes, sinon la vente est annulée ⏰',1,'L\'urgence, c\'est pour t\'empêcher de réfléchir.']]},
+ {lure:'bourse',f:'merou',say:'5 000 € en un mois ? Ma retraite est sauvée !',
+  head:{name:'Marc, conseiller ✔',sub:'+44 7700 900318',net:'wa'},
+  z:[['star','Marc, conseiller ✔',1,'N\'importe qui peut se dire « conseiller ».'],
+     ['num','+44 7700 900318',1,'Un numéro étranger inconnu. M. Mérou ne connaît aucun Marc.'],
+     ['hello','Bonjour Monsieur Mérou 🙂',0,'Ça, c\'est normal. Cherche ce qui cloche !'],
+     ['gift','Placez 500 € aujourd\'hui, récupérez 5 000 € dans un mois !',1,'Dix fois plus en un mois ? Aucun placement honnête ne fait ça.'],
+     ['money','Envoyez l\'argent en cryptomonnaie, c\'est plus rapide.',1,'Une cryptomonnaie envoyée ne se récupère jamais.'],
+     ['time','Dernières places : l\'offre ferme ce soir.',1,'L\'urgence, c\'est pour t\'empêcher de réfléchir.']]},
+ {lure:'loterie',f:'v',say:'Moi ? J\'ai gagné ?!',
+  head:{name:'Loterie du Lac ✔',sub:'+44 7700 900555',net:'wa'},
+  z:[['star','Loterie du Lac ✔',1,'N\'importe qui peut inventer une « loterie ».'],
+     ['num','+44 7700 900555',1,'Un numéro étranger inconnu.'],
+     ['hello','Bonjour cher habitant du lac 🐟',0,'Ça, c\'est normal. Cherche ce qui cloche !'],
+     ['gift','Tu as gagné 10 000 coquillages à la grande loterie !',1,'Gagner à une loterie à laquelle on n\'a pas joué ? Impossible.'],
+     ['money','Paie 20 € de frais pour recevoir ton gain.',1,'Un vrai gain ne se paie pas.'],
+     ['time','Réponds avant minuit, sinon le gain est perdu ⏰',1,'L\'urgence, c\'est pour t\'empêcher de réfléchir.']]}
 ];
 
 
@@ -5399,10 +5441,11 @@ const NMP_SAY={
   miss:'Trop tard ! Coupe le piège AVANT qu\'il touche le fond. On recommence !',
   trainOk:['Bravo ! Tu as coupé ta première ligne ! 🎉','Parfait : le piège est coupé, et le vrai message est bien arrivé ! 💌','Trois d\'un coup ! Tu es une vraie lame ! ⚔️'],
   guard:'Un gardien l\'a rattrapé ! Mais attention : chaque gardien ne sert qu\'UNE fois. Après, c\'est à toi de jouer !',
-  ready:'Tu es prêt ! Pense aussi au Gros Hameçon : le temps ralentit, et tu cliques sur 2 choses qui clochent dans le message. Le vrai combat commence !',
+  ready:'Tu es prêt ! Pense aussi au Gros Hameçon : le temps ralentit, et tu cliques sur 2 choses qui clochent dans le message. Attention, 2 erreurs et c\'est raté ! Le vrai combat commence !',
   tutoEnd:'Tu es prêt, garde ! Retiens bien tes 3 gestes. Il peut mordre : le message est normal. Je coupe la ligne : quelque chose cloche, et tu dis pourquoi. Vérifier : un doute ? On appelle la vraie personne, 1 fois par jour seulement, 2 en mode Facile. Attention : chaque erreur te coûte une bouée. Sans bouée, la journée est perdue et il faut la rejouer. Et toujours : regarde le carnet du garde, et passe la souris sur les liens sans cliquer.',
-  furie:'Samedi : la Furie du Phisher ! Le Phisher est furieux : il lance toutes ses lignes à la fois ! Coupe les pièges : glisse la souris dessus en gardant le bouton appuyé, ou clique dessus. Laisse passer les vrais messages : si tu en coupes 3, la Furie recommence. Pour le Gros Hameçon, clique sur 2 choses qui clochent. Et chaque gardien rattrape un piège tout seul.',
+  furie:'Samedi : la Furie du Phisher ! Le Phisher est furieux : il lance toutes ses lignes à la fois ! Coupe les pièges : glisse la souris dessus en gardant le bouton appuyé, ou clique dessus. Laisse passer les vrais messages : si tu en coupes 3, la Furie recommence. Chaque piège qui touche le fond pêche un poisson du village : si le village est vide, la Furie recommence aussi. Pour le Gros Hameçon, clique sur 2 choses qui clochent, sans faire 2 erreurs. Sinon, le Phisher pêche le poisson visé. Et chaque gardien rattrape un piège tout seul.',
   dayLost:'Plus aucune bouée : trop de poissons pêchés ou de vrais messages perdus. Le Phisher gagne cette journée ! Relis bien le carnet du garde, survole les liens, et rejoue la journée pour la valider.',
+  village:'Oh non ! Le Phisher a pêché tous les poissons du village. La Furie recommence depuis le début. Coupe les pièges avant qu\'ils touchent le fond, et pour le Gros Hameçon, cherche bien avant de cliquer !',
   cut3:'Oh non ! Tu as coupé 3 vrais messages : les poissons du village n\'ont plus de nouvelles de leurs proches, et le Phisher en profite. La Furie recommence depuis le début. Lis bien chaque message avant de couper !'
 };
 function nmpSayGazette(D){ return D.gz.h+'. '+D.gz.t+' '+D.gz.tip; }
@@ -6143,13 +6186,14 @@ function nmpFurie(opt){
     +'<div id="nfGards"></div><div id="nfVf"></div><div id="nfChips" class="n-chips"></div>'
     +'<div class="n-bossbub n-hide n-fbub" id="nfBub"></div><canvas id="nfSlash" class="n-slash" width="1280" height="720"></canvas>'
     +'<div class="n-ban" id="nfBan"><b></b></div><div id="nfBig" class="n-big"></div><div id="nfOv"></div>');
-  Object.assign(NF,{seau, seau0, md, hp:NF_HMAX, vil:6, ts:1, t:0, cut:0, okSaved:0, okCut:0, phase:'intro', hooks:[], trail:[], caughtN:0, w:0, gen:N.gen, spdMul:1});
+  Object.assign(NF,{seau, seau0, md, hp:NF_HMAX, vil:6, ts:1, t:0, cut:0, okSaved:0, okCut:0, bigDone:[], phase:'intro', hooks:[], trail:[], caughtN:0, w:0, gen:N.gen, spdMul:1});
   nmp$('nfBg').innerHTML=nmpLake(true,NF_SURF,'fu')+'<g id="nfLines"></g><g id="nfBoatW" transform="translate('+NF_BOAT+')">'+nmpBoat('nfBoat',NF_TIPS,seau)+'</g><g id="nfDuck"></g>';
   N.root.querySelector('[data-wave]').dataset.fast='1';
   nmp$('nfGards').innerHTML=NMP_FISH_IDS.map((f,i)=>{ const free=!seau.includes(f);
     return '<div class="n-gard'+(free?'':' gone')+'" id="nfG'+i+'" style="left:'+(200+i*200)+'px;top:496px"><div class="n-gf">'+nmpFishSvg(f,free?'ok':'worried')+'</div>'
       +'<div class="n-gsc n-e">✂️</div><div class="n-gn">'+(free?NMP_FISH[f].n:'🪣 dans le seau')+'</div></div>'; }).join('');
-  NF.gards=NMP_FISH_IDS.map((f,i)=>({k:f, free:!seau.includes(f), el:nmp$('nfG'+i), x:260+i*200}));
+  /* inPlay : le poisson est au lac (pas au seau) ; free : il peut encore rattraper un piège */
+  NF.gards=NMP_FISH_IDS.map((f,i)=>({k:f, inPlay:!seau.includes(f), free:!seau.includes(f), el:nmp$('nfG'+i), x:260+i*200}));
   NF.nGards=NF.gards.filter(g=>g.free).length;
   nmpVillage();
   nmpHull();
@@ -6157,9 +6201,9 @@ function nmpFurie(opt){
   const ov=nmp$('nfOv');
   ov.innerHTML='<div class="n-card n-fintro" id="nfIntro"><h2>⛈️ Samedi : la Furie du Phisher !</h2>'
     +'<p>Toute la semaine, tu as déjoué ses pièges. Le Phisher est <b>FURIEUX</b> : il lance toutes ses lignes à la fois !</p>'
-    +'<div class="n-frules"><div><span class="n-e">✂️</span><p><b>Coupe les pièges</b> : glisse la souris dessus en gardant le bouton appuyé (ou clique dessus).</p></div>'
+    +'<div class="n-frules"><div><span class="n-e">✂️</span><p><b>Coupe les pièges</b> en glissant la souris dessus, bouton appuyé (ou clique). Un piège au fond pêche un poisson du village : <b>village vide = on recommence</b>.</p></div>'
     +'<div><span class="n-e">💌</span><p><b>Laisse passer les vrais messages.</b> Si tu en coupes 3, la Furie recommence !</p></div>'
-    +'<div><span class="n-e">🪝</span><p><b>Le Gros Hameçon</b> : le temps ralentit. Clique sur 2 choses qui clochent.</p></div>'
+    +'<div><span class="n-e">🪝</span><p><b>Le Gros Hameçon</b> : le temps ralentit. Clique sur 2 choses qui clochent. 2 erreurs, et il pêche le poisson visé !</p></div>'
     +'<div><span class="n-e">🛡️</span><p>Tu as <b>'+NF.nGards+' gardien'+(NF.nGards>1?'s':'')+'</b>. Chacun rattrape un piège tout seul.</p></div></div>'
     +(gift.length?'<p class="n-gift">🐦 Mode '+md.n+' : Cui-Cui a libéré <b>'+gift.map(f=>NMP_FISH[f].n).join(' et ')+'</b> du seau pour t\'aider !</p>':'')
     +(s.ftrain?'<button class="n-go" id="nfStart">Je suis prêt ! ⚔️</button><button class="n-btn2" id="nfTrain">✂️ S\'entraîner</button>'
@@ -6179,13 +6223,18 @@ function nmpRainP(){
   return {spd:L(r.spd[0],r.spd[1]), gap:[L(r.gap[0][0],r.gap[1][0]),L(r.gap[0][1],r.gap[1][1])], until:r.until};
 }
 /* 3 vrais messages coupés : la Furie est à recommencer */
-function nmpFurieFail(){
+/* la Furie est perdue : 3 vrais messages coupés (cut3) ou village vide (village) */
+const NF_FAIL={cut3:{h:'✂️💌 Trois vrais messages coupés !',ban:'✂️💌 3 vrais messages coupés !',say:'GNARK GNARK ! Merci du coup de main !'},
+  village:{h:'😱 Le village est vide !',ban:'😱 Le village est vide !',say:'TOUS DANS MON SEAU ! GNARK GNARK !'}};
+function nmpFurieFail(why){
+  if(NF.phase==='fail'||NF.phase==='win') return;
+  const F=NF_FAIL[why]||NF_FAIL.cut3, txt=NMP_SAY[why==='village'?'village':'cut3'];
   NF.phase='fail'; nmpClearHooks(); clearInterval(NF.bt); if(!PH.over){ PH.over=true; stopPhMusic(); }
-  nmpBan('✂️💌 3 vrais messages coupés !'); nmpFsay('GNARK GNARK ! Merci du coup de main !',2600); beep('alarm');
+  nmpBan(F.ban); nmpFsay(F.say,2600); beep('alarm');
   nmpLater(1600,()=>{
-    nmp$('nfOv').innerHTML='<div class="n-card n-fintro" id="nfFail"><h2>✂️💌 Trois vrais messages coupés !</h2><p>'+nmpNb(NMP_SAY.cut3)+'</p>'
+    nmp$('nfOv').innerHTML='<div class="n-card n-fintro" id="nfFail"><h2>'+F.h+'</h2><p>'+nmpNb(txt)+'</p>'
       +'<button class="n-go" id="nfRetry">↺ Recommencer la Furie</button><button class="n-btn2" id="nfHome3">‹ La saison</button></div>';
-    nmpTts(nmp$('nfFail'),NMP_SAY.cut3);
+    nmpTts(nmp$('nfFail'),txt);
     nmp$('nfRetry').onclick=()=>{ beep('click'); nmpFurie({go:1}); };
     nmp$('nfHome3').onclick=()=>{ beep('click'); nmpHub(); };
   });
@@ -6258,7 +6307,7 @@ function nmpTrainEnd(){
 function nmpVillage(){
   const VC=['#5eead4','#f9a8d4','#fde047','#a5b4fc','#fca5a5','#86efac'];
   nmp$('nfVf').innerHTML=VC.map((c,i)=>'<div class="n-vf" id="nfV'+i+'" style="left:'+(110+i*190)+'px;top:'+(612+(i%2)*26)+'px"><div class="n-swim" style="animation-delay:-'+i+'s">'+nmpFishSvg('v','ok',c)+'</div></div>').join('');
-  NF.vf=VC.map((c,i)=>({el:nmp$('nfV'+i), x:142+i*190, alive:true})); NF.vil=6;
+  NF.vf=VC.map((c,i)=>({el:nmp$('nfV'+i), x:142+i*190, alive:true, c})); NF.vil=6;
 }
 function nmpHull(){
   let s=''; for(let i=0;i<NF_HMAX;i++) s+='<i class="'+(i<NF.hp?'':'x')+'"></i>'; nmp$('nfHull').innerHTML=s; nmp$('nfVil').textContent=NF.vil;
@@ -6348,7 +6397,7 @@ function nmpCutHook(h, byGuard){
     NF.hp=Math.min(NF_HMAX,NF.hp+1); nmpHull(); beep('bad'); nmpFl(h.cx-80,y,'Oups ! C\'était un vrai message','#fecaca'); nmpFsay(nmpPick(NF_LINES.oops));
     NF.okCut++; const ok=nmp$('nfOk'); if(ok) ok.textContent=NF.okCut;
     const p=nmp$('nfOkP'); if(p){ p.classList.remove('n-hurt'); void p.offsetWidth; p.classList.add('n-hurt'); }
-    if(NF.okCut>=3 && NF.phase==='rain') nmpFurieFail();
+    if(NF.okCut>=3 && NF.phase==='rain') nmpFurieFail('cut3');
   }
 }
 function nmpClearHooks(){ NF.hooks.forEach(k=>{ if(k.st==='down'||k.st==='held'){ k.st='gone'; nmpKill(k); } }); }
@@ -6364,17 +6413,17 @@ function nmpGuard(g,h){
 }
 function nmpCatch(h){
   const f=NF.vf.filter(v=>v.alive).sort((a,b)=>Math.abs(a.x-h.x)-Math.abs(b.x-h.x))[0];
-  if(!f){ h.st='gone'; nmpKill(h); return; }
+  if(!f){ h.st='gone'; nmpKill(h); nmpVillageLost(); return; }
   f.alive=false; h.fish=f.el; f.el.style.transition='none'; h.st='reel'; NF.vil--; nmpHull(); beep('bad');
   nmpFsay(nmpPick(NF_LINES.catch)); nmpFl(h.cx-50,h.y,'🎣 Pêché !','#fecaca');
   /* trop de poissons pêchés : la pluie ralentit un peu (les plus lents ne sont pas punis deux fois) */
   NF.spdMul=Math.max(.7, NF.spdMul-.06);
 }
 function nmpEat(h){ h.st='gone'; nmpKill(h); NF.okSaved++; nmpFl(h.cx-20,h.y+10,'💌 Bien reçu','#bbf7d0'); }
+/* village vide : la Furie est perdue (pendant un Gros Hameçon, c'est sa fin qui tranche) */
 function nmpVillageLost(){
-  if(NF.phase!=='rain') return;
-  NF.phase='pause'; nmpClearHooks(); nmpBan('😱 Le village est vide !'); nmpFsay('TOUS DANS MON SEAU ! GNARK GNARK !',2400); beep('alarm');
-  nmpLater(2400,()=>{ nmpVillage(); NF.hp=NF.waveHp; nmpHull(); nmpFl(560,330,'Le garde relâche les poissons. On recommence la vague !','#fde68a'); nmpLater(1400,()=>nmpWave(NF.w)); });
+  if(NF.phase==='big'||NF.phase==='done') return;
+  nmpFurieFail('village');
 }
 /* --- découpe à la souris --- */
 function nmpPt(e){ const r=N.root.getBoundingClientRect(); return [(e.clientX-r.left)/r.width*1280,(e.clientY-r.top)/r.height*720]; }
@@ -6402,23 +6451,35 @@ function nmpTrail(){
     cx.beginPath(); cx.moveTo(a.p[0],a.p[1]); cx.lineTo(b.p[0],b.p[1]); cx.stroke(); }
 }
 /* --- le Gros Hameçon --- */
+/* Le Gros Hameçon vise un gardien encore en jeu (pas au seau), de préférence
+   un qu'il n'a pas encore visé ; s'il n'en reste aucun, un poisson du village. */
+function nmpBigTarget(){
+  const inPlay=NF.gards.filter(g=>g.inPlay);
+  if(inPlay.length){ const fresh=inPlay.filter(g=>!NF.bigDone.includes(g.k)); return nmpPick(fresh.length?fresh:inPlay).k; }
+  return 'v';
+}
+function nmpBigFishSvg(mood){ return NF.bigB.f==='v'?nmpFishSvg('v',mood,NF.bigCol):nmpFishSvg(NF.bigB.f,mood); }
+function nmpBigWho(){ return NF.bigB.f==='v'?'un poisson du village':NMP_FISH[NF.bigB.f].n; }
 function nmpBig(k){
-  const B=NMP_BIG[k]; NF.phase='big'; NF.ts=.12; NF.bigK=k; nmp$('nfRain').style.animationDuration='3s';
+  const tk=nmpBigTarget(), B=NMP_BIG.find(b=>b.f===tk);
+  NF.phase='big'; NF.ts=.12; NF.bigK=k; NF.bigB=B; NF.bigDone.push(tk); NF.bigMiss=0;
+  NF.bigV=tk==='v'?NF.vf.find(v=>v.alive):null; NF.bigCol=NF.bigV?NF.bigV.c:'#5eead4';
+  nmp$('nfRain').style.animationDuration='3s';
   const head=B.head.net==='wa'
     ? '<div class="n-wa-h"><span class="n-bk">‹</span><span class="n-av">👤</span><div><b><span class="n-z" data-k="star"></span></b><small><span class="n-z" data-k="num"></span></small></div></div>'
-    : '<div class="n-ig-h"><span class="n-bk">‹</span><span class="n-av"><i>M</i></span><div><b><span class="n-z" data-k="star"></span></b><small><span class="n-z" data-k="handle"></span></small></div></div>';
+    : '<div class="n-ig-h"><span class="n-bk">‹</span><span class="n-av"><i>'+B.head.name.charAt(0)+'</i></span><div><b><span class="n-z" data-k="star"></span></b><small><span class="n-z" data-k="handle"></span></small></div></div>';
   const bodyZ=B.z.filter(z=>!['star','num','handle'].includes(z[0]));
   const body=(B.head.net==='wa'?'<div class="n-wa-b"><div class="n-unk">Ce numéro ne fait pas partie de vos contacts.</div><div class="n-bub">':'<div class="n-ig-b"><div class="n-bub">')
     +bodyZ.map(z=>'<span class="n-z" data-k="'+z[0]+'"></span>').join(' ')+(B.head.net==='wa'?'<span class="n-tm">23:47</span>':'')+'</div></div>';
   const [tx,ty]=nmpTipW(2);
-  nmp$('nfBig').innerHTML='<div class="n-bh-t"><h2>🪝 LE GROS HAMEÇON !</h2><p>Il vise '+NMP_FISH[B.f].n+'. Le temps ralentit… Clique sur <b>2 choses qui clochent</b> !</p></div>'
+  nmp$('nfBig').innerHTML='<div class="n-bh-t"><h2>🪝 LE GROS HAMEÇON !</h2><p>Il vise <b>'+nmpBigWho()+'</b>. Le temps ralentit… Clique sur <b>2 choses qui clochent</b>. Attention : 2 erreurs et c\'est raté !</p></div>'
     +'<svg class="n-bh-line" viewBox="0 0 1280 720"><path id="nfBhl" d="M'+tx+' '+ty+' Q700 150 640 212" stroke="#fbbf24" stroke-width="4" fill="none" stroke-dasharray="10 5"/>'
     +'<path id="nfBhk" d="M640 190 v26 q0 16 -14 16 q-12 0 -12 -12" stroke="#fbbf24" stroke-width="6" fill="none" stroke-linecap="round"/></svg>'
-    +'<div class="n-crack" id="nfCrack">Ligne : <i></i><i></i></div>'
+    +'<div class="n-crack" id="nfCrack">Ligne : <i></i><i></i><span class="n-miss">Erreurs : <u></u><u></u></span></div>'
     +'<div class="n-wa2" id="nfCardB">'+head+body+'</div>'
     +'<div class="n-timer" id="nfTimer"><svg viewBox="0 0 74 74"><circle cx="37" cy="37" r="32" fill="rgba(2,6,23,.8)" stroke="#334155" stroke-width="6"/>'
     +'<circle id="nfRing" cx="37" cy="37" r="32" fill="none" stroke="#fbbf24" stroke-width="6" stroke-dasharray="201" stroke-dashoffset="0" transform="rotate(-90 37 37)"/></svg><b id="nfSec">'+NF.md.f.big+'</b></div>'
-    +'<div class="n-bigfish" id="nfBigFish">'+nmpFishSvg(B.f,'happy')+'</div><div class="n-say n-bigsay" id="nfBigSay">'+nmpNb(B.say)+'</div>'
+    +'<div class="n-bigfish" id="nfBigFish">'+nmpBigFishSvg('happy')+'</div><div class="n-say n-bigsay" id="nfBigSay">'+nmpNb(B.say)+'</div>'
     +'<div class="n-bh-out" id="nfBhOut"><p id="nfBhMsg"></p><br><button class="n-go" id="nfBhBtn"></button></div>';
   const card=nmp$('nfCardB');
   B.z.forEach(z=>{ const el=card.querySelector('[data-k="'+z[0]+'"]'); if(el) el.textContent=nmpNb(z[1]); });
@@ -6431,11 +6492,17 @@ function nmpBig(k){
     const r=el.getBoundingClientRect(), sr=N.root.getBoundingClientRect(), sc=sr.width/1280;
     const tip=document.createElement('div'); tip.className='n-tipz'+(bad?'':' n'); tip.textContent=nmpNb(z[3]);
     tip.style.top=Math.max(230,(r.top-sr.top)/sc-4)+'px'; nmp$('nfBig').appendChild(tip); setTimeout(()=>tip.remove(),2600);
-    if(!bad){ el.classList.remove('nope'); void el.offsetWidth; el.classList.add('nope'); beep('bad'); return; }
+    if(!bad){
+      /* une partie normale cliquée = une erreur ; 2 erreurs = Gros Hameçon raté */
+      el.classList.remove('nope'); void el.offsetWidth; el.classList.add('nope'); beep('bad'); NF.bigMiss++;
+      nmp$('nfCrack').querySelectorAll('u')[NF.bigMiss-1].className='on';
+      if(NF.bigMiss>=2){ clearInterval(NF.bt); NF.phase='done'; nmpLater(900,()=>nmpBigEnd(false,'miss')); }
+      return;
+    }
     if(el.classList.contains('hit')) return;
     el.classList.add('hit'); NF.found++; beep('good');
     nmp$('nfCrack').querySelectorAll('i')[NF.found-1].className='on';
-    if(NF.found>=2){ clearInterval(NF.bt); nmpLater(700,()=>nmpBigEnd(true)); }
+    if(NF.found>=2){ clearInterval(NF.bt); NF.phase='done'; nmpLater(700,()=>nmpBigEnd(true)); }
   };
   const tot=NF.md.f.big; let left=tot;
   clearInterval(NF.bt);
@@ -6443,33 +6510,43 @@ function nmpBig(k){
     if(!nmpAlive(NF.gen)){ clearInterval(NF.bt); return; }
     left--; nmp$('nfSec').textContent=Math.max(0,left); nmp$('nfRing').style.strokeDashoffset=201*(1-left/tot);
     if(left<=3) beep('click');
-    if(left<=0){ clearInterval(NF.bt); nmpBigEnd(false); }
+    if(left<=0){ clearInterval(NF.bt); NF.phase='done'; nmpBigEnd(false,'time'); }
   },1000);
 }
-function nmpBigEnd(ok){
-  NF.phase='done'; const B=NMP_BIG[NF.bigK], last=NF.bigK===NMP_BIG.length-1;
+function nmpBigEnd(ok,why){
+  NF.phase='done'; const B=NF.bigB, last=NF.bigK===1, who=nmpBigWho();
   nmp$('nfTimer').style.display='none';
+  const out=(msg,btn,fn)=>{ nmp$('nfBhMsg').innerHTML=nmpNb(msg); nmp$('nfBhBtn').textContent=btn; nmp$('nfBhBtn').onclick=fn; nmp$('nfBhOut').className='n-bh-out on'; };
+  /* plus aucun poisson au village (pêché pendant le Gros Hameçon) : la Furie est perdue */
+  const lost=()=>{ nmp$('nfBig').className='n-big'; NF.ts=1; nmpFurieFail('village'); };
   if(ok){
     nmp$('nfCrack').style.display='none';
     nmp$('nfBhl').setAttribute('d','M'+nmpTipW(2).join(' ')+' L700 120'); nmp$('nfBhk').style.display='none'; nmp$('nfCardB').className='n-wa2 fall';
     NF.hp=last?0:Math.max(1,NF.hp-6); nmpHull(); nmpPlank(); nmpPlank(); beep('stamp');
     nmpFsay(last?'NOOOON ! MA BARQUE !!!':'CRAC ! MON MÂT !!!',2000);
-    nmp$('nfBigFish').innerHTML=nmpFishSvg(B.f,'happy'); nmp$('nfBigSay').textContent=nmpNb('Ouf… Merci, garde ! 💜');
+    nmp$('nfBigFish').innerHTML=nmpBigFishSvg('happy'); nmp$('nfBigSay').textContent=nmpNb('Ouf… Merci, garde ! 💜');
     const s=nmpState(); s.cards[B.lure]=1; nmpSave(s);
-    nmp$('nfBhMsg').innerHTML=nmpNb('La ligne d\'or a cassé ! Nouvelle carte légendaire : <b>'+NMP_LURES[B.lure].n+'</b>');
-    nmp$('nfBhBtn').textContent=last?'Voir la fin ›':'Continuer ›';
-    nmp$('nfBhBtn').onclick=()=>{ nmp$('nfBig').className='n-big'; NF.ts=1; if(last) nmpWin(); else nmpWave(NF.w+1); };
-  } else {
-    /* raté : le poisson visé part au seau (s'il était gardien, il ne l'est plus) */
-    const g=NF.gards.find(x=>x.k===B.f && x.free);
-    if(g){ g.free=false; g.el.classList.add('gone'); g.el.querySelector('.n-gn').textContent='🪣 dans le seau'; }
-    else { const v=NF.vf.find(x=>x.alive); if(v){ v.alive=false; v.el.style.display='none'; NF.vil--; nmpHull(); } }
-    beep('bad'); nmp$('nfBigFish').innerHTML=nmpFishSvg(B.f,'worried'); nmp$('nfBigSay').textContent=nmpNb('Oh non… il m\'emporte !');
-    nmp$('nfBhMsg').textContent=nmpNb('Trop tard : le Phisher a pêché quelqu\'un. Il relance son Gros Hameçon !');
-    nmp$('nfBhBtn').textContent='Réessayer';
-    nmp$('nfBhBtn').onclick=()=>nmpBig(NF.bigK);
+    if(NF.vil<=0) return out('La ligne d\'or a cassé… mais le village est vide !','Voir la suite ›',lost);
+    out('La ligne d\'or a cassé ! Nouvelle carte légendaire : <b>'+NMP_LURES[B.lure].n+'</b>', last?'Voir la fin ›':'Continuer ›',
+      ()=>{ nmp$('nfBig').className='n-big'; NF.ts=1; if(last) nmpWin(); else nmpWave(NF.w+1); });
+    return;
   }
-  nmp$('nfBhOut').className='n-bh-out on';
+  /* raté : le Phisher pêche VRAIMENT le poisson visé */
+  if(B.f==='v'){
+    const v=(NF.bigV&&NF.bigV.alive)?NF.bigV:NF.vf.find(x=>x.alive);
+    if(v){ v.alive=false; v.el.style.display='none'; NF.vil--; nmpHull(); }
+  } else {
+    const g=NF.gards.find(x=>x.k===B.f);
+    g.inPlay=false; g.free=false; g.el.classList.remove('tired'); g.el.classList.add('gone');
+    g.el.querySelector('.n-gf').innerHTML=nmpFishSvg(g.k,'worried'); g.el.querySelector('.n-gn').textContent='🪣 dans le seau';
+  }
+  beep('bad'); nmpFsay(nmpPick(NF_LINES.catch),2000);
+  nmp$('nfBigFish').innerHTML=nmpBigFishSvg('worried'); nmp$('nfBigFish').classList.add('reeled');
+  nmp$('nfBigSay').textContent=nmpNb('Oh non… il m\'emporte !');
+  nmp$('nfCardB').className='n-wa2 fall';
+  const head=why==='miss'?'2 erreurs : ':'Trop tard : ';
+  if(NF.vil<=0) return out(head+'le Phisher a pêché le dernier poisson du village !','Voir la suite ›',lost);
+  out(head+'le Phisher a pêché '+who+' ! Il relance son Gros Hameçon sur un autre poisson…','Continuer ›',()=>nmpBig(NF.bigK));
 }
 /* --- victoire : la barque coule --- */
 function nmpWin(){
@@ -6491,7 +6568,7 @@ function nmpWin(){
     nmp$('nfVil').textContent=6;
   });
   const s=nmpState(); s.cards.phisher=1; s.furie=1; nmpSave(s);
-  const freed=NF.seau.length;
+  const freed=NF.gards.filter(g=>!g.inPlay).length;
   nmpLater(1700,()=>{
     nmp$('nfOv').innerHTML='<div class="n-card n-win"><h1>La barque a coulé ! 🎉</h1>'
       +'<p>Le Phisher barbote dans sa bouée. Le seau s\'est renversé : '+(freed?'les poissons pêchés sont libres !':'tous les poissons sont sains et saufs !')+'</p>'
