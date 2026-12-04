@@ -231,6 +231,9 @@
   <a class="btn" href="index.html">🏠 Accueil</a>
   <a class="btn" href="travail-maison.html">📱 Suivi des devoirs</a>
   <a class="btn" href="competences-prof.html">🎯 Compétences</a>
+  <!-- Ma boîte à savoirs (boîtes de Leitner), même comptes : ouvre la classe choisie.
+       Adresse dans scripts/config.js (leitner) ; sans adresse, le bouton reste caché. -->
+  <a class="btn" id="lLeitner" href="#" style="display:none">🌸 Boîtes de Leitner</a>
   <button class="btn" id="bNouveau">＋ Nouveau compte</button>
   <button class="btn" id="bPronote">📋 Importer de Pronote</button>
   <button class="btn" id="bAnnee" title="Faire passer les élèves dans la classe supérieure">🎓 Nouvelle année</button>
@@ -473,6 +476,18 @@ function peindrePuces(){
         ' data-c="' + esc(c.nom) + '" data-id="' + c.id + '"' +
         ' title="Glisse pour ranger · clic droit pour supprimer">' + esc(c.nom) + '</button>';
     }).join('');
+  majLienLeitner();
+}
+
+/* Le bouton « Boîtes de Leitner » suit le filtre : avec une classe choisie, Leitner
+   s'ouvre directement sur son suivi. */
+function majLienLeitner(){
+  var adr = (window.ATELIER_CONFIG || {}).leitner, a = $('#lLeitner');
+  if(!adr){ a.style.display = 'none'; return; }
+  var c = etat.classe && etat.classes.filter(function(k){ return k.nom === etat.classe; })[0];
+  a.href = adr + (c ? (adr.indexOf('?') < 0 ? '?' : '&') + 'classe=' + c.id : '');
+  a.title = c ? 'Suivi Leitner de la ' + c.nom : 'Suivi Leitner de vos classes';
+  a.style.display = '';
 }
 
 /* ---- Glisser-déposer des classes ---------------------------------------- */
