@@ -48,6 +48,13 @@
  *                                question : avec un serveur rapide, l'événement peut être
  *                                parti avant que son code ne soit chargé.
  *   surEtat(cb)                  s'abonne aux changements d'état (rappelé aussitôt)
+ *
+ * Pour une application qui partage les comptes ET appelle ses propres routes de l'API
+ * (« Ma boîte à savoirs », dépôt boites-leitner, routes /api/leitner/*) :
+ *   adresse()                    adresse de l'API ('' en mode local)
+ *   jeton()                      jeton de la session ouverte, ou null
+ *   sessionExpiree()             le serveur a refusé le jeton (401) : on retombe en mode
+ *                                invité exactement comme si l'atelier l'avait constaté
  */
 window.Store = (function(){
 'use strict';
@@ -648,6 +655,9 @@ return {
   pousser: function(){ return envoyer(); },
   etat: etat, surEtat: surEtat,
   serveurLu: function(){ return !lectureEnCours; },
+  adresse: function(){ return API; },
+  jeton: function(){ return session ? session.jeton : null; },
+  sessionExpiree: function(){ if(session) sessionPerdue(); },
   prefixes: PREFIXES,
   _m: repli   /* compatibilité : les ateliers remettaient `store._m={}` dans wipe() */
 };
