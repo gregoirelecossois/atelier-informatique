@@ -76,6 +76,9 @@
  *   PATCH  /api/admin/profs/:id             nom, identifiant, établissement, actif
  *   DELETE /api/admin/profs/:id             suppression définitive
  *   POST   /api/admin/profs/:id/mdp         réinitialise le mot de passe
+ *
+ * Boîtes de Leitner (application « Ma boîte à savoirs », dépôt boites-leitner) : routes
+ * /api/leitner/* et /api/prof/leitner/*, décrites et codées dans leitner.js.
  */
 import './env.js';
 import http from 'node:http';
@@ -86,6 +89,7 @@ import { creerCompte, reinitialiserMdp, classeDeLEtablissement,
          poserClassesDeBase, IDENTIFIANT_OK,
          reglesDePassage, enregistrerPassage, passerAnneeSuivante } from './comptes.js';
 import { verifierPolitique } from './motsdepasse.js';
+import { routesLeitner, purgerLeitner } from './leitner.js';
 import { VERSION, DEMARRE } from './version.js';
 
 const PORT = Number(process.env.PORT || 8300);
@@ -136,7 +140,7 @@ const CLES_MAX = 500;
    qui partent quand l'élève ferme l'onglet. Le rythme est réglé côté navigateur (un envoi
    par projet toutes les 30 s au plus) : MC_ECRITURES_MINUTE n'est que le filet d'une page
    qui se mettrait à boucler.
-   MC_TABLE_MAX_MO protège tout le reste : l'hébergement gratuit a 100 Mo pour TOUT, et un
+   MC_TABLE_MAX_MO protège tout le reste : l'hébergement gratuit a 1 Go pour TOUT, et un
    disque plein ferait échouer aussi l'écriture des progressions des ateliers. Les projets
    s'arrêtent bien avant — les jeux, eux, continuent. */
 const MC_PROJETS_MAX = Number(process.env.MC_PROJETS_MAX || 30);
@@ -219,6 +223,12 @@ function lireCorps(req) {
 
 class Refus extends Error {
   constructor(code, message) { super(message); this.code = code; }
+}
+
+/* Réponse qui n'est pas du JSON (une image) : une route la renvoie au lieu d'un objet,
+   et l'aiguillage l'écrit telle quelle. */
+class ReponseBrute {
+  constructor(code, entetes, corps) { this.code = code; this.entetes = entetes; this.corps = corps; }
 }
 
 /* --------------------------------------------------------------------------
@@ -1805,8 +1815,14 @@ const ROUTES = [
   ['POST',   '/api/admin/profs',               adminCreerProf],
   ['PATCH',  '/api/admin/profs/:id',           adminModifierProf],
   ['DELETE', '/api/admin/profs/:id',           adminSupprimerProf],
-  ['POST',   '/api/admin/profs/:id/mdp',       adminMdpProf]
+  ['POST',   '/api/admin/profs/:id/mdp',       adminMdpProf],
+
+  ...routesLeitner({ session, sessionProf, lireCorps, Refus, compteDuProf, lesClasses, ReponseBrute })
 ];
+
+/* Les paramètres sont des identifiants numériques, sauf `:empreinte` (SHA-256 d'une image,
+   64 caractères hexadécimaux). Rien d'autre ne passe : pas de chemin, pas de point. */
+const PARAMETRES = { empreinte: /^[0-9a-f]{64}$/ };
 
 function trouverRoute(methode, chemin) {
   for (const [m, motif, fn] of ROUTES) {
@@ -1821,7 +1837,7 @@ function trouverRoute(methode, chemin) {
     let ok = true;
     for (let i = 0; i < a.length; i++) {
       if (a[i].startsWith(':')) {
-        if (!/^\d+$/.test(b[i])) { ok = false; break; }   /* nos seuls paramètres sont des identifiants numériques */
+        if (!(PARAMETRES[a[i].slice(1)] || /^\d+$/).test(b[i])) { ok = false; break; }
         params[a[i].slice(1)] = b[i];
       } else if (a[i] !== b[i]) { ok = false; break; }
     }
@@ -1839,7 +1855,9 @@ const serveur = http.createServer(async (req, res) => {
   if (!route) return repondre(res, 404, { erreur: 'Route inconnue.' });
 
   try {
-    repondre(res, 200, await route.fn(req, route.params));
+    const r = await route.fn(req, route.params);
+    if (r instanceof ReponseBrute) { res.writeHead(r.code, r.entetes); res.end(r.corps); }
+    else repondre(res, 200, r);
   } catch (e) {
     const code = e.code >= 400 && e.code <= 599 ? e.code : 500;
     if (code === 500) console.error('[api]', chemin, e);
@@ -1866,7 +1884,7 @@ serveur.listen(PORT, HOTE, () => {
 });
 
 /* Au démarrage — après une minute, le temps que le service se pose — puis chaque jour. */
-function menageQuotidien(){ purgerComptesExpires(); purgerJournal(); purgerDevoirs(); }
+function menageQuotidien(){ purgerComptesExpires(); purgerJournal(); purgerDevoirs(); purgerLeitner(); }
 setTimeout(menageQuotidien, 60_000).unref();
 setInterval(menageQuotidien, 24 * 60 * 60 * 1000).unref();
 

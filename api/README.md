@@ -22,6 +22,7 @@ API est une couche qu'on ajoute, jamais un passage obligé.
 | `projets_makecode` | les projets MakeCode de l'élève, compressés — voir § 2.8 |
 | `modeles_makecode`, `modeles_makecode_classes` | les projets que les enseignants proposent à leurs classes — voir § 2.8 |
 | `devoirs_passages` | travail à la maison **sans compte** : prénom tapé, classe choisie, étapes faites, score, compte relié par l'enseignant — voir § 4 bis |
+| `leitner_*` | boîtes de Leitner : cartes (texte, dessins, références d'images), paquets envoyés aux classes, position de chaque carte dans la boîte de l'élève, historique des révisions, **photos** ajoutées par les élèves — voir § 2.9 |
 
 Rien d'autre : pas de date de naissance, pas d'adresse, pas d'e-mail élève, pas d'INE,
 aucun champ de commentaire libre. Voir les commentaires de `schema.sql`.
@@ -32,6 +33,8 @@ Durées de conservation, appliquées automatiquement par le serveur :
 |---|---|
 | Compte élève, progression, trophées | jusqu'à la **fin du cursus** : supprimé à la sortie de 3e ou de CAP2 par la « 🎓 Nouvelle année » ; **au plus tard 60 mois** après sa création (`CONSERVATION_MOIS`), automatiquement |
 | Projets MakeCode | supprimés avec le compte (même échéance), ou plus tôt par l'élève |
+| Boîte de Leitner de l'élève : ses cartes, ses photos, sa boîte | supprimées avec le compte (même échéance), ou plus tôt par l'élève |
+| Historique des révisions de Leitner | 12 mois (`LEITNER_REVISIONS_MOIS`) |
 | Journal des connexions et actions | 12 mois (`JOURNAL_MOIS`) |
 | Session | 12 heures |
 | Présence en séance | dernier état seulement, périmé après 2 minutes |
@@ -182,7 +185,7 @@ très largement : 300 élèves occupent moins de 5 Mo.
    Récupère **les seuls fichiers de `api/`** — 86 Ko, en une seule ligne :
 
    ```bash
-   mkdir -p ~/api/outils && cd ~/api && B=https://raw.githubusercontent.com/gregoirelecossois/atelier-informatique/main/api && for f in package.json package-lock.json schema.sql env.js db.js auth.js comptes.js motsdepasse.js version.js server.js README.md .env.example .gitignore; do curl -sfL -o "$f" "$B/$f" || echo "MANQUE $f"; done && for f in atl.mjs empreinte.mjs; do curl -sfL -o "outils/$f" "$B/outils/$f" || echo "MANQUE outils/$f"; done && ls -a
+   mkdir -p ~/api/outils && cd ~/api && B=https://raw.githubusercontent.com/gregoirelecossois/atelier-informatique/main/api && for f in package.json package-lock.json schema.sql env.js db.js auth.js comptes.js motsdepasse.js leitner.js version.js server.js README.md .env.example .gitignore; do curl -sfL -o "$f" "$B/$f" || echo "MANQUE $f"; done && for f in atl.mjs empreinte.mjs; do curl -sfL -o "outils/$f" "$B/outils/$f" || echo "MANQUE outils/$f"; done && ls -a
    ```
 
    > ⚠ **La liste de fichiers est à tenir à jour.** Un module oublié ne se voit pas au
@@ -201,7 +204,7 @@ très largement : 300 élèves occupent moins de 5 Mo.
    ```
 
    > Ni `git clone`, ni archive complète : 56 Mo de fichiers plus autant d'objets Git
-   > dépassent les 100 Mo du plan gratuit, et un `curl … | tar` se casse dès que le tuyau
+   > encombrent le plan gratuit (1 Go pour tout, base comprise), et un `curl … | tar` se casse dès que le tuyau
    > se perd au copier-coller — constaté en conditions réelles. Douze fichiers nommés,
    > une ligne, rien à nettoyer. L'API installée pèse moins d'1 Mo.
 
@@ -270,7 +273,7 @@ aucun lien avec le dépôt. Une nouvelle route côté dépôt et un serveur qui 
 suivantes soient passées :
 
 ```bash
-mkdir -p ~/api/outils && cd ~/api && B=https://raw.githubusercontent.com/gregoirelecossois/atelier-informatique/main/api && for f in package.json package-lock.json schema.sql env.js db.js auth.js comptes.js motsdepasse.js version.js server.js README.md .env.example .gitignore; do curl -sfL -o "$f" "$B/$f" || echo "MANQUE $f"; done && for f in atl.mjs empreinte.mjs; do curl -sfL -o "outils/$f" "$B/outils/$f" || echo "MANQUE outils/$f"; done && ls -a
+mkdir -p ~/api/outils && cd ~/api && B=https://raw.githubusercontent.com/gregoirelecossois/atelier-informatique/main/api && for f in package.json package-lock.json schema.sql env.js db.js auth.js comptes.js motsdepasse.js leitner.js version.js server.js README.md .env.example .gitignore; do curl -sfL -o "$f" "$B/$f" || echo "MANQUE $f"; done && for f in atl.mjs empreinte.mjs; do curl -sfL -o "outils/$f" "$B/outils/$f" || echo "MANQUE outils/$f"; done && ls -a
 ```
 
 Puis **redémarrer le site** dans l'admin alwaysdata (*Sites → ⋯ → Redémarrer*) : le
@@ -498,6 +501,41 @@ l'extension sur GitHub et ses ressources).
   rangés dans le navigateur et sur ce serveur.
 
 ---
+
+### 2.9 Les boîtes de Leitner avec les comptes de l'atelier
+
+« Ma boîte à savoirs » (dépôt `gregoirelecossois/boites-leitner`) est publiée sous la même
+origine que l'atelier : un élève connecté d'un côté l'est de l'autre, comme pour « Le PC »
+(§ 2.6), et `ORIGINES` n'a pas à bouger. Toutes ses routes sont dans **`leitner.js`**
+(liste en tête du fichier) ; ses tables, à la fin de `schema.sql`, se créent toutes seules au
+démarrage.
+
+**Ce qui appartient à qui**
+- Une carte écrite par un enseignant appartient à l'**établissement** : ses collègues la
+  voient et la réutilisent, comme les modèles MakeCode. Il l'envoie à des classes ou à des
+  élèves dans un **paquet** ; elle tombe dans leur boîte 1 à leur connexion suivante.
+  Corrigée, elle est mise à jour chez tous les élèves — sauf chez celui qui en a fait sa
+  propre copie modifiée.
+- Une carte, une photo, une boîte d'élève sont **à lui** : elles partent avec son compte.
+  L'enseignant les voit, en lecture seule (`GET /api/prof/leitner/eleve/:id`).
+
+**Le volume, seule vraie contrainte du plan gratuit**
+- Les images sont réduites à 800 px en WebP par le navigateur, envoyées à part, rangées en
+  binaire et nommées par leur empreinte SHA-256 : la carte n'écrit que `img:<empreinte>`, et
+  une même image n'est stockée qu'une fois. Le serveur refuse toute autre forme d'image dans
+  une carte (adresse externe, dataURL).
+- Plafonds réglables (`.env.example`) : 150 Ko par image, **8 Mo de photos par élève**,
+  1 000 cartes par élève, et **400 Mo pour l'ensemble des tables `leitner_*`**. Au-delà,
+  les nouvelles cartes et photos sont refusées avec un message clair ; réviser continue, et
+  les ateliers ne sont jamais touchés.
+- Chaque nuit : historique des révisions au-delà de 12 mois, et images que plus aucune
+  carte n'utilise (après un jour de grâce : l'image part avant sa carte).
+- Estimation pour 4 classes de 16 élèves : 100 à 150 Mo par an, stabilisés autour de
+  300-400 Mo par la suppression des comptes en fin de cursus.
+
+> ⚠ **Registre et mention d'information** : les cartes et les photos des élèves sont une
+> catégorie de données de plus. À ajouter à la fiche de registre et à la mention, avec la
+> même durée que le compte. Consigne aux élèves : pas de photo de visage.
 
 ## 3. L'espace administrateur
 
