@@ -517,7 +517,10 @@ démarrage.
   Corrigée, elle est mise à jour chez tous les élèves — sauf chez celui qui en a fait sa
   propre copie modifiée.
 - Une carte, une photo, une boîte d'élève sont **à lui** : elles partent avec son compte.
-  L'enseignant les voit, en lecture seule (`GET /api/prof/leitner/eleve/:id`).
+  L'enseignant les voit, en lecture seule (`GET /api/prof/leitner/eleve/:id`). Il ne peut
+  pas les modifier, mais il peut **retirer une carte qui n'a pas sa place** (photo d'un
+  camarade, information personnelle) : `DELETE /api/prof/leitner/eleve/:id/carte/:carte`
+  l'efface avec ses photos, tout de suite, et l'inscrit au journal.
 
 **Le volume, seule vraie contrainte du plan gratuit**
 - Les images sont réduites à 800 px en WebP par le navigateur, envoyées à part, rangées en

@@ -31,6 +31,7 @@
  *   GET    /api/prof/leitner/classe/:id       progrès de chaque élève, cartes les plus difficiles
  *   PUT    /api/prof/leitner/classe/:id/reglages  {regleErreur: 'reset' | 'back'}
  *   GET    /api/prof/leitner/eleve/:id        la boîte d'un élève, en lecture seule
+ *   DELETE /api/prof/leitner/eleve/:id/carte/:carte  retire une carte de l'élève (et ses photos)
  *
  * LE VOLUME EST LA SEULE CONTRAINTE de l'hébergement gratuit (1 Go pour tout) : chaque
  * écriture est bornée — taille d'une carte, d'une image, quota d'images par élève, nombre
@@ -690,8 +691,42 @@ export function routesLeitner(o) {
     return { reglage: regle };
   }
 
+  /* Une carte d'ÉLÈVE qui n'a pas sa place (photo d'un camarade, information
+     personnelle) : l'enseignant peut la retirer, sans toucher au reste de la boîte ni
+     supprimer le compte. Il ne peut pas la modifier — le travail reste celui de l'élève.
+     Ses photos partent tout de suite, sans attendre la purge quotidienne, sauf si une
+     autre carte de l'élève s'en sert encore. Son historique part avec elle (cascade). */
+  async function profSupprimerCarteEleve(req, params) {
+    const s = await sessionProf(req);
+    const e = await compteDuProf(s, params.id);
+    if (e.role !== 'eleve') throw new Refus(404, 'Compte introuvable.');
+    const id = entier(params.carte);
+    const photos = await db.transaction(async (client) => {
+      const l = (await client.query(
+        'delete from leitner_cartes where id = $1 and proprietaire_id = $2 returning recto, verso',
+        [id, e.id])).rows[0];
+      if (!l) throw new Refus(404, 'Carte introuvable.');
+      const empreintes = [...new Set([l.recto, l.verso].flatMap((f) => (f?.els ?? [])
+        .filter((el) => el.kind === 'image' && REF_IMAGE_OK.test(String(el.src)))
+        .map((el) => String(el.src).slice(4))))];
+      if (!empreintes.length) return 0;
+      return (await client.query(
+        `delete from leitner_images i
+          where i.proprietaire_id = $1 and i.empreinte = any($2::text[])
+            and not exists (select 1 from leitner_cartes c
+                             where c.proprietaire_id = $1
+                               and (c.recto::text like '%' || i.empreinte || '%'
+                                 or c.verso::text like '%' || i.empreinte || '%'))`,
+        [e.id, empreintes])).rowCount;
+    });
+    await db.journaliser(s.identifiant, 'leitner.carte.eleve.suppression', e.identifiant,
+      { carte: id, photos }, s.etablissement_id);
+    return { ok: true, photos };
+  }
+
   /* La boîte d'un élève telle qu'il la voit, plus ses cartes retirées et son historique
-     récent — en lecture seule : aucune route ne permet à l'enseignant de la modifier. */
+     récent — en lecture seule : la seule écriture permise à l'enseignant est de retirer
+     une carte de l'élève (ci-dessus). */
   async function profEleve(req, params) {
     const s = await sessionProf(req);
     const e = await compteDuProf(s, params.id);
@@ -731,7 +766,8 @@ export function routesLeitner(o) {
     ['DELETE', '/api/prof/leitner/paquet/:id',          profRetirerPaquet],
     ['GET',    '/api/prof/leitner/classe/:id',          profClasse],
     ['PUT',    '/api/prof/leitner/classe/:id/reglages', profReglages],
-    ['GET',    '/api/prof/leitner/eleve/:id',           profEleve]
+    ['GET',    '/api/prof/leitner/eleve/:id',           profEleve],
+    ['DELETE', '/api/prof/leitner/eleve/:id/carte/:carte', profSupprimerCarteEleve]
   ];
 }
 
