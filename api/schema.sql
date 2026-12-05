@@ -287,3 +287,117 @@ create table if not exists devoirs_attributions (
   maj_le           timestamptz not null default now(),
   primary key (etablissement_id, devoir)
 );
+
+-- --------------------------------------------------------------------------
+-- Boîtes de Leitner (« Ma boîte à savoirs », dépôt boites-leitner) — voir leitner.js.
+--
+-- Mêmes comptes, mêmes classes, même frontière que tout le reste. Deux sortes de cartes :
+--   - celles de l'ÉTABLISSEMENT (proprietaire_id null) : écrites par un enseignant,
+--     visibles et réutilisables par ses collègues, comme les modèles MakeCode ;
+--   - celles d'un ÉLÈVE (proprietaire_id = son compte) : effacées avec lui.
+-- Toute donnée d'élève est en `on delete cascade` sur `comptes` : la « Nouvelle année »
+-- et le plafond de conservation l'emportent avec le compte, sans purge à écrire.
+-- --------------------------------------------------------------------------
+create table if not exists leitner_cartes (
+  id               serial primary key,
+  etablissement_id int  not null references etablissements(id) on delete cascade,
+  proprietaire_id  int  references comptes(id) on delete cascade,
+  auteur_id        int  references comptes(id) on delete set null,
+  -- carte de l'établissement dont celle-ci est la copie modifiée par l'élève
+  origine_id       int  references leitner_cartes(id) on delete set null,
+  recto            jsonb not null,
+  verso            jsonb not null,
+  tags             text[] not null default '{}',
+  cree_le          timestamptz not null default now(),
+  maj_le           timestamptz not null default now()
+);
+create index if not exists leitner_cartes_proprietaire_idx on leitner_cartes(proprietaire_id);
+create index if not exists leitner_cartes_etab_idx on leitner_cartes(etablissement_id) where proprietaire_id is null;
+
+-- Paquets : des cartes de l'établissement envoyées à des classes et/ou à des élèves.
+-- Elles « tombent » dans la boîte 1 de chaque destinataire à sa connexion suivante.
+create table if not exists leitner_paquets (
+  id               serial primary key,
+  etablissement_id int  not null references etablissements(id) on delete cascade,
+  auteur_id        int  references comptes(id) on delete set null,
+  titre            text not null,
+  cree_le          timestamptz not null default now(),
+  maj_le           timestamptz not null default now()
+);
+create table if not exists leitner_paquets_cartes (
+  paquet_id int not null references leitner_paquets(id) on delete cascade,
+  carte_id  int not null references leitner_cartes(id) on delete cascade,
+  ordre     int not null default 0,
+  primary key (paquet_id, carte_id)
+);
+create table if not exists leitner_paquets_classes (
+  paquet_id int not null references leitner_paquets(id) on delete cascade,
+  classe_id int not null references classes(id) on delete cascade,
+  primary key (paquet_id, classe_id)
+);
+create index if not exists leitner_paquets_classes_classe_idx on leitner_paquets_classes(classe_id);
+create table if not exists leitner_paquets_eleves (
+  paquet_id int not null references leitner_paquets(id) on delete cascade,
+  compte_id int not null references comptes(id) on delete cascade,
+  primary key (paquet_id, compte_id)
+);
+create index if not exists leitner_paquets_eleves_compte_idx on leitner_paquets_eleves(compte_id);
+
+-- La boîte : une ligne par (élève, carte). `retiree` = l'élève a sorti de sa boîte une
+-- carte de l'établissement ; la ligne reste pour qu'un paquet ne la lui renvoie pas.
+create table if not exists leitner_boites (
+  compte_id  int not null references comptes(id) on delete cascade,
+  carte_id   int not null references leitner_cartes(id) on delete cascade,
+  boite      smallint not null default 0 check (boite between 0 and 5),
+  echeance   timestamptz not null default now(),
+  ordre      real not null default 0,
+  vues       int not null default 0,
+  ok         int not null default 0,
+  ko         int not null default 0,
+  derniere   timestamptz,
+  paquet_id  int references leitner_paquets(id) on delete set null,
+  retiree    boolean not null default false,
+  cree_le    timestamptz not null default now(),
+  primary key (compte_id, carte_id)
+);
+create index if not exists leitner_boites_carte_idx on leitner_boites(carte_id);
+
+-- Historique daté des révisions, pour l'activité récente et le taux de réussite. Purgé
+-- à LEITNER_REVISIONS_MOIS (12 par défaut) ; les compteurs vues/ok/ko de la boîte, eux,
+-- restent.
+create table if not exists leitner_revisions (
+  id        bigserial primary key,
+  compte_id int not null references comptes(id) on delete cascade,
+  carte_id  int not null references leitner_cartes(id) on delete cascade,
+  le        timestamptz not null,
+  de        smallint not null,
+  vers      smallint not null,
+  ok        boolean not null
+);
+create index if not exists leitner_revisions_compte_idx on leitner_revisions(compte_id, le);
+create index if not exists leitner_revisions_le_idx on leitner_revisions(le);
+
+-- Images des cartes, en binaire, nommées par leur empreinte SHA-256 (la carte écrit
+-- `img:<empreinte>`). Une image d'enseignant appartient à l'établissement
+-- (proprietaire_id null) ; une image d'élève s'efface avec lui et compte dans son quota.
+-- Une même image n'est rangée qu'une fois par propriétaire.
+create table if not exists leitner_images (
+  id               serial primary key,
+  etablissement_id int  not null references etablissements(id) on delete cascade,
+  proprietaire_id  int  references comptes(id) on delete cascade,
+  empreinte        text not null,
+  type             text not null,
+  taille           int  not null,
+  octets           bytea not null,
+  cree_le          timestamptz not null default now()
+);
+create unique index if not exists leitner_images_idx
+  on leitner_images(etablissement_id, coalesce(proprietaire_id, 0), empreinte);
+create index if not exists leitner_images_empreinte_idx on leitner_images(etablissement_id, empreinte);
+
+-- Réglage par classe : une erreur renvoie la carte en boîte 1 (« reset ») ou la fait
+-- reculer d'une boîte (« back »).
+create table if not exists leitner_reglages_classes (
+  classe_id    int  primary key references classes(id) on delete cascade,
+  regle_erreur text not null default 'reset' check (regle_erreur in ('reset', 'back'))
+);

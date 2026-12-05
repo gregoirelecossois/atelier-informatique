@@ -22,7 +22,7 @@ const ICI = path.dirname(fileURLToPath(import.meta.url));
    il ne tourne pas dans le service, et un correctif d'outil ne devrait pas laisser
    croire que le serveur a changé. */
 export const FICHIERS_SUIVIS = [
-  'server.js', 'db.js', 'auth.js', 'comptes.js', 'motsdepasse.js',
+  'server.js', 'db.js', 'auth.js', 'comptes.js', 'motsdepasse.js', 'leitner.js',
   'env.js', 'version.js', 'schema.sql', 'package.json'
 ];
 

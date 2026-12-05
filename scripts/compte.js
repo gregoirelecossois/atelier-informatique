@@ -516,6 +516,10 @@ function verifierMdpProvisoire(){
   ouvrir(function(){ vueMotDePasse(true); }, true);
 }
 
+/* Ouvrir la fenêtre depuis une application qui a son propre bouton « Se connecter »
+   (« Ma boîte à savoirs ») : connexion si personne n'est connecté, le compte sinon. */
+window.AtlCompte = { ouvrir: function(){ ouvrir(); } };
+
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer);
 else demarrer();
 
