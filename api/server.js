@@ -310,8 +310,9 @@ async function connexion(req) {
   /* Même message et même durée dans tous les cas d'échec : ni le contenu ni le
      temps de réponse ne doivent révéler qu'un identifiant existe — ni qu'il existe
      dans un établissement qu'on vient de fermer. */
-  const bon = c && c.actif && c.etablissement_actif
-    ? await auth.verifier(motdepasse, c.mdp) : await auth.perdreDuTemps();
+  const verif = c && c.actif && c.etablissement_actif
+    ? await auth.verifierDetail(motdepasse, c.mdp) : { ok: await auth.perdreDuTemps() };
+  const bon = verif.ok;
   if (!bon) {
     auth.noterEchec(adresse, identifiant);
     await db.journaliser(identifiant, 'connexion.echec', null, { ip: adresse });
@@ -327,6 +328,14 @@ async function connexion(req) {
     [jeton.empreinte, c.id, String(SESSION_MS)]
   );
   await db.q('update comptes set derniere_connexion = now() where id = $1', [c.id]);
+  /* Empreinte faite avec l'ancien poivre (ou d'avant la marque du poivre) : on la
+     refait avec l'actuel, puisqu'on tient le mot de passe en clair à cet instant.
+     C'est ainsi qu'un changement de poivre se fait sans que personne ne soit bloqué
+     (cf. auth.js). Le `where mdp = $3` évite d'écraser un mot de passe changé entre-temps. */
+  if (verif.aRefaire) {
+    await db.q('update comptes set mdp = $2 where id = $1 and mdp = $3',
+      [c.id, await auth.hacher(motdepasse), c.mdp]);
+  }
   await db.q('insert into progressions(compte_id) values ($1) on conflict do nothing', [c.id]);
   await db.journaliser(identifiant, 'connexion', null, { ip: adresse }, c.etablissement_id);
 
