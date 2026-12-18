@@ -302,16 +302,23 @@ var REGLES = [
    tenir ici plutôt qu'une troisième copie. */
 window.ATL_REGLES_MDP = REGLES.map(function(r){ return r.texte; });
 
-/* `premiere` : première connexion — la fenêtre est bloquante et ne demande pas le mot
-   de passe actuel (l'élève vient de s'en servir pour entrer). Sinon c'est un changement
-   volontaire depuis « Ton compte », et le mot de passe actuel est exigé. */
+/* `premiere` : mot de passe à remplacer avant de jouer — la fenêtre est bloquante et ne
+   demande pas le mot de passe actuel (l'élève vient de s'en servir pour entrer). Sinon
+   c'est un changement volontaire depuis « Ton compte », et le mot de passe actuel est exigé.
+   Deux raisons d'être bloqué ici, deux textes : un mot de passe PROVISOIRE donné par le
+   professeur, ou un RENOUVELLEMENT demandé par sécurité alors que l'élève avait choisi le
+   sien (renouvellementMdp) — lui dire « celui que ton professeur t'a donné » serait faux. */
 function vueMotDePasse(premiere){
   var el = Store.eleve() || {};
+  var renouv = premiere && el.renouvellementMdp;
   back.innerHTML =
     '<div class="atl-box">'+
-      '<h2>'+(premiere ? 'Choisis ton mot de passe' : 'Changer ton mot de passe')+'</h2>'+
+      '<h2>'+(renouv ? 'Choisis un nouveau mot de passe' : premiere ? 'Choisis ton mot de passe' : 'Changer ton mot de passe')+'</h2>'+
       '<p class="atl-sub">'+
-        (premiere
+        (renouv
+          ? 'Bonjour '+esc(el.prenom)+' ! Par mesure de sécurité, tu dois choisir un nouveau mot de passe, '+
+            '<b>différent de l\'ancien</b>. Invente-en un que <b>toi seul</b> connais, et retiens-le bien.'
+          : premiere
           ? 'Bienvenue '+esc(el.prenom)+' ! Celui que ton professeur t\'a donné était provisoire. '+
             'Invente-en un que <b>toi seul</b> connais, et retiens-le bien : personne ne pourra te le redonner.'
           : 'Choisis un nouveau mot de passe. Tes autres sessions ouvertes seront fermées.')+

@@ -156,7 +156,9 @@ export async function reinitialiserMdp(identifiant, { mdp, forme, acteur } = {})
   if (!c) throw new Error(`Compte « ${identifiant} » introuvable.`);
 
   const clair = mdp || generer(formePour(c.role, forme));
-  await db.q('update comptes set mdp = $2, doit_changer_mdp = $3 where id = $1',
+  /* Un mot de passe redonné par l'enseignant est un provisoire, même si l'élève attendait
+     un renouvellement : c'est le texte « provisoire » qui redevient vrai. */
+  await db.q('update comptes set mdp = $2, doit_changer_mdp = $3, renouvellement_mdp = false where id = $1',
     [c.id, await auth.hacher(clair), c.role === 'eleve']);
   await db.q('delete from sessions where compte_id = $1', [c.id]);
   await db.journaliser(acteur || 'cli', 'compte.mdp', identifiant, null, c.etablissement_id);

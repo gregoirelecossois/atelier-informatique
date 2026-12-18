@@ -34,6 +34,7 @@
  *   node outils/atl.mjs purger [--mois 24] [--oui]
  *   node outils/atl.mjs entropie
  *   node outils/atl.mjs poivre
+ *   node outils/atl.mjs renouveler [--etab X] --oui
  */
 import '../env.js';
 import fs from 'node:fs';
@@ -407,6 +408,47 @@ const commandes = {
       console.log('  connexion ; ceux faits avec un poivre retiré ne peuvent plus entrer (mot de passe à redonner).');
     }
     console.log('');
+  },
+
+  /* Après une fuite chez l'hébergeur : chaque élève choisit un NOUVEAU mot de passe à sa
+     prochaine connexion. Il entre avec l'actuel, puis la fenêtre bloquante « Choisis un
+     nouveau mot de passe » s'ouvre (l'ancien y est refusé). Rien à imprimer ni à
+     distribuer, contrairement à une réinitialisation.
+     Les comptes encore en mot de passe PROVISOIRE ne sont pas touchés : ils doivent déjà en
+     choisir un, et le texte « provisoire » reste le bon pour eux. Les comptes enseignants
+     non plus : un enseignant change le sien lui-même (« 🔑 Changer mon mot de passe »).
+     Sans --etab, tous les établissements : une fuite ne s'arrête pas à un collège. */
+  async renouveler() {
+    const e = typeof options.etab === 'string' ? await etablissementDeTravail() : null;
+    const filtre = e ? 'and c.etablissement_id = $1' : '';
+    const vals = e ? [e.id] : [];
+    const avant = await db.q(
+      `select et.id, et.nom, et.ville,
+              count(*) filter (where not c.doit_changer_mdp) as a_renouveler,
+              count(*) filter (where c.doit_changer_mdp and c.renouvellement_mdp) as deja,
+              count(*) filter (where c.doit_changer_mdp and not c.renouvellement_mdp) as provisoires
+         from comptes c join etablissements et on et.id = c.etablissement_id
+        where c.role = 'eleve' ${filtre}
+        group by et.id, et.nom, et.ville order by et.id`, vals);
+    console.log('');
+    for (const l of avant.rows) {
+      console.log(`  ${etiquette(l)} : ${l.a_renouveler} élève(s) à qui demander un nouveau mot de passe` +
+        `, ${l.deja} déjà en attente, ${l.provisoires} en mot de passe provisoire (non touchés).`);
+    }
+    if (!options.oui) {
+      console.log('\n  Rien n\'est fait. Relance avec --oui pour appliquer.\n');
+      return;
+    }
+    const r = await db.q(
+      `update comptes c set doit_changer_mdp = true, renouvellement_mdp = true
+        where c.role = 'eleve' and not c.doit_changer_mdp ${filtre}
+        returning c.etablissement_id`, vals);
+    const parEtab = {};
+    for (const l of r.rows) parEtab[l.etablissement_id] = (parEtab[l.etablissement_id] || 0) + 1;
+    for (const [id, n] of Object.entries(parEtab)) {
+      await db.journaliser('cli', 'compte.mdp.renouvellement', `${n} élève(s)`, null, Number(id));
+    }
+    console.log(`\n  Fait : ${r.rowCount} élève(s) choisiront un nouveau mot de passe à leur prochaine connexion.\n`);
   }
 };
 
@@ -458,6 +500,7 @@ const AIDE = `
   node outils/atl.mjs purger [--mois 24] [--oui]
   node outils/atl.mjs entropie
   node outils/atl.mjs poivre
+  node outils/atl.mjs renouveler [--etab X] --oui
 
   --etab : numéro ou nom. Facultatif tant qu'il n'y a qu'un établissement.
 `;

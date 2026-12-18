@@ -1106,8 +1106,19 @@ les deux sont acceptés.
 
 > Si la **base** a pu être copiée en même temps que le poivre, la période de transition ne
 > suffit pas : l'ancienne empreinte, déjà copiée, reste attaquable hors ligne. Il faut
-> alors en plus faire choisir un nouveau mot de passe à chacun — réinitialisation de
-> chaque compte depuis le tableau de bord (mot de passe provisoire, puis choix par l'élève).
+> alors en plus faire choisir un nouveau mot de passe à chacun, sans rien distribuer :
+>
+> ```bash
+> node outils/atl.mjs renouveler          # compte, sans rien changer
+> node outils/atl.mjs renouveler --oui    # applique
+> ```
+>
+> Chaque élève entre une dernière fois avec son mot de passe actuel, puis une fenêtre
+> bloquante « Choisis un nouveau mot de passe — par mesure de sécurité… » lui en fait
+> choisir un autre (l'ancien est refusé). La fiche élève du tableau de bord affiche
+> « nouveau mot de passe demandé » tant que ce n'est pas fait. Les comptes encore en mot de
+> passe provisoire ne sont pas touchés ; les enseignants changent le leur eux-mêmes
+> (« 🔑 Changer mon mot de passe »).
 
 ---
 

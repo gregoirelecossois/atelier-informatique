@@ -248,7 +248,7 @@ async function sessionDuJeton(jetonClair) {
      appel suivant, ce qu'il faut pour une fin de contrat. */
   const ligne = await db.une(
     `select s.jeton, s.expire_le, s.vue_le,
-            c.id, c.identifiant, c.prenom, c.nom, c.role, c.doit_changer_mdp,
+            c.id, c.identifiant, c.prenom, c.nom, c.role, c.doit_changer_mdp, c.renouvellement_mdp,
             c.etablissement_id, c.classe_id, cl.nom as classe, et.nom as etablissement
        from sessions s
        join comptes c  on c.id = s.compte_id
@@ -277,7 +277,10 @@ async function sessionDuJeton(jetonClair) {
 function profil(l) {
   return { id: l.id, identifiant: l.identifiant, prenom: l.prenom, nom: l.nom, classe: l.classe, role: l.role,
            etablissement: l.etablissement || null,
-           doitChangerMdp: !!l.doit_changer_mdp };
+           doitChangerMdp: !!l.doit_changer_mdp,
+           /* Le mot de passe à remplacer était le sien, pas un provisoire : seul le texte
+              de la fenêtre change (voir renouvellement_mdp dans schema.sql). */
+           renouvellementMdp: !!(l.doit_changer_mdp && l.renouvellement_mdp) };
 }
 
 async function progressionDe(compteId) {
@@ -393,7 +396,7 @@ async function changerMonMdp(req) {
     throw new Refus(400, 'Choisis un mot de passe différent de celui que tu avais.');
   }
 
-  await db.q('update comptes set mdp = $2, doit_changer_mdp = false where id = $1',
+  await db.q('update comptes set mdp = $2, doit_changer_mdp = false, renouvellement_mdp = false where id = $1',
     [s.id, await auth.hacher(nouveau)]);
   /* Toutes les autres sessions tombent — sauf celle qui vient de faire le changement,
      sinon l'élève serait déconnecté juste après avoir choisi son mot de passe. */
@@ -401,7 +404,7 @@ async function changerMonMdp(req) {
   /* Le journal note QUE le mot de passe a changé, jamais sa valeur ni sa forme. */
   await db.journaliser(s.identifiant, 'compte.mdp.choisi', null, { ip: adresse }, s.etablissement_id);
 
-  return { ok: true, eleve: { ...profil(s), doitChangerMdp: false } };
+  return { ok: true, eleve: { ...profil(s), doitChangerMdp: false, renouvellementMdp: false } };
 }
 
 async function ecrireProgression(req) {
@@ -842,7 +845,7 @@ async function sessionProf(req) {
 async function compteDuProf(s, id) {
   const l = await db.une(
     `select c.id, c.identifiant, c.prenom, c.nom, c.role, c.actif, c.cree_le,
-            c.derniere_connexion, c.doit_changer_mdp, c.classe_id, cl.nom as classe
+            c.derniere_connexion, c.doit_changer_mdp, c.renouvellement_mdp, c.classe_id, cl.nom as classe
        from comptes c left join classes cl on cl.id = c.classe_id
       where c.id = $1 and c.etablissement_id = $2`,
     [Number(id), s.etablissement_id]);
