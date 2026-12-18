@@ -23,6 +23,55 @@ export function sansAccent(s) {
   return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }
 
+/* --------------------------------------------------------------------------
+ * Le nom de famille d'un élève : son INITIALE, rien de plus
+ *
+ * Décision du 18 décembre 2026, après la fuite chez l'hébergeur : la base ne garde que
+ * « M. » de « MARTIN ». Le tableau de bord n'a besoin que de distinguer deux élèves d'une
+ * même classe, et l'enseignant garde le nom complet là où il l'a déjà — Pronote, et les
+ * fiches imprimées à l'import, qui ne quittent jamais son poste.
+ *
+ * Une lettre ne suffit pas quand deux élèves de la MÊME classe ont le même prénom et la
+ * même initiale (Léa Martin, Léa Moreau) : on prend alors juste assez de lettres pour les
+ * séparer (« Ma. », « Mo. »). `autres` = les noms, tels que rangés, des élèves de la classe
+ * qui portent ce prénom. Deux noms identiques ne se séparent pas : ils gardent l'initiale.
+ *
+ * Les comptes enseignants ne passent jamais par ici : un professeur est connu sous son nom.
+ * -------------------------------------------------------------------------- */
+const cleNom = (s) => sansAccent(s).toLowerCase().replace(/[^a-z]/g, '');
+export const clePrenom = cleNom;
+
+export function abregerNom(nom, autres = []) {
+  const propre = String(nom || '').trim();
+  const k = cleNom(propre);
+  if (!k) return propre;
+  const cles = autres.map(cleNom).filter((a) => a && a !== k);
+  let n = 1;
+  while (n < k.length && cles.some((a) => a.slice(0, n) === k.slice(0, n))) n++;
+  if (n >= k.length && cles.some((a) => a.slice(0, n) === k)) {
+    /* « Martin » face à un « Martinez » : le nom entier est un début de l'autre, aucune
+       abréviation ne les sépare mieux que le nom lui-même. */
+    return propre;
+  }
+  /* Les n premières LETTRES du nom tel qu'il est écrit (accents gardés : « É. »), en
+     sautant tirets, espaces et apostrophes. */
+  const lettres = [...propre].filter((c) => /\p{L}/u.test(c)).slice(0, n).join('');
+  if (n >= k.length) return propre;
+  return lettres.charAt(0).toLocaleUpperCase('fr') + lettres.slice(1).toLocaleLowerCase('fr') + '.';
+}
+
+/* Les noms rangés des élèves d'une classe qui portent ce prénom (hors `sauf`, le compte
+   qu'on renomme lui-même). Sans classe : ceux, sans classe, du même établissement. */
+export async function nomsDesHomonymes(prenom, classeId, etablissementId, sauf = null) {
+  const r = await db.q(
+    `select prenom, nom from comptes
+      where role = 'eleve' and etablissement_id = $1
+        and classe_id is not distinct from $2 and ($3::int is null or id <> $3)`,
+    [Number(etablissementId), classeId == null ? null : Number(classeId), sauf]);
+  const p = clePrenom(prenom);
+  return r.rows.filter((l) => clePrenom(l.prenom) === p).map((l) => l.nom);
+}
+
 /* L'identifiant est GLOBAL, jamais propre à un établissement : l'écran de connexion ne
    demande qu'un identifiant et un mot de passe, sans liste déroulante de collèges — un
    élève de 6e ne doit pas avoir à savoir dans quel établissement on l'a inscrit. Deux
@@ -135,6 +184,9 @@ export async function creerCompte({ prenom, nom, classe, classe_id, etablissemen
   const cid = classe_id != null
     ? await classeDeLEtablissement(classe_id, etab)
     : await classeId(classe, etab);
+  /* L'identifiant se fabrique sur le nom ABRÉGÉ : sinon ses formes de repli (lea.mar,
+     lea.martin) remettraient dans la base le nom qu'on vient de ne pas y ranger. */
+  if (role === 'eleve') nom = abregerNom(nom, await nomsDesHomonymes(prenom, cid, etab));
   const identifiant = await identifiantLibre(prenom, nom, role);
 
   const c = await db.une(

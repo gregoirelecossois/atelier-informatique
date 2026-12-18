@@ -35,12 +35,13 @@
  *   node outils/atl.mjs entropie
  *   node outils/atl.mjs poivre
  *   node outils/atl.mjs renouveler [--etab X] --oui
+ *   node outils/atl.mjs initiales [--etab X] --oui
  */
 import '../env.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import * as db from '../db.js';
-import { creerCompte, reinitialiserMdp, poserClassesDeBase } from '../comptes.js';
+import { creerCompte, reinitialiserMdp, poserClassesDeBase, abregerNom, clePrenom } from '../comptes.js';
 import { MARQUE, ROTATION_EN_COURS } from '../auth.js';
 import {
   CONSONNES, VOYELLES, ALPHABET, ALPHABET_COFFRE,
@@ -449,6 +450,73 @@ const commandes = {
       await db.journaliser('cli', 'compte.mdp.renouvellement', `${n} élève(s)`, null, Number(id));
     }
     console.log(`\n  Fait : ${r.rowCount} élève(s) choisiront un nouveau mot de passe à leur prochaine connexion.\n`);
+  },
+
+  /* Réduit le nom de famille des élèves DÉJÀ inscrits à son initiale (« MARTIN » → « M. »),
+     comme le fait désormais toute création de compte (abregerNom, comptes.js). Deux élèves
+     d'une même classe au même prénom et à la même initiale gardent juste assez de lettres
+     pour rester distincts. Sans --oui, montre ce qui changerait et ne touche à rien.
+     Sans --etab : tous les établissements. Les comptes enseignants ne sont pas touchés.
+     Les identifiants ne changent pas : un élève ne doit pas réapprendre le sien. Ceux qui
+     portent plus que l'initiale (homonymes : lea.mar, lea.martin) sont seulement listés —
+     à renommer, si on le veut, depuis la fiche de l'élève. */
+  async initiales() {
+    const e = typeof options.etab === 'string' ? await etablissementDeTravail() : null;
+    const r = await db.q(
+      `select c.id, c.identifiant, c.prenom, c.nom, c.classe_id, c.etablissement_id,
+              cl.nom as classe, et.nom as etab, et.ville
+         from comptes c
+         join etablissements et on et.id = c.etablissement_id
+         left join classes cl on cl.id = c.classe_id
+        where c.role = 'eleve' ${e ? 'and c.etablissement_id = $1' : ''}
+        order by et.id, cl.ordre nulls last, cl.nom, c.nom, c.prenom`, e ? [e.id] : []);
+
+    /* Les homonymes se cherchent parmi les noms ACTUELS, tous d'un coup : abréger un élève
+       avant de regarder son voisin ferait dépendre le résultat de l'ordre de la liste. */
+    const groupes = new Map();
+    for (const l of r.rows) {
+      const k = `${l.etablissement_id}|${l.classe_id}|${clePrenom(l.prenom)}`;
+      if (!groupes.has(k)) groupes.set(k, []);
+      groupes.get(k).push(l);
+    }
+    const changements = [];
+    for (const l of r.rows) {
+      const voisins = groupes.get(`${l.etablissement_id}|${l.classe_id}|${clePrenom(l.prenom)}`)
+        .filter((x) => x.id !== l.id).map((x) => x.nom);
+      const court = abregerNom(l.nom, voisins);
+      if (court !== l.nom) changements.push({ ...l, court });
+    }
+
+    console.log('');
+    let etabCourant = null;
+    for (const c of changements) {
+      if (c.etab !== etabCourant) { console.log(`  ${etiquette({ nom: c.etab, ville: c.ville })}`); etabCourant = c.etab; }
+      console.log(`    ${String(c.classe || '—').padEnd(10)} ${c.prenom} ${c.nom}  →  ${c.prenom} ${c.court}`);
+    }
+    console.log(`\n  ${changements.length} nom(s) à abréger, ${r.rows.length - changements.length} déjà court(s).`);
+
+    const longs = r.rows.filter((l) => {
+      const m = /^[a-z]+\.([a-z]+)\d*$/.exec(l.identifiant);
+      return m && m[1].length > 1;
+    });
+    if (longs.length) {
+      console.log(`\n  ${longs.length} identifiant(s) d'homonyme portent plus que l'initiale (non modifiés) :`);
+      for (const l of longs) console.log(`    ${l.identifiant.padEnd(24)} ${l.classe || '—'}`);
+    }
+
+    if (!options.oui) {
+      console.log('\n  Rien n\'est fait. Relance avec --oui pour appliquer.\n');
+      return;
+    }
+    const parEtab = {};
+    for (const c of changements) {
+      await db.q('update comptes set nom = $2 where id = $1', [c.id, c.court]);
+      parEtab[c.etablissement_id] = (parEtab[c.etablissement_id] || 0) + 1;
+    }
+    for (const [id, n] of Object.entries(parEtab)) {
+      await db.journaliser('cli', 'compte.nom.initiale', `${n} élève(s)`, null, Number(id));
+    }
+    console.log(`\n  Fait : ${changements.length} nom(s) réduit(s) à l'initiale.\n`);
   }
 };
 
@@ -501,6 +569,7 @@ const AIDE = `
   node outils/atl.mjs entropie
   node outils/atl.mjs poivre
   node outils/atl.mjs renouveler [--etab X] --oui
+  node outils/atl.mjs initiales [--etab X] --oui
 
   --etab : numéro ou nom. Facultatif tant qu'il n'y a qu'un établissement.
 `;

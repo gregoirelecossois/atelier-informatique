@@ -1120,6 +1120,24 @@ les deux sont acceptés.
 > passe provisoire ne sont pas touchés ; les enseignants changent le leur eux-mêmes
 > (« 🔑 Changer mon mot de passe »).
 
+### Ne garder que l'initiale du nom des élèves
+
+Depuis décembre 2026, un compte élève ne garde que l'initiale de son nom de famille
+(« Léa M. »), quel que soit le chemin de création (import Pronote, tableau de bord,
+`atl.mjs creer` ou `importer`). Deux élèves d'une même classe au même prénom et à la même
+initiale gardent juste assez de lettres pour rester distincts (« Ma. », « Mo. »). Les
+comptes enseignants gardent leur nom.
+
+Pour les comptes créés avant :
+
+```bash
+node outils/atl.mjs initiales          # montre ce qui changerait
+node outils/atl.mjs initiales --oui    # applique
+```
+
+Les identifiants ne changent pas. Ceux d'homonymes qui portent plus que l'initiale
+(`lea.mar`, `lea.martin`) sont listés : à renommer, si on le veut, depuis la fiche élève.
+
 ---
 
 ## 8. Dépannage

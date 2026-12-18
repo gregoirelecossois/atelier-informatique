@@ -4,6 +4,8 @@
 --
 -- Données conservées, et rien d'autre (principe de minimisation, RGPD art. 5.1.c) :
 -- prénom, nom, classe, identifiant, empreinte du mot de passe, progression de jeu.
+-- Le nom d'un ÉLÈVE n'est que son initiale (« M. ») depuis décembre 2026 : voir
+-- abregerNom dans comptes.js. Celui d'un enseignant reste entier.
 -- Pas de date de naissance, pas d'adresse, pas d'e-mail élève, pas d'INE, aucun
 -- champ de commentaire libre — c'est là que se logent les données sensibles par accident.
 
