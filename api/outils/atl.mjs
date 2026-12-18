@@ -33,12 +33,14 @@
  *   node outils/atl.mjs importer <fichier.csv> [--etab X] [--court]
  *   node outils/atl.mjs purger [--mois 24] [--oui]
  *   node outils/atl.mjs entropie
+ *   node outils/atl.mjs poivre
  */
 import '../env.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import * as db from '../db.js';
 import { creerCompte, reinitialiserMdp, poserClassesDeBase } from '../comptes.js';
+import { MARQUE, ROTATION_EN_COURS } from '../auth.js';
 import {
   CONSONNES, VOYELLES, ALPHABET, ALPHABET_COFFRE,
   GROUPES, SYLLABES_PAR_GROUPE, LONGUEUR_COURT, LONGUEUR_COFFRE,
@@ -370,6 +372,41 @@ const commandes = {
     console.log(`  Seuil CNIL 2022-100 avec restriction d'accès : 50 bits.`);
     console.log(`  Restriction en place : 10 essais par identifiant et 40 par IP, sur 10 minutes.`);
     console.log('');
+  },
+
+  /* Où en est le changement de poivre (cf. auth.js) : combien d'empreintes sont déjà
+     refaites avec le poivre actuel, et QUI reste. Une empreinte se refait à la première
+     connexion réussie ; un compte qui ne revient pas reste donc à l'ancien. Le jour où
+     l'on retire POIVRE_ANCIEN, ces comptes-là ne peuvent plus entrer : il faut alors
+     leur redonner un mot de passe provisoire (`mdp <identifiant>` ou le tableau de bord). */
+  async poivre() {
+    const r = await db.q(
+      `select c.identifiant, c.role, c.derniere_connexion, e.nom as etablissement,
+              split_part(c.mdp, '$', 7) = $1 as a_jour
+         from comptes c left join etablissements e on e.id = c.etablissement_id
+        order by e.nom nulls first, c.role, c.identifiant`, [MARQUE]);
+    const reste = r.rows.filter((l) => !l.a_jour);
+    console.log('');
+    console.log(`  Poivre actuel : marque ${MARQUE}${ROTATION_EN_COURS ? '   (POIVRE_ANCIEN encore accepté)' : ''}`);
+    console.log(`  ${r.rows.length - reste.length} compte(s) à jour, ${reste.length} pas encore refait(s).`);
+    if (reste.length) {
+      console.log('');
+      console.log('  ÉTABLISSEMENT                  RÔLE   IDENTIFIANT              DERNIÈRE CONNEXION');
+      for (const l of reste) {
+        const quand = l.derniere_connexion ? new Date(l.derniere_connexion).toLocaleDateString('fr-FR') : 'jamais';
+        console.log(`  ${String(l.etablissement || '—').slice(0, 30).padEnd(30)} ${l.role.padEnd(6)} ${l.identifiant.padEnd(24)} ${quand}`);
+      }
+    }
+    console.log('');
+    if (!reste.length && ROTATION_EN_COURS) {
+      console.log('  Plus personne à l\'ancien poivre : tu peux retirer POIVRE_ANCIEN de ~/api/.env, puis redémarrer le site.');
+    } else if (reste.length && ROTATION_EN_COURS) {
+      console.log('  Ils seront refaits à leur prochaine connexion. Retirer POIVRE_ANCIEN maintenant les bloquerait.');
+    } else if (reste.length) {
+      console.log('  Pas de POIVRE_ANCIEN : ceux qui sont faits avec le poivre actuel se mettront à jour seuls à la');
+      console.log('  connexion ; ceux faits avec un poivre retiré ne peuvent plus entrer (mot de passe à redonner).');
+    }
+    console.log('');
   }
 };
 
@@ -420,6 +457,7 @@ const AIDE = `
   node outils/atl.mjs importer <fichier.csv> [--etab X] [--court]
   node outils/atl.mjs purger [--mois 24] [--oui]
   node outils/atl.mjs entropie
+  node outils/atl.mjs poivre
 
   --etab : numéro ou nom. Facultatif tant qu'il n'y a qu'un établissement.
 `;

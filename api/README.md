@@ -241,9 +241,10 @@ très largement : 300 élèves occupent moins de 5 Mo.
    node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
    ```
 
-   > ⚠ Changer `POIVRE` rend tous les mots de passe existants invalides. C'est le prix
-   > de la protection qu'il apporte : une copie de la base, seule, ne permet aucune
-   > attaque par dictionnaire.
+   > ⚠ Remplacer `POIVRE` **d'un coup** rend tous les mots de passe existants invalides :
+   > c'est le prix de la protection qu'il apporte (une copie de la base, seule, ne permet
+   > aucune attaque par dictionnaire). Pour en changer sans bloquer personne, passe par
+   > `POIVRE_ANCIEN` — § 7, « Changer de poivre ».
 
 5. Vérifie : `https://TONCOMPTE.alwaysdata.net/api/sante` doit répondre
 
@@ -883,7 +884,9 @@ affiche la liste complète.
 ## 6. Sécurité — les choix faits, et pourquoi
 
 - **Hachage scrypt** (`node:crypto`), sel aléatoire de 128 bits, plus un poivre gardé
-  hors base. scrypt figure dans les fonctions admises par la recommandation CNIL
+  hors base. Chaque empreinte porte la **marque** du poivre qui l'a faite (8 caractères
+  d'un HMAC, qui ne le révèlent pas) : on sait ainsi lesquelles refaire quand on change
+  de poivre, et le changement se fait sans bloquer personne (§ 7). scrypt figure dans les fonctions admises par la recommandation CNIL
   2022-100, et ne demande aucune dépendance native — ce qui compte sur un hébergement
   mutualisé où rien ne se compile.
 - **Limitation des tentatives** : 10 essais par identifiant et 40 par adresse IP, sur
@@ -1045,6 +1048,66 @@ node outils/atl.mjs purger --oui
 > en cours de scolarité se supprime à la main depuis sa fiche — sinon il attend le plafond.
 > Le plafond était de 24 mois jusqu'au 4 octobre 2026 : un élève créé en 6e aurait perdu
 > son compte en 4e.
+
+### Après une fuite chez l'hébergeur : changer tous les secrets
+
+Écrit après l'intrusion chez alwaysdata du 15 au 16 décembre 2026, où l'attaquant a
+extrait de façon ciblée les secrets trouvés dans les fichiers des clients. Chez nous, ils
+sont tous dans `~/api/.env`. Dans l'ordre, sans interruption entre les points 2 et 4 :
+
+1. **Compte alwaysdata** : nouveau mot de passe, double authentification.
+2. **Base** : nouveau mot de passe de l'utilisateur PostgreSQL (*Bases de données →
+   PostgreSQL → Utilisateurs*). Le site ne peut plus ouvrir de connexion jusqu'au point 4.
+3. **SSH / FTP** : nouveaux mots de passe (*Accès distant*), `~/.ssh/authorized_keys` relu
+   ligne à ligne. Puis, en SSH : `PGPASSWORD` remplacé dans `~/api/.env`, poivre changé
+   (ci-dessous), code recopié (§ 2.4) et `npm ci`.
+4. **Redémarrer le site**, vérifier l'empreinte (§ 2.3).
+5. `delete from sessions;` dans `psql`, et nouveaux mots de passe pour les comptes
+   enseignant et administrateur.
+
+Le **sel** n'est pas un secret (il est tiré au hasard pour chaque mot de passe et rangé
+dans l'empreinte) : rien à faire de ce côté.
+
+### Changer de poivre
+
+`POIVRE` est mêlé à chaque mot de passe avant hachage. S'il a pu être lu, on en change,
+mais **pas d'un coup** : tous les comptes seraient bloqués. On passe par une période où
+les deux sont acceptés.
+
+1. Génère le nouveau (et range-le dans ton gestionnaire de mots de passe) :
+
+   ```bash
+   node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+   ```
+
+2. Dans `~/api/.env`, l'ancienne valeur passe dans `POIVRE_ANCIEN`, la nouvelle dans
+   `POIVRE` :
+
+   ```
+   POIVRE=<le nouveau>
+   POIVRE_ANCIEN=<l'ancien>
+   ```
+
+3. Redémarre le site. Dès lors, chaque connexion réussie refait l'empreinte de ce compte
+   avec le nouveau poivre, et les comptes créés ou réinitialisés le prennent d'emblée.
+   Pendant cette période, chaque connexion calcule deux empreintes au lieu d'une : c'est
+   voulu, la durée de réponse ne doit rien révéler.
+4. Suis l'avancement :
+
+   ```bash
+   node outils/atl.mjs poivre
+   ```
+
+   Elle compte les comptes à jour et liste ceux qui restent, avec leur dernière connexion.
+5. Quand elle ne liste plus personne — ou au plus tard quelques semaines après la
+   rentrée —, retire la ligne `POIVRE_ANCIEN` et redémarre le site. Un compte resté à
+   l'ancien poivre ne peut alors plus entrer : redonne-lui un mot de passe provisoire
+   (fiche élève du tableau de bord, ou `node outils/atl.mjs mdp <identifiant>`).
+
+> Si la **base** a pu être copiée en même temps que le poivre, la période de transition ne
+> suffit pas : l'ancienne empreinte, déjà copiée, reste attaquable hors ligne. Il faut
+> alors en plus faire choisir un nouveau mot de passe à chacun — réinitialisation de
+> chaque compte depuis le tableau de bord (mot de passe provisoire, puis choix par l'élève).
 
 ---
 

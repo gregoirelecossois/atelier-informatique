@@ -8,41 +8,73 @@
  *
  * Le « poivre » (POIVRE) est un secret d'application ajouté au mot de passe avant
  * hachage. Il vit dans les variables d'environnement, PAS dans la base : une copie de
- * la base seule ne permet donc aucune attaque par dictionnaire. En contrepartie, le
- * changer invalide TOUS les mots de passe existants. */
+ * la base seule ne permet donc aucune attaque par dictionnaire.
+ *
+ * CHANGER DE POIVRE (après une fuite chez l'hébergeur, par exemple) sans bloquer
+ * personne : on met le nouveau dans POIVRE et l'ancien dans POIVRE_ANCIEN. Tant que
+ * POIVRE_ANCIEN existe, une empreinte faite avec l'un ou l'autre est acceptée, et chaque
+ * connexion réussie refait l'empreinte avec le nouveau. Quand `atl.mjs poivre` ne compte
+ * plus personne à l'ancien, on retire POIVRE_ANCIEN. Le sel, lui, n'est pas un secret :
+ * il est tiré au hasard pour chaque mot de passe et rangé dans l'empreinte elle-même.
+ *
+ * Chaque empreinte porte en 7e champ la MARQUE du poivre qui l'a faite : 8 caractères
+ * d'un HMAC du poivre, qui ne permettent pas de le retrouver mais disent s'il faut la
+ * refaire. Les empreintes d'avant la marque (6 champs) restent valides. */
 import crypto from 'node:crypto';
 
 const N = 32768, R = 8, P = 1, LONGUEUR = 64;
 /* 128 * N * r * p = 32 Mio pile : la limite par défaut de Node ferait échouer l'appel. */
 const MAXMEM = 96 * 1024 * 1024;
 const POIVRE = process.env.POIVRE || '';
+/* Un ancien identique au nouveau ne sert à rien : on l'ignore plutôt que de payer
+   deux fois le même calcul. */
+const POIVRE_ANCIEN = process.env.POIVRE_ANCIEN && process.env.POIVRE_ANCIEN !== POIVRE
+  ? process.env.POIVRE_ANCIEN : null;
 
-function scrypt(mdp, sel) {
+export function marqueDuPoivre(poivre = POIVRE) {
+  return 'p' + crypto.createHmac('sha256', poivre).update('atelier:marque-du-poivre').digest('hex').slice(0, 8);
+}
+export const MARQUE = marqueDuPoivre();
+export const ROTATION_EN_COURS = POIVRE_ANCIEN !== null;
+
+function scrypt(mdp, poivre, sel, longueur, params) {
   return new Promise((res, rej) => {
-    crypto.scrypt(mdp + POIVRE, sel, LONGUEUR, { N, r: R, p: P, maxmem: MAXMEM },
+    crypto.scrypt(mdp + poivre, sel, longueur, { ...params, maxmem: MAXMEM },
       (e, cle) => (e ? rej(e) : res(cle)));
   });
 }
 
 export async function hacher(mdp) {
   const sel = crypto.randomBytes(16);                       /* 128 bits, comme recommandé */
-  const cle = await scrypt(mdp, sel);
-  return ['scrypt', N, R, P, sel.toString('base64'), cle.toString('base64')].join('$');
+  const cle = await scrypt(mdp, POIVRE, sel, LONGUEUR, { N, r: R, p: P });
+  return ['scrypt', N, R, P, sel.toString('base64'), cle.toString('base64'), MARQUE].join('$');
+}
+
+/* `ok` : le mot de passe est bon. `aRefaire` : l'empreinte n'est pas faite avec le
+   poivre actuel (ancien poivre, ou empreinte d'avant la marque) — l'appelant la
+   remplace alors par hacher(mdp), puisqu'il a le mot de passe en clair sous la main.
+   Pendant une rotation on calcule TOUJOURS les deux candidats, même quand le premier
+   suffit : la durée de réponse ne doit dire ni si le compte existe, ni à quel poivre
+   il en est. */
+export async function verifierDetail(mdp, stocke) {
+  try {
+    const [algo, n, r, p, selB64, cleB64, marque] = String(stocke).split('$');
+    if (algo !== 'scrypt') return { ok: false, aRefaire: false };
+    const sel = Buffer.from(selB64, 'base64');
+    const attendu = Buffer.from(cleB64, 'base64');
+    const params = { N: Number(n), r: Number(r), p: Number(p) };
+    const egal = (obtenu) => obtenu.length === attendu.length && crypto.timingSafeEqual(obtenu, attendu);
+
+    const avecActuel = egal(await scrypt(mdp, POIVRE, sel, attendu.length, params));
+    const avecAncien = POIVRE_ANCIEN !== null
+      && egal(await scrypt(mdp, POIVRE_ANCIEN, sel, attendu.length, params));
+    const ok = avecActuel || avecAncien;
+    return { ok, aRefaire: ok && (!avecActuel || marque !== MARQUE) };
+  } catch { return { ok: false, aRefaire: false }; }
 }
 
 export async function verifier(mdp, stocke) {
-  try {
-    const [algo, n, r, p, selB64, cleB64] = String(stocke).split('$');
-    if (algo !== 'scrypt') return false;
-    const sel = Buffer.from(selB64, 'base64');
-    const attendu = Buffer.from(cleB64, 'base64');
-    const obtenu = await new Promise((res, rej) => {
-      crypto.scrypt(mdp + POIVRE, sel, attendu.length,
-        { N: Number(n), r: Number(r), p: Number(p), maxmem: MAXMEM },
-        (e, cle) => (e ? rej(e) : res(cle)));
-    });
-    return obtenu.length === attendu.length && crypto.timingSafeEqual(obtenu, attendu);
-  } catch { return false; }
+  return (await verifierDetail(mdp, stocke)).ok;
 }
 
 /* Identifiant inconnu : on hache quand même dans le vide. Sans cela, la réponse
