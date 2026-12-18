@@ -661,7 +661,8 @@ function ficheEleve(id){
         new Date(e.cree_le).toLocaleDateString('fr-FR') +
         (e.derniere_connexion ? ' · vu ' + quand(e.derniere_connexion) : ' · jamais connecté') +
         (e.actif ? '' : ' · <b style="color:var(--rouge)">compte désactivé</b>') +
-        (e.doit_changer_mdp ? ' · <b>mot de passe provisoire</b>, l\'élève en choisira un à sa prochaine connexion' : '') + '</div>' +
+        (e.doit_changer_mdp && e.renouvellement_mdp ? ' · <b>nouveau mot de passe demandé</b> (sécurité), l\'élève le choisira à sa prochaine connexion'
+          : e.doit_changer_mdp ? ' · <b>mot de passe provisoire</b>, l\'élève en choisira un à sa prochaine connexion' : '') + '</div>' +
       '<div id="msg"></div>' +
       '<div class="grille">' +
         '<div><label>Prénom</label><input id="fPrenom" value="' + esc(e.prenom) + '"></div>' +

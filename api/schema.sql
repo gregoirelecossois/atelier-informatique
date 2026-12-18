@@ -209,6 +209,14 @@ alter table comptes add constraint comptes_etablissement_check
 -- on ne recopie pas le défaut en base, pour qu'un défaut corrigé profite à tous ceux
 -- qui n'y ont pas touché. `passage_le` date le dernier passage effectué — c'est lui qui
 -- empêche de faire monter tout le monde de deux classes par un double clic.
+-- Pourquoi un compte doit changer de mot de passe. `doit_changer_mdp` seul : le mot de
+-- passe est PROVISOIRE (donné par l'enseignant, à la création ou après un oubli). Avec
+-- `renouvellement_mdp` en plus : l'élève avait choisi le sien, et on lui en redemande un
+-- par sécurité (fuite chez l'hébergeur, cf. `atl.mjs renouveler`). Même fenêtre bloquante,
+-- seul le texte change : « celui que ton professeur t'a donné était provisoire » serait
+-- faux, et un élève de 11 ans qui lit une phrase fausse croit s'être trompé de compte.
+alter table comptes add column if not exists renouvellement_mdp boolean not null default false;
+
 alter table etablissements add column if not exists passage    jsonb;
 alter table etablissements add column if not exists passage_le timestamptz;
 
