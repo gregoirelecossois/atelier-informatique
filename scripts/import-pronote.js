@@ -107,16 +107,33 @@ function ecrireCorrespondance(cle, cible){
 /* ---- État de la fenêtre --------------------------------------------------- */
 var imp = null;
 
+/* Le compte de l'atelier qui correspond à cet élève de Pronote, ou null.
+   L'atelier ne garde que l'INITIALE du nom (« Léa M. », voir abregerNom côté serveur) :
+   on cherche donc un compte du même prénom dont le nom rangé est un DÉBUT du nom
+   Pronote — « M. » pour MARTIN, mais aussi « Martin » entier pour un compte d'avant.
+   Deux candidats (deux Léa M. dans deux classes) : celui de la classe visée l'emporte,
+   puis le plus précis (« Ma. » plutôt que « M. »). */
+function compteExistant(e, classeVisee){
+  var p = plat(e.prenom).replace(/[^a-z]/g, ''), n = plat(e.nom).replace(/[^a-z]/g, '');
+  var cands = etat.eleves.filter(function(x){
+    if(x.role === 'prof') return false;
+    var xn = plat(x.nom).replace(/[^a-z]/g, '');
+    return xn && plat(x.prenom).replace(/[^a-z]/g, '') === p && n.indexOf(xn) === 0;
+  });
+  if(cands.length > 1){
+    var memeClasse = cands.filter(function(x){ return x.classe === classeVisee; });
+    if(memeClasse.length) cands = memeClasse;
+  }
+  cands.sort(function(a, b){ return plat(b.nom).length - plat(a.nom).length; });
+  return cands[0] || null;
+}
+
 function preparer(eleves){
-  var existants = {};
-  etat.eleves.forEach(function(e){ if(e.role !== 'prof') existants[cleEleve(e.prenom, e.nom)] = e; });
   var memo = lireCorrespondances();
 
   var parClasse = {};
   var classes = [];
   eleves.forEach(function(e){
-    e.existant = existants[cleEleve(e.prenom, e.nom)] || null;
-    e.coche = !e.existant;
     var k = cleClasse(e.classe) || plat(e.classe);
     if(!parClasse[k]){
       var connue = classeProche(k);
@@ -126,6 +143,8 @@ function preparer(eleves){
       parClasse[k] = { cle: k, nom: e.classe, eleves: [], coche: false, cible: cible, ouvert: false };
       classes.push(parClasse[k]);
     }
+    e.existant = compteExistant(e, nomCible(parClasse[k]));
+    e.coche = !e.existant;
     parClasse[k].eleves.push(e);
   });
   var tri = function(a, b){ return a.nom.localeCompare(b.nom, 'fr') || a.prenom.localeCompare(b.prenom, 'fr'); };
@@ -150,7 +169,8 @@ function ecranCollage(){
     '<h2>📋 Importer une liste Pronote</h2>' +
     '<div class="id">Dans Pronote, affiche la liste des élèves, sélectionne tout le tableau ' +
       '(<b>Ctrl+A</b>), copie-le (<b>Ctrl+C</b>) et colle-le ci-dessous (<b>Ctrl+V</b>). ' +
-      'Seules les colonnes <b>Nom</b>, <b>Prénom</b> et <b>Classe</b> servent ; les autres sont ignorées.</div>' +
+      'Seules les colonnes <b>Nom</b>, <b>Prénom</b> et <b>Classe</b> servent ; les autres sont ignorées. ' +
+      'Du nom, l\'atelier ne garde en ligne que l\'initiale (« Léa M. ») ; le nom complet reste sur les fiches imprimées.</div>' +
     '<div id="msg"></div>' +
     '<textarea id="iColle" class="imp-colle" spellcheck="false" ' +
       'placeholder="Nom&#9;Prénom&#9;Né(e) le&#9;…&#9;Classe"></textarea>' +
